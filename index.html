@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cuadrante y nóminas</title>
+<title>VigiControl</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
 /* temas */
@@ -151,6 +151,13 @@ table.t td input{text-align:center}
 .tn{font-size:13px;white-space:normal}.tcard{white-space:normal}
 .info{display:grid;gap:10px}.info>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}.info span{font-size:12px;color:var(--mu)}.info b{font-size:15px}
 .ver{cursor:pointer;user-select:none;-webkit-user-select:none;width:fit-content}.upd{font-style:normal;font-size:12px;color:var(--ac);margin-top:2px}
+.brand{font-weight:800;letter-spacing:-.4px}.brand .b1{color:#000}.brand .b2{color:var(--ac)}
+[data-theme=oscuro] .brand .b1,[data-theme=pizarra] .brand .b1{color:#fff}
+header h1{margin:0;font-size:22px}.hright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#gear{font-size:17px;padding:5px 11px}#gear .gt{font-size:13px}#gear[hidden]{display:none}
+@media(max-width:640px){#gear .gt{display:none}}
+.ajt{margin:2px 0 12px;font-size:17px}
+.acc{padding:0}.acch{display:flex;width:100%;justify-content:space-between;align-items:center;background:transparent;border:0;padding:14px;cursor:pointer;color:var(--tx);text-align:left;border-radius:10px}.acch:hover{background:var(--acbg)}.acch h3{margin:0;font-size:15px}.chev{transition:transform .15s;color:var(--mu)}.acc.open .chev{transform:rotate(180deg)}.accb{padding:2px 14px 14px}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -160,8 +167,7 @@ footer{padding:14px;text-align:center;color:var(--mu);font-size:12px}
 @media(max-width:700px){.pw{grid-template-columns:repeat(2,1fr)}.bases{grid-template-columns:repeat(2,1fr)}}
 @media print{header,nav,.mtabs,details,footer{display:none!important}body{background:#fff}main{padding:0}.payslip{border:none;max-width:none}}
 </style></head><body>
-<header><h1>Cuadrante y nóminas</h1>
-<div id="acct"></div></header><input type="file" id="file" accept=".json" hidden>
+<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
 <footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales. Cada cuenta de Google guarda sus propios datos en la nube; puedes hacer copias en Ajustes › Respaldo.</footer>
 <script>
@@ -546,7 +552,9 @@ function compute(S){
 const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": 1782, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": 1161.28}, {"k": "Plus peligrosidad", "v": 24.08}, {"k": "Plus vestuario", "v": 112.28}, {"k": "Plus Transporte", "v": 137.81}, {"k": "Antigüedad", "v": 45.86}, {"k": "Horas Nocturnas", "v": 1.26}, {"k": "Horas festivas", "v": 1.02}, {"k": "Plus arma por hora", "v": 1.11}, {"k": "Horas radioscopia Basica", "v": 0.21}, {"k": "Horas radioscopia aeroportuaria", "v": 1.46}, {"k": "Noche buena/Fin de año", "v": 83.48}, {"k": "Ayuda hijo/conyuje minusvalia", "v": 150.07}, {"k": "Kilometraje", "v": 0.35}], "mei": 0.15, "smi": 1184, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [{"code": "n", "ini": "22:00", "fin": "08:00"}, {"code": "nf", "ini": "20:00", "fin": "08:00"}, {"code": "l", "ini": "21:00", "fin": "07:00"}, {"code": "f", "ini": "19:00", "fin": "07:00"}, {"code": "vi", "ini": "21:00", "fin": "08:00"}, {"code": "do", "ini": "20:00", "fin": "07:00"}], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1"}, {"name": "Días de baja", "code": "BJ", "kind": "baja"}, {"name": "Permiso retribuido día descanso", "code": "pr2", "kind": "zero"}, {"name": "Permiso retribuido todos", "code": "per", "kind": "per"}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": 12, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": 4.7, "form": 0.1, "desempleo": 1.55, "he": 4.7}, "empresa": {"cc": 23.6, "mei": 0.75, "at": 3.6, "des": 5.5, "fp": 0.6, "fogasa": 0.2, "he": 23.6}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 12, "dPlus": 12, "quinq": 1, "irpf": 12, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "festivosOv": {}};
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
-const APP_INFO={app:'Cuadrante y nóminas',dev:'Claude (Anthropic)',version:'1.1.0',updated:'2026-12-07'};
+/* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.2.0',updated:'2026-12-08'};
+const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'resumen',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -885,19 +893,25 @@ function vTurnos(){
   `<div class="scroll fit"><table class="t auto"><tr><th>Fecha</th><th></th><th class="l">Festividad</th><th></th></tr>${mkrows(items.filter(x=>!x.auto))||'<tr><td colspan="4" class="muted">Sin festivos añadidos.</td></tr>'}</table></div><div class="row"><button data-act="addfes">+ otro festivo</button></div>`);
   return `<div class="grid2 top">${turnos}${esp}</div><div class="grid2 top">${fest}${otros}</div>`;
 }
+function acc(key,title,body){
+  const o=ui.ajOpen===key;
+  return `<section class="dsec acc ${o?'open':''}"><button class="acch" data-act="acc" data-v="${key}" aria-expanded="${o}"><h3>${title}</h3><span class="chev">▾</span></button>${o?`<div class="accb">${body}</div>`:''}</section>`;
+}
 function vAjustes(){
   const cur=document.documentElement.dataset.theme||'claro';
   let last='';try{const l=localStorage.getItem(KEY+'_lastbackup');if(l){const d=new Date(l);last=d.toLocaleDateString('es-ES')+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}}catch(e){}
   const upd=(()=>{const d=parseISO(APP_INFO.updated);return d?fdateN(APP_INFO.updated):''})();
-  return cuentaSec()+`<section class="dsec"><div class="dh"><h3>Temas</h3><p>Elige el aspecto de la aplicación. Se recuerda en este navegador.</p></div>
-  <div class="themes">${TEMAS.map(t=>`<button class="tcard ${cur===t[0]?'on':''}" data-act="tema" data-v="${t[0]}"><span class="tprev" data-theme="${t[0]}"><i class="p1"></i><i class="p2"></i><i class="p3"></i></span><span class="tn">${t[1]}</span></button>`).join('')}</div></section>
-  <section class="dsec"><div class="dh"><h3>Respaldo</h3><p>Con una cuenta, tus datos se guardan en la nube. Aun así puedes hacer copias en un archivo y restaurarlas cuando quieras.</p></div>
+  const cloudOn=typeof cuentaBody==='function';
+  const temas=`<p class="muted" style="margin:0 0 10px">Elige el aspecto de la aplicación. Se recuerda en este navegador.</p>
+  <div class="themes">${TEMAS.map(t=>`<button class="tcard ${cur===t[0]?'on':''}" data-act="tema" data-v="${t[0]}"><span class="tprev" data-theme="${t[0]}"><i class="p1"></i><i class="p2"></i><i class="p3"></i></span><span class="tn">${t[1]}</span></button>`).join('')}</div>`;
+  const resp=`<p class="muted" style="margin:0 0 10px">${cloudOn?'Con una cuenta, tus datos se guardan en la nube. Aun así puedes hacer copias en un archivo y restaurarlas cuando quieras.':'Tus datos se guardan solo en este navegador. Haz copias para no perderlos o para pasarlos a otro dispositivo.'}</p>
   <div class="row"><button data-act="export">⬇ Exportar copia</button><button data-act="import">⬆ Importar copia</button></div>
   <p class="muted" style="margin:6px 0 0">${last?'Última copia exportada: '+last:'Todavía no has exportado ninguna copia.'}</p>
-  <div class="dh" style="margin-top:14px"><h3>Datos</h3><p>Acciones que modifican la información guardada (piden confirmación).</p></div>
-  <div class="row"><button data-act="clear">Año en blanco</button><button data-act="reset">Restaurar valores iniciales</button></div></section>
-  <section class="dsec"><div class="dh"><h3>Información</h3></div>
-  <div class="info"><div><span>Aplicación</span><b>${esc(APP_INFO.app)}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
+  <p class="muted" style="margin:14px 0 8px">Acciones que modifican la información guardada (piden confirmación):</p>
+  <div class="row"><button data-act="clear">Año en blanco</button><button data-act="reset">Restaurar valores iniciales</button></div>`;
+  return `<h2 class="ajt">Ajustes de la aplicación</h2>`+(cloudOn?acc('cuenta','Cuenta y sincronización',cuentaBody()):'')+acc('temas','Temas',temas)+acc('respaldo','Respaldo',resp)
+  +`<section class="dsec"><div class="dh"><h3>Información</h3></div>
+  <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
 const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}</div></div>`;
@@ -907,7 +921,8 @@ function render(){
   R=compute(S);
   const sx=window.scrollX,sy=window.scrollY;
   const sc=document.querySelector('.scroll');const sl=sc?sc.scrollLeft:0;
-  $('#nav').innerHTML=TABS.map(t=>`<button class="${ui.tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').innerHTML=TABS.filter(t=>t[0]!=='ajustes').map(t=>`<button class="${ui.tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+  const gear=document.getElementById('gear');if(gear){gear.hidden=false;gear.classList.toggle('on',ui.tab==='ajustes');}
   const tab=TABS.find(t=>t[0]===ui.tab);
   $('#main').innerHTML=tab[2]();
   const sc2=document.querySelector('.scroll');if(sc2)sc2.scrollLeft=sl;
@@ -956,12 +971,13 @@ document.addEventListener('click',e=>{
     case 'delesp':S.especiales.splice(+v,1);save();break;
     case 'fedit':ui.fedit=v||null;break;case 'fres':delete S.festivosOv[v];ui.fedit=null;save();break;case 'delfes':S.festivosLocales.splice(+v,1);ui.fedit=null;save();break;case 'addfes':S.festivosLocales.push({date:'',name:'Otro festivo'});ui.fedit='l'+(S.festivosLocales.length-1);save();break;
     case 'tema':setTema(v);break;
+    case 'acc':ui.ajOpen=ui.ajOpen===v?null:v;break;
     case 'ver':{const now=Date.now();ui.vc=(now-(ui.vt||0)<700)?(ui.vc||0)+1:1;ui.vt=now;if(ui.vc>=3){ui.vc=0;ui.showUpd=!ui.showUpd;break;}return;}
     case 'logout':doLogout();return;
     case 'syncnow':(async()=>{if(!session)return;if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return;
     case 'cfgsave':{const u=$('#cfgUrl').value.trim(),k=$('#cfgKey').value.trim();if(!/^https?:\/\//.test(u)||k.length<20){alert('Revisa la URL y la clave.');return}localStorage.setItem(CFGK,JSON.stringify({url:u,key:k}));location.reload();return}
     case 'cfgclear':if(confirm('¿Quitar la conexión con la nube?')){localStorage.removeItem(CFGK);location.reload();}return;
-    case 'export':{try{localStorage.setItem(KEY+'_lastbackup',new Date().toISOString())}catch(e){}const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download=`kosmos_${S.year}.json`;a2.click();render();return}
+    case 'export':{try{localStorage.setItem(KEY+'_lastbackup',new Date().toISOString())}catch(e){}const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download=`vigicontrol_${S.year}.json`;a2.click();render();return}
     case 'import':$('#file').click();return;
     case 'reset':if(confirm('¿Restaurar los valores iniciales? Se perderán todos los datos de esta cuenta.')){S=clone(INITIAL);normalize();save();}break;
     case 'clear':if(confirm('¿Empezar un año en blanco (se borran turnos y horas pagadas, se mantienen datos y salarios)?')){S.meses.forEach(m=>{m.servicios.forEach(s=>{s.turnos={};s.nombre=''});m.obs=''});S.horasPagadas.forEach((h,i)=>S.horasPagadas[i]={extra:null,sobre:null,sobreFecha:'',noc:null,nocAnt:null,fes:null,fesAnt:null});S.vacPagadas=Array(12).fill(null);save();}break;
@@ -1097,10 +1113,10 @@ window.addEventListener('offline',()=>{if(session)setSt('off','');});
 const GLOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function showAuth(msg,err){
   const a=document.getElementById('auth');a.hidden=false;
-  a.innerHTML=`<div class="authbox"><h1>Cuadrante y nóminas</h1><p class="muted">Accede con tu cuenta de Google para ver tus datos desde cualquier dispositivo. Cada cuenta tiene sus propios datos.</p>
+  a.innerHTML=`<div class="authbox"><h1>${BRAND}</h1><p class="muted">Accede con tu cuenta de Google para ver tus datos desde cualquier dispositivo. Cada cuenta tiene sus propios datos.</p>
   <button class="gbtn" data-auth="google">${GLOGO}<span>Continuar con Google</span></button>
   <div id="au_msg" class="amsg ${err?'err':''}" ${msg?'':'hidden'}>${esc(msg||'')}</div></div>`;
-  const nav=document.getElementById('nav'),mn=document.getElementById('main');if(nav)nav.innerHTML='';if(mn)mn.innerHTML='';updAcct();
+  const nav=document.getElementById('nav'),mn=document.getElementById('main');if(nav)nav.innerHTML='';if(mn)mn.innerHTML='';const g=document.getElementById('gear');if(g)g.hidden=true;updAcct();
 }
 function amsg(t,err){const m=document.getElementById('au_msg');if(!m)return;m.hidden=!t;m.className='amsg'+(err?' err':'');m.textContent=t;}
 function doGoogle(){
@@ -1157,13 +1173,13 @@ async function cloudBoot(){
   await startApp();
 }
 /* ---- sección de Ajustes ---- */
-function cuentaSec(){
-  if(!cfg)return `<section class="dsec"><div class="dh"><h3>Cuenta y nube</h3><p>Ahora mismo los datos solo se guardan en este navegador. Para usar cuentas y sincronizar entre dispositivos conecta tu proyecto de Supabase.</p></div>
-  <div class="form"><label>Project URL<input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co"></label><label>Clave anon public<input type="text" id="cfgKey" placeholder="eyJ…"></label></div>
-  <div class="row"><button data-act="cfgsave">Conectar</button></div><p class="muted">Usa solo la clave «anon public», nunca la «service_role».</p></section>`;
-  return `<section class="dsec"><div class="dh"><h3>Cuenta y sincronización</h3><p>Tus datos se guardan en la nube asociados a tu cuenta y se sincronizan entre tus dispositivos.</p></div>
+function cuentaBody(){
+  if(!cfg)return `<p class="muted" style="margin:0 0 10px">Ahora mismo los datos solo se guardan en este navegador. Para usar cuentas y sincronizar entre dispositivos conecta tu proyecto de Supabase.</p>
+  <div class="form"><label>Project URL<input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co"></label><label>Clave publishable / anon<input type="text" id="cfgKey" placeholder="sb_publishable_…"></label></div>
+  <div class="row"><button data-act="cfgsave">Conectar</button></div><p class="muted">Usa solo la clave pública (publishable o anon), nunca la «secret» ni la «service_role».</p>`;
+  return `<p class="muted" style="margin:0 0 10px">Tus datos se guardan en la nube asociados a tu cuenta y se sincronizan entre tus dispositivos.</p>
   <div class="info"><div><span>Cuenta</span><b>${esc(session?session.user.email:'—')}</b></div><div><span>Estado</span><b id="cst"></b></div></div>
-  <div class="row" style="margin-top:10px"><button data-act="syncnow">⟳ Sincronizar ahora</button><button data-act="logout">Cerrar sesión</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div></section>`;
+  <div class="row" style="margin-top:10px"><button data-act="syncnow">⟳ Sincronizar ahora</button><button data-act="logout">Cerrar sesión</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div>`;
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
