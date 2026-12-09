@@ -64,7 +64,7 @@ td.hh{min-width:4em;color:var(--mu)}button.ic{padding:2px 8px;line-height:1.3}.f
 td.fdc{text-align:left}td.fdi{white-space:nowrap}
 button.tog{border-width:2px}button.tog.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}.tgrp{grid-column:1/-1;display:flex;flex-direction:column;gap:4px}.tgrp>span{font-size:12px;color:var(--mu)}.tgrp em{font-size:11px;color:var(--mu);font-style:normal}
 .ptitle{display:none}.row.panel{align-items:center}
-@page{size:A4 portrait;margin:10mm}@page land{size:A4 landscape;margin:8mm}.pl-land{page:land}
+
 @media print{
 html[data-theme]{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--bd:#bbb;--ac:#2557d6;--acfg:#fff;--acbg:#e6edfc;--fe:#fbd5d1;--hv:#e7f3ea;--neg:#c0392b;--bad:#ffd9a8}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -170,7 +170,7 @@ td.act{white-space:nowrap}td.act .ic+.ic{margin-left:4px}
 span.ic.lock{display:inline-block;padding:2px 8px;opacity:.55;cursor:help}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90vw;box-shadow:0 4px 18px rgba(0,0,0,.3)}
 .pdfstage{position:fixed;left:-12000px;top:0;z-index:-1}
-.pdfpage{width:1123px;background:#fff;color:#000;padding:18px;font-family:Arial,Helvetica,sans-serif}.pdfpage .cp{padding:0}
+.pdfpage{background:#fff;color:#000;padding:18px;font-family:Arial,Helvetica,sans-serif}.pdfpage .cp{padding:0}
 .pdfpage .pdft h1{font-size:22px;text-align:center;margin:0 0 16px;color:#000}
 .pdfpage table.pt{width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;font-size:12px;color:#000}
 .pdfpage table.pt th,.pdfpage table.pt td{border:1px solid #999;text-align:center;padding:8px 1px;overflow:hidden;white-space:nowrap;color:#000}
@@ -178,6 +178,25 @@ span.ic.lock{display:inline-block;padding:2px 8px;opacity:.55;cursor:help}
 .pdfpage table.pt td.l{text-align:left;padding-left:8px;font-weight:600}
 .pdfpage table.pt td.g{background:#e7f3ea}.pdfpage table.pt td.x{background:#c8c8c8}.pdfpage table.pt td.neg{color:#c0392b}
 .pdfpage table.pt tr.tot td{background:#e6edfc;font-weight:700;border-top:2px solid #000}
+.dd{position:relative;display:inline-block}
+.ddb{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:210px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.ddl{position:absolute;top:100%;left:0;z-index:30;min-width:290px;max-height:320px;overflow:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.28);padding:4px;margin-top:4px}
+.ddo{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;border:0;background:transparent;padding:9px 11px;border-radius:8px;text-align:left;color:var(--tx)}
+.ddo:hover{background:var(--acbg)}.ddo.sel{background:var(--ac);color:var(--acfg)}.ddo small{color:var(--mu);font-size:12px}.ddo.sel small{color:var(--acfg);opacity:.85}
+.syncb{background:transparent;border:0;padding:4px;display:flex;align-items:center;border-radius:8px}.syncb:hover{background:var(--acbg)}
+.syncb.ok{color:#2e9e5b}.syncb.sync{color:var(--ac)}.syncb.pend{color:#d08a00}.syncb.off,.syncb.err{color:var(--neg)}
+.syncb .spin{transform-origin:12px 13px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pdfpage{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--bd:#bbb;--ac:#2557d6;--acfg:#fff;--acbg:#e6edfc;--fe:#fbd5d1;--hv:#e7f3ea;--neg:#c0392b}
+.pdfpage .sc{display:none!important}.pdfpage .pv{display:inline!important}
+.pdfpage .hpsec{display:block!important}.pdfpage .hpg{display:grid;gap:18px 26px;align-items:start}
+.pdfpage .hn1,.pdfpage .hn2{grid-template-columns:1fr}.pdfpage .hn3,.pdfpage .hn4{grid-template-columns:1fr 1fr}
+.pdfpage .hpsec .dsec{border:0;padding:0;margin:0;background:#fff}.pdfpage .hpsec .dh p{display:none}.pdfpage .hpsec .dh h3{font-size:16px;margin-bottom:6px;color:#000}
+.pdfpage .hpsec .scroll{border:1px solid #888;border-radius:0;max-width:none!important;width:auto!important;overflow:visible}.pdfpage table.auto{width:100%!important}
+.pdfpage .noprint{display:none!important}.pdfpage .hpg>*{min-width:0}.pdfpage .hpsec table.t th{white-space:normal;line-height:1.15;vertical-align:middle}
+.pdfpage .hpsec table.t{width:100%!important;table-layout:auto}
+.pdfpage .hn1 table.t th,.pdfpage .hn1 table.t td{font-size:15px;padding:9px 10px}.pdfpage .hn2 table.t th,.pdfpage .hn2 table.t td{font-size:13px;padding:5px 9px}
+.pdfpage .hn3 table.t th,.pdfpage .hn3 table.t td,.pdfpage .hn4 table.t th,.pdfpage .hn4 table.t td{font-size:11px;padding:3px 5px}
+.pdfpage .os{max-width:none;margin:0}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -430,7 +449,7 @@ function compute(S){
     }
     const AI=R.cpm[i].AK;
     let AJv;
-    if(i===0)AJv=AH-AI-R.horasAnuales-(R.vacFaltan*H5);
+    if(i===0)AJv=AH-AI-R.horasAnuales;   // lo máximo que puede salir en negativo son las horas a realizar en el año
     else AJv=AH===0?AJprev:(AJprev+AH-AI);
     AJprev=AJv;
     R.cpa.push({row,AH,AI,AJ:AJv});
@@ -573,7 +592,7 @@ const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null,
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.4.0',updated:'2026-12-09'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.5.0',updated:'2026-12-09'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -662,6 +681,12 @@ function cuadTable(i,ro,n){
   const tot=`<tr class="tot"><td class="l sticky">Total</td>${mm.dias.map(d=>`<td>${h1(mm.tot[d.d])}</td>`).join('')}<td>${f2(mm.AJ)}</td><td>${f2(mm.AK,0)}</td><td>${f2(mm.AL,0)}</td><td>${mm.IJ||''}</td></tr>`;
   return `<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
 }
+const brushLabel=()=>{if(ui.brush===null)return '— elegir turno —';if(ui.brush==='')return '⌫ Borrar turno';const t=S.turnos.find(x=>x.code===ui.brush);if(t)return `${t.code} · ${t.ini}–${t.fin}`;const e=S.especiales.find(x=>x.code===ui.brush);return e?`${e.code} · ${e.name}`:ui.brush;};
+function brushDD(){
+  const opts=[['__none','— ninguno —','']].concat(S.turnos.filter(t=>t.code).map(t=>[t.code,t.code,`${t.ini}–${t.fin}`]),S.especiales.filter(e=>e.code).map(e=>[e.code,e.code,e.name]),[['__del','⌫ Borrar turno','']]);
+  const cur=ui.brush===null?'__none':(ui.brush===''?'__del':ui.brush);
+  return `<span class="dd"><button class="ddb" data-act="ddt" aria-haspopup="listbox" aria-expanded="${!!ui.ddOpen}"><span>${esc(brushLabel())}</span><span class="chev">▾</span></button>${ui.ddOpen?`<div class="ddl" role="listbox">${opts.map(o=>`<button class="ddo ${cur===o[0]?'sel':''}" role="option" data-act="ddp" data-v="${esc(o[0])}"><b>${esc(o[1])}</b><small>${esc(o[2])}</small></button>`).join('')}</div>`:''}</span>`;
+}
 function vCuadrante(){
   if(ui.printYear){
     return R.mes.map((m,k)=>k).filter(k=>S.meses[k].servicios.some(used)).map(k=>`<div class="pl-land pbreak">${cuadPrint(k)}</div>`).join('')||'<p>No hay turnos que imprimir.</p>';
@@ -669,8 +694,7 @@ function vCuadrante(){
   const i=ui.mes,mm=R.mes[i],M=S.meses[i];
   const codes=S.turnos.filter(t=>t.code).map(t=>t.code).concat(S.especiales.map(e=>e.code));
   let h=`<div class="mtabs">${MESES.map((n,k)=>`<button class="${k===i?'on':''}" data-act="mes" data-v="${k}">${n.slice(0,3)}</button>`).join('')}<button class="pr" data-act="print">🖨 Imprimir mes</button><button data-act="printyear">🖨 Imprimir año</button><button data-act="pdfmes">⬇ PDF horizontal (mes)</button><button data-act="pdfyear">⬇ PDF horizontal (año)</button></div>
-  <div class="brush noprint"><label class="chk">Turnos:&nbsp;<select data-act="brushsel"><option value="__none">— elegir turno —</option>${S.turnos.filter(t=>t.code).map(t=>`<option value="${esc(t.code)}" ${ui.brush===t.code?'selected':''}>${esc(t.code)} · ${esc(t.ini)}–${esc(t.fin)}</option>`).join('')}${S.especiales.filter(e=>e.code).map(e=>`<option value="${esc(e.code)}" ${ui.brush===e.code?'selected':''}>${esc(e.code)} · ${esc(e.name)}</option>`).join('')}<option value="__del" ${ui.brush===''?'selected':''}>⌫ Borrar turno</option></select></label>${ui.brush!==null?`<span class="muted">Pulsa las casillas para poner ${ui.brush===''?'«borrar»':'«'+esc(ui.brush)+'»'}.</span><button data-act="brush" data-v="__off">✕ Quitar selección</button>`:''}
-  <label class="chk"><input type="checkbox" data-act="det" ${ui.showDet?'checked':''}> ver noct./fest.</label></div>
+  <div class="brush noprint"><span class="chk">Turnos:&nbsp;${brushDD()}</span>${ui.brush!==null?`<span class="muted">Pulsa las casillas para poner ${ui.brush===''?'«borrar»':'«'+esc(ui.brush)+'»'}.</span><button data-act="brush" data-v="__off">✕ Quitar selección</button>`:''}</div>
   <datalist id="codes">${codes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
   const n=svcCount(i);
   h+=`<div class="noprint">${cuadTable(i,false,n)}
@@ -709,7 +733,7 @@ function vHp(){
   const nSel=subs.filter(x=>ui.hpSel[x[0]]).length;
   const w={w:'5.5em'};
   let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="hsub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <div class="panel row noprint"><b>Imprimir:</b>${subs.map(x=>`<label class="chk"><input type="checkbox" data-act="hpsel" data-v="${x[0]}" ${ui.hpSel[x[0]]?'checked':''}> ${x[1]}</label>`).join('')}<button class="pr" data-act="print">🖨 Imprimir selección</button></div>
+  <div class="panel row noprint"><b>Imprimir:</b>${subs.map(x=>`<label class="chk"><input type="checkbox" data-act="hpsel" data-v="${x[0]}" ${ui.hpSel[x[0]]?'checked':''}> ${x[1]}</label>`).join('')}<button class="pr" data-act="print">🖨 Imprimir selección</button><button data-act="pdfhp">⬇ PDF</button></div>
   <div class="hpwrap ${nSel>=3?'pl-land':''} hpn${nSel}"><div class="ptitle">Horas pagadas ${S.year} — ${esc(S.trabajador.nombre)}</div><div class="hpgrid">`;
   const tab=(k,title,desc,heads,rowf,totals)=>`<div class="hpsec ${sub===k?'act':''} ${ui.hpSel[k]?'psel':''}"><section class="dsec"><div class="dh"><h3>${title}</h3><p>${desc}</p></div><div class="scroll"><table class="t"><tr><th class="l">Mes</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>${R.hp.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${rowf(r,i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total / pendiente</td>${totals.map(c=>`<td>${c}</td>`).join('')}</tr></table></div></section></div>`;
   const sum=k=>R.hp.reduce((a,r)=>a+r[k],0);
@@ -734,7 +758,7 @@ function vHp(){
   return h;
 }
 const PK=['verano','navidad','beneficios'];
-function nomTabs(i){return `<div class="mtabs">${MESES.map((m,k)=>`<button class="${k===i?'on':''}" data-act="nmes" data-v="${k}">${m.slice(0,3)}</button>`).join('')}<span class="sep"></span>${[['Verano',12],['Navidad',13],['Beneficios',14]].map(x=>`<button class="${i===x[1]?'on':''}" data-act="nmes" data-v="${x[1]}">${x[0]}</button>`).join('')}<button data-act="print" class="pr">🖨 Imprimir</button></div>`}
+function nomTabs(i){return `<div class="mtabs">${MESES.map((m,k)=>`<button class="${k===i?'on':''}" data-act="nmes" data-v="${k}">${m.slice(0,3)}</button>`).join('')}<span class="sep"></span>${[['Verano',12],['Navidad',13],['Beneficios',14]].map(x=>`<button class="${i===x[1]?'on':''}" data-act="nmes" data-v="${x[1]}">${x[0]}</button>`).join('')}<button data-act="print" class="pr">🖨 Imprimir</button><button data-act="pdfnom">⬇ PDF</button></div>`}
 const PN={verano:'Verano',navidad:'Navidad',beneficios:'Beneficios'};
 const togBtn=k=>`<button class="tog ${R.pagas[k].prorr?'on':''}" data-act="prorr" data-v="${k}">Paga de ${PN[k]} prorrateada: ${R.pagas[k].prorr?'Sí':'No'}</button>`;
 const fm=n=>(n==null||n===''||Math.abs(n)<0.005)?'':Number(n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -938,20 +962,20 @@ const PDFLIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s);});}
 async function ensurePdf(){if(window.html2canvas&&window.jspdf)return;for(const u of PDFLIBS){await loadScript(u);}}
 function toast(t,ms){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}el.textContent=t;el.style.display='block';clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>{el.style.display='none'},ms);}
-async function makePdf(pages,filename){
+async function makePdf(pages,filename,land=true,top=false){
   toast('Generando PDF…');
   let stage=null;
   try{
     await ensurePdf();
-    const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
     stage=document.createElement('div');stage.className='pdfstage';document.body.appendChild(stage);
     for(let i=0;i<pages.length;i++){
-      stage.innerHTML=`<div class="pdfpage">${pages[i]}</div>`;
+      stage.innerHTML=`<div class="pdfpage" style="width:${land?1123:794}px">${pages[i]}</div>`;
       await new Promise(r=>setTimeout(r,60));
       const cv=await window.html2canvas(stage.firstChild,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false});
-      const W=297,H=210,M=8;let w=W-2*M,h=w*cv.height/cv.width;if(h>H-2*M){h=H-2*M;w=h*cv.width/cv.height;}
+      const W=land?297:210,H=land?210:297,M=8;let w=W-2*M,h=w*cv.height/cv.width;if(h>H-2*M){h=H-2*M;w=h*cv.width/cv.height;}
       if(i>0)doc.addPage();
-      doc.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',(W-w)/2,(H-h)/2,w,h);
+      doc.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',(W-w)/2,top?M:(H-h)/2,w,h);
     }
     doc.save(filename);toast('PDF generado: '+filename,3500);
   }catch(e){toast('No se pudo crear el PDF ('+(e&&e.message?e.message:e)+'). Comprueba tu conexión a internet.',6000);}
@@ -976,7 +1000,7 @@ const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Im
 const TABS=[['cuadrante','Cuadrante',vCuadrante],['cpm','Cómputo mensual',()=>wrapLand('Cómputo mensual',vCpm())],['cpa','Cómputo anual',()=>wrapLand('Cómputo anual',vCpa())],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 function migrateEsp(){(S.especiales||[]).forEach(e=>{if(e.kind==='zero'){e.kind='custom';e.horas=0}else if(e.kind==='per'){e.kind='custom';e.horas=+(num(S.horasConvenio)/(365-31)*(S.pctContrato==null?1:S.pctContrato)-0.00001).toFixed(5)}});}
 function printLand(){if(ui.printYear)return true;if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','cpm','cpa'].includes(ui.tab);}
-function applyPageStyle(){let st=document.getElementById('pagestyle');if(!st){st=document.createElement('style');st.id='pagestyle';document.head.appendChild(st);}st.textContent=printLand()?'@page{size:A4 landscape;margin:8mm}':'@page{size:A4 portrait;margin:10mm}';}
+function applyPageStyle(){let st=document.getElementById('pagestyle');if(!st){st=document.createElement('style');st.id='pagestyle';document.head.appendChild(st);}st.textContent=printLand()?'@page{size:297mm 210mm;margin:8mm}':'@page{size:210mm 297mm;margin:10mm}';}
 function doPrint(){applyPageStyle();setTimeout(()=>window.print(),60);}
 window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
 let lastFocus=null;
@@ -1016,6 +1040,7 @@ document.addEventListener('change',e=>{
   save();setTimeout(render,0);
 });
 document.addEventListener('click',e=>{
+  if(ui.ddOpen&&!e.target.closest('.dd')){ui.ddOpen=false;render();}
   const inpEl=e.target.closest('input.cell');
   if(inpEl&&ui.brush!==null){e.preventDefault();inpEl.blur();const p=inpEl.dataset.p;if(ui.brush==='')setP(S,p,null,true);else setP(S,p,ui.brush);save();lastFocus=null;render();return}
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='OPTION'||b.tagName==='TEXTAREA')return;
@@ -1028,6 +1053,8 @@ document.addEventListener('click',e=>{
     case 'nologo':S.empresa.logoData='';S.empresa.logoUrl='';save();break;
     case 'pdfmes':makePdf([cuadPrint(ui.mes)],`cuadrante_${MESES[ui.mes]}_${S.year}.pdf`);return;
     case 'pdfyear':{const ks=R.mes.map((m,k)=>k).filter(k=>S.meses[k].servicios.some(used));if(!ks.length){alert('No hay turnos que exportar.');return;}makePdf(ks.map(k=>cuadPrint(k)),`cuadrante_${S.year}.pdf`);return;}
+    case 'pdfhp':{const secs=[...document.querySelectorAll('.hpsec.psel')];if(!secs.length){alert('Marca al menos una tabla para exportar.');return;}const n=secs.length;makePdf([`<div class="pdft"><h1>Horas pagadas ${S.year}</h1><div class="hpg hn${n}">${secs.map(s=>s.outerHTML).join('')}</div></div>`],`horas_pagadas_${S.year}.pdf`,n>=3,n<3);return;}
+    case 'pdfnom':{const el=document.getElementById('payslip');if(!el){alert('No hay nómina que exportar en esta pantalla.');return;}makePdf([el.outerHTML],(ui.nmes<12?`nomina_${MESES[ui.nmes]}_${S.year}`:`paga_${PK[ui.nmes-12]}_${S.year}`)+'.pdf',false,true);return;}
     case 'pdfcpm':makePdf([pdfGrid('cpm')],`computo_mensual_${S.year}.pdf`);return;
     case 'pdfcpa':makePdf([pdfGrid('cpa')],`computo_anual_${S.year}.pdf`);return;
     case 'print':doPrint();return;
@@ -1040,6 +1067,9 @@ document.addEventListener('click',e=>{
     case 'delesp':{const e=S.especiales[+v];if(['vac','pr1','baja'].includes(e.kind)){alert('Este turno es necesario para los cálculos de vacaciones, permisos y bajas y no se puede borrar.');return;}if(!confirm('¿Eliminar el turno especial «'+(e.name||e.code||'sin nombre')+'»?'))return;S.especiales.splice(+v,1);ui.tedit=null;save();break;}
     case 'fedit':ui.fedit=v||null;break;case 'fres':delete S.festivosOv[v];ui.fedit=null;save();break;case 'delfes':S.festivosLocales.splice(+v,1);ui.fedit=null;save();break;case 'addfes':S.festivosLocales.push({date:'',name:'Otro festivo'});ui.fedit='l'+(S.festivosLocales.length-1);save();break;
     case 'tema':setTema(v);break;
+    case 'ddt':ui.ddOpen=!ui.ddOpen;break;
+    case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
+    case 'syncicon':ui.tab='ajustes';ui.ajOpen='cuenta';break;
     case 'acc':ui.ajOpen=ui.ajOpen===v?null:v;break;
     case 'ver':{const now=Date.now();ui.vc=(now-(ui.vt||0)<700)?(ui.vc||0)+1:1;ui.vt=now;if(ui.vc>=3){ui.vc=0;ui.showUpd=!ui.showUpd;break;}return;}
     case 'logout':doLogout();return;
@@ -1123,13 +1153,23 @@ function trErr(e){
 /* ---- estado y sincronización ---- */
 const ST={ok:['✔ Sincronizado','ok'],sync:['⟳ Sincronizando…','sync'],pend:['● Cambios pendientes','pend'],off:['⚠ Sin conexión','off'],err:['⚠ Error de sincronización','err'],local:['Modo local','pend']};
 function setSt(s,msg){cloud.st=s;cloud.msg=msg||'';updAcct();}
+const CLOUDP='<path d="M7 18h10.5a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.3 9.3 4.5 4.5 0 0 0 7 18z"/>';
+const ICON={
+  ok:CLOUDP+'<path d="M9 13.2l2.3 2.3 4.2-4.6"/>',
+  sync:CLOUDP+'<g class="spin"><path d="M15.2 12.6a3.2 3.2 0 1 1-1-2.3"/><path d="M15.4 8.6v2.1h-2.1"/></g>',
+  pend:CLOUDP+'<path d="M12 16.2v-5m0 0l-2 2m2-2l2 2"/>',
+  off:CLOUDP+'<path d="M4 4l16 16"/>',
+  err:CLOUDP+'<path d="M12 10.5v3"/><circle cx="12" cy="15.9" r=".7" fill="currentColor"/>'
+};
 function updAcct(){
   const el=document.getElementById('acct');if(!el)return;
+  const hm=cloud.last?cloud.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
   if(!session){el.innerHTML='';}else{
     const [t,c]=ST[cloud.st]||ST.local;
-    el.innerHTML=`<span class="st ${c}" title="${esc(cloud.msg)}">${t}</span><span class="who">${esc(session.user.email)}</span><button data-act="logout">Salir</button>`;
+    const tip=t.replace(/^[^A-Za-zÁÉÍÓÚáéíóú]+/,'')+(hm?' · última vez '+hm:'')+(cloud.msg?' · '+cloud.msg:'')+' · '+session.user.email;
+    el.innerHTML=`<button class="syncb ${c}" data-act="syncicon" title="${esc(tip)}" aria-label="${esc(tip)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[cloud.st]||ICON.ok}</svg></button>`;
   }
-  const c2=document.getElementById('cst');if(c2){const [t]=ST[cloud.st]||ST.local;c2.textContent=t+(cloud.last?' · última vez '+cloud.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'')+(cloud.msg?' · '+cloud.msg:'');}
+  const c2=document.getElementById('cst');if(c2){const [t]=ST[cloud.st]||ST.local;c2.textContent=t+(hm?' · última vez '+hm:'')+(cloud.msg?' · '+cloud.msg:'');}
 }
 function schedulePush(ms){clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudPush,ms);}
 const editing=()=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.p||!(a.tagName==='INPUT'||a.tagName==='TEXTAREA')||a.type==='checkbox')return false;const v=getP(S,a.dataset.p);return a.value!==String(v==null?'':v);};
