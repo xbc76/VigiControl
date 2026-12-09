@@ -166,6 +166,18 @@ button.alt:hover{border-color:#e08a00}button.alt.on{background:#e08a00;color:#ff
 .stat.hi{background:var(--ac);color:var(--acfg)}.stat.hi span,.stat.hi em{color:var(--acfg);opacity:.9}
 td.act{white-space:nowrap}td.act .ic+.ic{margin-left:4px}
 .brush select{max-width:340px}
+.rsm-sp{visibility:hidden}@media(max-width:900px){.rsm-sp{display:none}}
+span.ic.lock{display:inline-block;padding:2px 8px;opacity:.55;cursor:help}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90vw;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.pdfstage{position:fixed;left:-12000px;top:0;z-index:-1}
+.pdfpage{width:1123px;background:#fff;color:#000;padding:18px;font-family:Arial,Helvetica,sans-serif}.pdfpage .cp{padding:0}
+.pdfpage .pdft h1{font-size:22px;text-align:center;margin:0 0 16px;color:#000}
+.pdfpage table.pt{width:100%;border-collapse:collapse;table-layout:fixed;border:2px solid #000;font-size:12px;color:#000}
+.pdfpage table.pt th,.pdfpage table.pt td{border:1px solid #999;text-align:center;padding:8px 1px;overflow:hidden;white-space:nowrap;color:#000}
+.pdfpage table.pt th{background:#e6edfc;font-weight:700;border-color:#000;white-space:normal;line-height:1.15;padding:6px 2px}
+.pdfpage table.pt td.l{text-align:left;padding-left:8px;font-weight:600}
+.pdfpage table.pt td.g{background:#e7f3ea}.pdfpage table.pt td.x{background:#c8c8c8}.pdfpage table.pt td.neg{color:#c0392b}
+.pdfpage table.pt tr.tot td{background:#e6edfc;font-weight:700;border-top:2px solid #000}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -561,7 +573,7 @@ const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null,
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.3.0',updated:'2026-12-08'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.4.0',updated:'2026-12-09'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -595,7 +607,7 @@ function vResumen(){
   <div class="scroll"><table class="t"><tr><th></th><th>Salario bruto</th><th>Salario neto</th><th>IRPF</th></tr>
   ${f.map(x=>`<tr><td class="l">${x.mes}</td><td>${f2(x.bruto)}</td><td>${f2(x.neto)}</td><td>${f2(x.irpf)}</td></tr>`).join('')}
   <tr class="tot"><td class="l">Anual</td><td>${f2(T.bruto)}</td><td>${f2(T.neto)}</td><td>${f2(T.irpf)}</td></tr></table></div></div>
-  <div class="rsm-c"><div class="cards3">
+  <div class="rsm-c"><h2 class="rsm-sp" aria-hidden="true" style="margin-top:0">Datos fiscales</h2><div class="cards3">
   ${card('Bruto anual',eur(T.bruto))}${card('Neto anual',eur(T.neto))}${card('IRPF anual',eur(T.irpf))}
   ${card('Horas a realizar en '+S.year,f2(R.horasAnuales,1)+' h')}${card('Horas realizadas',f2(hT,1)+' h')}${card('Horas extra pendientes de pagar',f2(R.hp[11].G,1)+' h')}
   ${card('Horas nocturnas',f2(nocT,0)+' h')}${card('Horas festivas',f2(fesT,0)+' h')}${card('Vacaciones<br><small>(días realizados / que corresponden)</small>',`${vacDone} / ${f2(vacTot,0)}`)}
@@ -656,13 +668,13 @@ function vCuadrante(){
   }
   const i=ui.mes,mm=R.mes[i],M=S.meses[i];
   const codes=S.turnos.filter(t=>t.code).map(t=>t.code).concat(S.especiales.map(e=>e.code));
-  let h=`<div class="mtabs">${MESES.map((n,k)=>`<button class="${k===i?'on':''}" data-act="mes" data-v="${k}">${n.slice(0,3)}</button>`).join('')}<button class="pr" data-act="print">🖨 Imprimir mes</button><button data-act="printyear">🖨 Imprimir año</button></div>
+  let h=`<div class="mtabs">${MESES.map((n,k)=>`<button class="${k===i?'on':''}" data-act="mes" data-v="${k}">${n.slice(0,3)}</button>`).join('')}<button class="pr" data-act="print">🖨 Imprimir mes</button><button data-act="printyear">🖨 Imprimir año</button><button data-act="pdfmes">⬇ PDF horizontal (mes)</button><button data-act="pdfyear">⬇ PDF horizontal (año)</button></div>
   <div class="brush noprint"><label class="chk">Turnos:&nbsp;<select data-act="brushsel"><option value="__none">— elegir turno —</option>${S.turnos.filter(t=>t.code).map(t=>`<option value="${esc(t.code)}" ${ui.brush===t.code?'selected':''}>${esc(t.code)} · ${esc(t.ini)}–${esc(t.fin)}</option>`).join('')}${S.especiales.filter(e=>e.code).map(e=>`<option value="${esc(e.code)}" ${ui.brush===e.code?'selected':''}>${esc(e.code)} · ${esc(e.name)}</option>`).join('')}<option value="__del" ${ui.brush===''?'selected':''}>⌫ Borrar turno</option></select></label>${ui.brush!==null?`<span class="muted">Pulsa las casillas para poner ${ui.brush===''?'«borrar»':'«'+esc(ui.brush)+'»'}.</span><button data-act="brush" data-v="__off">✕ Quitar selección</button>`:''}
   <label class="chk"><input type="checkbox" data-act="det" ${ui.showDet?'checked':''}> ver noct./fest.</label></div>
   <datalist id="codes">${codes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`;
   const n=svcCount(i);
   h+=`<div class="noprint">${cuadTable(i,false,n)}
-  <div class="row noprint"><button data-act="addsvc">+ servicio</button><span class="muted">Escribe el código del turno (n, nf, l, f, vi, do, v, pr1, bj…) o elige un turno en el desplegable y pulsa las casillas.</span></div>`;
+  <div class="row noprint"><button data-act="addsvc">+ servicio</button></div>`;
   const v=R.vac[i];
   const prev=R.vac.slice(0,i).reduce((a,x)=>a+x.M,0);
   h+=`<div class="grid2"><div class="panel"><h3>Vacaciones</h3><table class="t kv">
@@ -876,13 +888,13 @@ function vDatos(){
 }
 function vTurnos(){
   const sec=(t,d,body,cls)=>`<section class="dsec ${cls||''}"><div class="dh"><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div>${body}</section>`;
-  const ico=(key,ed,delAct,k)=>`<td class="act"><button class="ic" data-act="tedit" data-v="${ed?'':key}" title="${ed?'Cerrar edición':'Editar'}">${ed?'✔':'✎'}</button><button class="ic" data-act="${delAct}" data-v="${k}" title="Eliminar">🗑</button></td>`;
+  const ico=(key,ed,delAct,k,canDel=true)=>`<td class="act"><button class="ic" data-act="tedit" data-v="${ed?'':key}" title="${ed?'Cerrar edición':'Editar'}">${ed?'✔':'✎'}</button>${canDel?`<button class="ic" data-act="${delAct}" data-v="${k}" title="Eliminar">🗑</button>`:`<span class="ic lock" title="Este turno es necesario para los cálculos y no se puede borrar">🔒</span>`}</td>`;
   const turnos=sec('Turnos','Letra que escribes en el cuadrante y su horario. Pulsa ✎ para editar o 🗑 para eliminar.',
   `<div class="scroll fit"><table class="t auto"><tr><th>Letra</th><th>Inicio</th><th>Fin</th><th>Horas</th><th></th></tr>
   ${S.turnos.map((t,k)=>{const ed=ui.tedit==='t'+k,a1=frac(t.ini),b1=frac(t.fin);return `<tr><td>${ed?inp(`turnos.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(t.code)||'<i class="muted">—</i>'}</b>`}</td><td>${ed?inp(`turnos.${k}.ini`,{t:'time',w:'10em'}):esc(t.ini)}</td><td>${ed?inp(`turnos.${k}.fin`,{t:'time',w:'10em'}):esc(t.fin)}</td><td class="hh">${a1==null||b1==null?'':f2(hTotal(a1,b1))}</td>${ico('t'+k,ed,'deltur',k)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addtur">+ turno</button></div>`);
   const esp=sec('Turnos especiales','Vacaciones, permisos y bajas: cuentan horas sin horario. Los tres primeros calculan sus horas automáticamente; en el resto puedes editar las horas.',
   `<div class="scroll fit"><table class="t auto"><tr><th class="l">Turno</th><th>Letra</th><th>Horas por día</th><th></th></tr>
-  ${S.especiales.map((e,k)=>{const ed=ui.tedit==='e'+k,calc=['vac','pr1','baja'].includes(e.kind);const hc=calc?`${f2(R.esp[k].h,3)} <small class="muted">calculado</small>`:(ed?inp(`especiales.${k}.horas`,{w:'6em'}):f2(num(e.horas),3));return `<tr><td class="l">${ed?inp(`especiales.${k}.name`,{t:'text',w:'17em'}):esc(e.name)}</td><td>${ed?inp(`especiales.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(e.code)||'<i class="muted">—</i>'}</b>`}</td><td class="hh">${hc}</td>${ico('e'+k,ed,'delesp',k)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addesp">+ turno especial</button></div>`);
+  ${S.especiales.map((e,k)=>{const ed=ui.tedit==='e'+k,calc=['vac','pr1','baja'].includes(e.kind);const hc=calc?`${f2(R.esp[k].h,3)} <small class="muted">calculado</small>`:(ed?inp(`especiales.${k}.horas`,{w:'6em'}):f2(num(e.horas),3));return `<tr><td class="l">${ed?inp(`especiales.${k}.name`,{t:'text',w:'17em'}):esc(e.name)}</td><td>${ed?inp(`especiales.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(e.code)||'<i class="muted">—</i>'}</b>`}</td><td class="hh">${hc}</td>${ico('e'+k,ed,'delesp',k,!calc)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addesp">+ turno especial</button></div>`);
   const items=R.festivos.filter(f=>f.auto!==undefined).map(f=>({key:'a'+f.auto,auto:true,idx:f.auto,date:f.date,orig:f.orig,name:f.name}))
     .concat(S.festivosLocales.map((f,li)=>({key:'l'+li,auto:false,idx:li,date:f.date,name:f.name})));
   const mkrows=list=>list.map(it=>{
@@ -921,7 +933,46 @@ function vAjustes(){
   <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
-const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}</div></div>`;
+/* ===== PDF en horizontal (no depende de la orientación del diálogo de impresión) ===== */
+const PDFLIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'];
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(s);});}
+async function ensurePdf(){if(window.html2canvas&&window.jspdf)return;for(const u of PDFLIBS){await loadScript(u);}}
+function toast(t,ms){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}el.textContent=t;el.style.display='block';clearTimeout(toast.t);if(ms)toast.t=setTimeout(()=>{el.style.display='none'},ms);}
+async function makePdf(pages,filename){
+  toast('Generando PDF…');
+  let stage=null;
+  try{
+    await ensurePdf();
+    const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    stage=document.createElement('div');stage.className='pdfstage';document.body.appendChild(stage);
+    for(let i=0;i<pages.length;i++){
+      stage.innerHTML=`<div class="pdfpage">${pages[i]}</div>`;
+      await new Promise(r=>setTimeout(r,60));
+      const cv=await window.html2canvas(stage.firstChild,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      const W=297,H=210,M=8;let w=W-2*M,h=w*cv.height/cv.width;if(h>H-2*M){h=H-2*M;w=h*cv.width/cv.height;}
+      if(i>0)doc.addPage();
+      doc.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',(W-w)/2,(H-h)/2,w,h);
+    }
+    doc.save(filename);toast('PDF generado: '+filename,3500);
+  }catch(e){toast('No se pudo crear el PDF ('+(e&&e.message?e.message:e)+'). Comprueba tu conexión a internet.',6000);}
+  finally{if(stage)stage.remove();}
+}
+function pdfGrid(kind){
+  const days=Array.from({length:31},(_,k)=>k+1);
+  const head=kind==='cpm'?['TOTAL','Cómputo mensual','H. extra','Horas pagadas','Diferencia']:['TOTAL','Horas pagadas','Diferencia'];
+  const rows=R.mes.map((m,i)=>{
+    const cells=days.map(d=>{if(d>m.nd)return '<td class="x"></td>';const v=kind==='cpm'?m.tot[d]:R.cpa[i].row[d];return `<td class="${v>0?'g':''}">${h1(v)}</td>`}).join('');
+    let tail;
+    if(kind==='cpm'){const c=R.cpm[i];tail=`<td><b>${f2(c.AH)}</b></td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td>`;}
+    else{const c=R.cpa[i];tail=`<td><b>${f2(c.AH)}</b></td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td>`;}
+    return `<tr><td class="l">${MESES[i]}</td>${cells}${tail}</tr>`;
+  }).join('');
+  const t=kind==='cpm'?R.cpm:R.cpa;
+  const tot=kind==='cpm'?`<td>${f2(t.reduce((x,c)=>x+c.AH,0))}</td><td>${f2(t.reduce((x,c)=>x+c.AI,0))}</td><td>${f2(t.reduce((x,c)=>x+c.AJ,0))}</td><td>${f2(t.reduce((x,c)=>x+c.AK,0))}</td><td>${f2(R.horasExtraAnual)}</td>`:`<td>${f2(R.cpaTotal)}</td><td>${f2(R.cpa.reduce((x,c)=>x+c.AI,0))}</td><td>${f2(R.cpaMax)}</td>`;
+  return `<div class="pdft"><h1>Cuadrante anual (${S.year})</h1><table class="pt"><colgroup><col style="width:92px">${days.map(()=>'<col>').join('')}${head.map(()=>'<col style="width:78px">').join('')}</colgroup>
+  <tr><th></th>${days.map(d=>`<th>${d}</th>`).join('')}${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows}<tr class="tot"><td class="l">Horas anuales</td><td colspan="31"></td>${tot}</tr></table></div>`;
+}
+const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button><button data-act="${t==='Cómputo anual'?'pdfcpa':'pdfcpm'}">⬇ PDF horizontal</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}</div></div>`;
 const TABS=[['cuadrante','Cuadrante',vCuadrante],['cpm','Cómputo mensual',()=>wrapLand('Cómputo mensual',vCpm())],['cpa','Cómputo anual',()=>wrapLand('Cómputo anual',vCpa())],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 function migrateEsp(){(S.especiales||[]).forEach(e=>{if(e.kind==='zero'){e.kind='custom';e.horas=0}else if(e.kind==='per'){e.kind='custom';e.horas=+(num(S.horasConvenio)/(365-31)*(S.pctContrato==null?1:S.pctContrato)-0.00001).toFixed(5)}});}
 function printLand(){if(ui.printYear)return true;if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','cpm','cpa'].includes(ui.tab);}
@@ -967,7 +1018,7 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
   const inpEl=e.target.closest('input.cell');
   if(inpEl&&ui.brush!==null){e.preventDefault();inpEl.blur();const p=inpEl.dataset.p;if(ui.brush==='')setP(S,p,null,true);else setP(S,p,ui.brush);save();lastFocus=null;render();return}
-  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='OPTION'||b.tagName==='TEXTAREA')return;
   const a=b.dataset.act,v=b.dataset.v;lastFocus=null;
   switch(a){
     case 'tab':ui.tab=v;window.scrollTo(0,0);break;
@@ -975,6 +1026,10 @@ document.addEventListener('click',e=>{
     case 'brush':ui.brush=v==='__off'?null:v;break;
     case 'addsvc':ui.svc[ui.mes]=svcCount(ui.mes)+1;break;
     case 'nologo':S.empresa.logoData='';S.empresa.logoUrl='';save();break;
+    case 'pdfmes':makePdf([cuadPrint(ui.mes)],`cuadrante_${MESES[ui.mes]}_${S.year}.pdf`);return;
+    case 'pdfyear':{const ks=R.mes.map((m,k)=>k).filter(k=>S.meses[k].servicios.some(used));if(!ks.length){alert('No hay turnos que exportar.');return;}makePdf(ks.map(k=>cuadPrint(k)),`cuadrante_${S.year}.pdf`);return;}
+    case 'pdfcpm':makePdf([pdfGrid('cpm')],`computo_mensual_${S.year}.pdf`);return;
+    case 'pdfcpa':makePdf([pdfGrid('cpa')],`computo_anual_${S.year}.pdf`);return;
     case 'print':doPrint();return;
     case 'printyear':ui.tab='cuadrante';ui.printYear=true;render();setTimeout(()=>doPrint(),150);return;
     case 'prorr':S.pagas[v].prorrata=S.pagas[v].prorrata===false;save();break;
@@ -982,7 +1037,7 @@ document.addEventListener('click',e=>{
     case 'addtur':S.turnos.push({code:'',ini:'08:00',fin:'20:00'});ui.tedit='t'+(S.turnos.length-1);save();break;
     case 'deltur':{const t=S.turnos[+v];if(!confirm('¿Eliminar el turno «'+(t.code||'sin letra')+'»?\n\nLos días del cuadrante que usen esa letra dejarán de contar horas.'))return;S.turnos.splice(+v,1);ui.tedit=null;save();break;}
     case 'addesp':S.especiales.push({name:'Nuevo turno especial',code:'',kind:'custom',horas:8});ui.tedit='e'+(S.especiales.length-1);save();break;
-    case 'delesp':{const e=S.especiales[+v];const calc=['vac','pr1','baja'].includes(e.kind);if(!confirm('¿Eliminar el turno especial «'+(e.name||e.code||'sin nombre')+'»?'+(calc?'\n\nOjo: este turno se usa en los cálculos de vacaciones, permisos y bajas; sin él esos cálculos dejarán de funcionar.':'')))return;S.especiales.splice(+v,1);ui.tedit=null;save();break;}
+    case 'delesp':{const e=S.especiales[+v];if(['vac','pr1','baja'].includes(e.kind)){alert('Este turno es necesario para los cálculos de vacaciones, permisos y bajas y no se puede borrar.');return;}if(!confirm('¿Eliminar el turno especial «'+(e.name||e.code||'sin nombre')+'»?'))return;S.especiales.splice(+v,1);ui.tedit=null;save();break;}
     case 'fedit':ui.fedit=v||null;break;case 'fres':delete S.festivosOv[v];ui.fedit=null;save();break;case 'delfes':S.festivosLocales.splice(+v,1);ui.fedit=null;save();break;case 'addfes':S.festivosLocales.push({date:'',name:'Otro festivo'});ui.fedit='l'+(S.festivosLocales.length-1);save();break;
     case 'tema':setTema(v);break;
     case 'acc':ui.ajOpen=ui.ajOpen===v?null:v;break;
