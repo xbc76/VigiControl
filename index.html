@@ -176,6 +176,17 @@ span.ic.lock{display:inline-block;padding:2px 8px;opacity:.55;cursor:help}
 .syncb{background:transparent;border:0;padding:4px;display:flex;align-items:center;border-radius:8px}.syncb:hover{background:var(--acbg)}
 .syncb.ok{color:#2e9e5b}.syncb.sync{color:var(--ac)}.syncb.pend{color:#d08a00}.syncb.off,.syncb.err{color:var(--neg)}
 .syncb .spin{transform-origin:12px 13px;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* cuadrante: casillas de turno sin la flecha del desplegable */
+input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0;width:0}
+input[list]{-moz-appearance:none;appearance:none;background-image:none}
+/* etiquetas inicio / fin / horas centradas bajo el nombre del servicio */
+table.grid tr.hr td.sticky{text-align:center!important}
+/* impresión del cuadrante: día de la semana y número en rojo si es festivo */
+.cp-t .h1 th.fe,.cp-t .h2 th.fe{color:#e00000}
+@media print{
+table.big td.hv{background:transparent!important}
+table.big td.rf{color:#d00000!important}
+}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -187,7 +198,7 @@ footer{padding:14px;text-align:center;color:var(--mu);font-size:12px}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
-<footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales. Cada cuenta de Google guarda sus propios datos en la nube; puedes hacer copias en Ajustes › Respaldo.</footer>
+<footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales.</footer>
 <script>
 /* ===== MOTOR DE CÁLCULO (réplica de las fórmulas del Excel 2026 Kosmos) ===== */
 const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -571,7 +582,7 @@ const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null,
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.5.1',updated:'2026-12-09'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.5.2',updated:'2026-12-10'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -686,15 +697,15 @@ function vCuadrante(){
   return h;
 }
 function vCpm(){
-  let h=`<h2>Cuadrante anual ${S.year} (horas por día)</h2><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Cómputo mensual</th><th class="xw">H. extra</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
+  let h=`<h2>Cuadrante anual ${S.year}</h2><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Cómputo mensual</th><th class="xw">H. extra</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
   R.mes.forEach((m,i)=>{const c=R.cpm[i];
-    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d];return `<td class="${v>0?'hv':''}">${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td></tr>`;});
+    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d];return `<td class="${v>0?'hv':''}${m.dias[d-1].fest?' rf':''}">${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td></tr>`;});
   const t=R.cpm;h+=`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(t.reduce((a,c)=>a+c.AH,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AJ,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AK,0))}</td><td>${f2(R.horasExtraAnual)}</td></tr></table></div>`;
   return h;
 }
 function vCpa(){
-  let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas sin contar vacaciones (salvo días de vacaciones del año anterior). Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
-  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':`<td class="${c.row[d]>0?'hv':''}">${h1(c.row[d])}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
+  let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
+  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':`<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}">${h1(c.row[d])}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
   return h+`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(R.cpaTotal)}</td><td>${f2(R.cpa.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(R.cpaMax)}</td></tr></table></div>`;
 }
 function pin(p,o){
