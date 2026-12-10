@@ -187,9 +187,9 @@ table.grid tr.hr td.sticky{text-align:center!important}
 table.big td.hv{background:transparent!important}
 table.big td.rf{color:#d00000!important}
 }
-.pnote{display:none}.sw{display:inline-block;width:12px;height:12px;border:1px solid #666;vertical-align:-2px;border-radius:2px}
+.pnote{display:none}.pchip{display:inline-block;padding:3px 10px;border:1px solid #666;border-radius:3px;margin:0 8px 4px 0;color:#000;font-size:12px}.sw{display:inline-block;width:12px;height:12px;border:1px solid #666;vertical-align:-2px;border-radius:2px}
 .colc{white-space:nowrap}.swp{display:inline-flex;gap:4px}.swb{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--bd);font-size:12px;line-height:1;color:var(--mu)}.swb.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--ac)}
-@media print{table.big td.sp,table.big td.hv.sp{background:var(--sp)!important}.pnote{display:block;margin-top:12px;font-size:12px;color:#000}.pnote .sw{width:14px;height:14px;margin-right:2px}}
+@media print{table.big td.sp,table.big td.hv.sp{background:var(--sp)!important}.pnote{display:block;margin-top:12px;font-size:12px;color:#000}}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -430,22 +430,22 @@ function compute(S){
   R.vacFaltan=R.vac[11].O;
 
   /* ---- Cómputo por año ---- */
-  R.cpa=[];let AJprev=null;
+  R.cpa=[];let AJprev=null;let cumY=0;   // cumY: vacaciones cogidas en el año, contadas de enero a diciembre
   for(let i=0;i<12;i++){
-    const mm=R.mes[i];const row=[];let AH=0;
-    let cum=0;
+    const mm=R.mes[i];const row=[],prev=[];let AH=0;
     for(let d=1;d<=mm.nd;d++){
-      const isV=R.cpm[i].vacD[d]?1:0;cum+=isV;
-      const DE=isV===0?0:(cum>O3?0:H5);
+      const isV=R.cpm[i].vacD[d]?1:0;cumY+=isV;
+      const pv=isV===1&&cumY<=O3;            // los primeros O3 días de vacaciones del año son los pendientes del año anterior
+      const DE=pv?H5:0;
       const v=DE>1?DE:mm.noVac[d];
-      row[d]=v;AH+=v;
+      row[d]=v;prev[d]=pv;AH+=v;
     }
     const AI=R.cpm[i].AK;
     let AJv;
     if(i===0)AJv=AH-AI-R.horasAnuales;   // lo máximo que puede salir en negativo son las horas a realizar en el año
     else AJv=AH===0?AJprev:(AJprev+AH-AI);
     AJprev=AJv;
-    R.cpa.push({row,AH,AI,AJ:AJv});
+    R.cpa.push({row,AH,AI,AJ:AJv,prev});
   }
   R.cpaTotal=R.cpa.reduce((a,c)=>a+c.AH,0);
   R.cpaMax=Math.max(...R.cpa.map(c=>c.AJ));
@@ -585,7 +585,7 @@ const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null,
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.6.0',updated:'2026-12-10'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.6.1',updated:'2026-12-10'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -701,13 +701,13 @@ function vCuadrante(){
 function vCpm(){
   let h=`<h2>Cuadrante anual ${S.year}</h2><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Cómputo mensual</th><th class="xw">H. extra</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
   R.mes.forEach((m,i)=>{const c=R.cpm[i];
-    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d],sp=spForDay(i,d);return `<td class="${v>0?'hv':''}${m.dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td></tr>`;});
+    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d],sp=dayMark(i,d);return `<td class="${v>0?'hv':''}${m.dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td></tr>`;});
   const t=R.cpm;h+=`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(t.reduce((a,c)=>a+c.AH,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AJ,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AK,0))}</td><td>${f2(R.horasExtraAnual)}</td></tr></table></div>`;
   return h;
 }
 function vCpa(){
   let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
-  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=spForDay(i,d);return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
+  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=dayMark(i,d);return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
   return h+`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(R.cpaTotal)}</td><td>${f2(R.cpa.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(R.cpaMax)}</td></tr></table></div>`;
 }
 function pin(p,o){
@@ -905,7 +905,7 @@ function vTurnos(){
   const turnos=sec('Turnos','Letra que escribes en el cuadrante y su horario. Pulsa ✎ para editar o 🗑 para eliminar.',
   `<div class="scroll fit"><table class="t auto"><tr><th>Letra</th><th>Inicio</th><th>Fin</th><th>Horas</th><th></th></tr>
   ${S.turnos.map((t,k)=>{const ed=ui.tedit==='t'+k,a1=frac(t.ini),b1=frac(t.fin);return `<tr><td>${ed?inp(`turnos.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(t.code)||'<i class="muted">—</i>'}</b>`}</td><td>${ed?inp(`turnos.${k}.ini`,{t:'time',w:'10em'}):esc(t.ini)}</td><td>${ed?inp(`turnos.${k}.fin`,{t:'time',w:'10em'}):esc(t.fin)}</td><td class="hh">${a1==null||b1==null?'':f2(hTotal(a1,b1))}</td>${ico('t'+k,ed,'deltur',k)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addtur">+ turno</button></div>`);
-  const esp=sec('Turnos especiales','Vacaciones, permisos y bajas: cuentan horas sin horario. Los tres primeros calculan sus horas automáticamente; en el resto puedes editar las horas. El color se usa al imprimir el cuadrante anual y el cómputo anual.',
+  const esp=sec('Turnos especiales','Vacaciones, permisos y bajas: cuentan horas sin horario. Los tres primeros calculan sus horas automáticamente; en el resto puedes editar las horas. El color se usa al imprimir el cuadrante anual y el cómputo anual. Las vacaciones pendientes del año anterior se marcan siempre en turquesa, un color reservado.',
   `<div class="scroll fit"><table class="t auto"><tr><th class="l">Turno</th><th>Letra</th><th>Horas por día</th><th>Color</th><th></th></tr>
   ${S.especiales.map((e,k)=>{const ed=ui.tedit==='e'+k,calc=['vac','pr1','baja'].includes(e.kind);const hc=calc?`${f2(R.esp[k].h,3)} <small class="muted">calculado</small>`:(ed?inp(`especiales.${k}.horas`,{w:'6em'}):f2(num(e.horas),3));return `<tr><td class="l">${ed?inp(`especiales.${k}.name`,{t:'text',w:'17em'}):esc(e.name)}</td><td>${ed?inp(`especiales.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(e.code)||'<i class="muted">—</i>'}</b>`}</td><td class="hh">${hc}</td><td class="colc">${ed?`<span class="swp">${SPCOL.map(c=>`<button class="swb ${(e.color||'')===c[0]?'on':''}" data-act="spcol" data-v="${k}|${c[0]}" title="${c[1]}" aria-label="${c[1]}" style="${c[0]?'background:'+c[0]:''}">${c[0]?'':'∅'}</button>`).join('')}</span>`:(e.color?`<span class="sw" style="background:${e.color}"></span> ${spName(e.color)}`:'<span class="muted">Sin color</span>')}</td>${ico('e'+k,ed,'delesp',k,!calc)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addesp">+ turno especial</button></div>`);
   const items=R.festivos.filter(f=>f.auto!==undefined).map(f=>({key:'a'+f.auto,auto:true,idx:f.auto,date:f.date,orig:f.orig,name:f.name}))
@@ -951,12 +951,19 @@ const TABS=[['cuadrante','Cuadrante',vCuadrante],['cpm','Cómputo mensual',()=>w
 const SPCOL=[['','Sin color'],['#fff2a8','Amarillo'],['#ffd6a5','Naranja'],['#c8efc8','Verde'],['#bfe3ff','Azul'],['#ffc9de','Rosa'],['#e3d1ff','Violeta'],['#d9d9d9','Gris']];
 const spName=c=>{const f=SPCOL.find(x=>x[0]===c);return f?f[1]:c;};
 function spForDay(i,d){for(const s of S.meses[i].servicios){const code=s.turnos[d];if(code==null||String(code).trim()==='')continue;const sp=S.especiales.find(e=>e.color&&key(e.code)===key(code));if(sp)return sp;}return null;}
+const PREVCOL='#8ee0d4',PREVNAME='Vacaciones pendientes del año anterior';   // color reservado: no está en la paleta de los turnos especiales
+function dayMark(i,d){
+  const pv=R.cpa&&R.cpa[i]&&R.cpa[i].prev&&R.cpa[i].prev[d];
+  if(pv)return {color:PREVCOL,name:PREVNAME,reserved:true};
+  return spForDay(i,d);
+}
 function spLegend(){
-  const used=new Set();
-  for(let i=0;i<12;i++)for(let d=1;d<=R.mes[i].nd;d++){const sp=spForDay(i,d);if(sp)used.add(sp);}
-  const list=S.especiales.filter(e=>used.has(e));
-  if(!list.length)return '';
-  return `<div class="pnote"><b>Nota:</b> ${list.map(e=>`<span class="sw" style="background:${e.color}"></span> ${esc(e.name)}`).join(' &nbsp;·&nbsp; ')}</div>`;
+  const used=new Set();let prevUsed=false;
+  for(let i=0;i<12;i++)for(let d=1;d<=R.mes[i].nd;d++){const m=dayMark(i,d);if(m){if(m.reserved)prevUsed=true;else used.add(m);}}
+  const items=S.especiales.filter(e=>used.has(e)).map(e=>({color:e.color,name:e.name}));
+  if(prevUsed)items.push({color:PREVCOL,name:PREVNAME});
+  if(!items.length)return '';
+  return `<div class="pnote">${items.map(x=>`<span class="pchip" style="background:${x.color}">${esc(x.name)}</span>`).join('')}</div>`;
 }
 function migrateEsp(){(S.especiales||[]).forEach(e=>{if(e.color===undefined)e.color=({vac:'#fff2a8',pr1:'#bfe3ff',baja:'#ffc9de'})[e.kind]||'';if(e.kind==='zero'){e.kind='custom';e.horas=0}else if(e.kind==='per'){e.kind='custom';e.horas=+(num(S.horasConvenio)/(365-31)*(S.pctContrato==null?1:S.pctContrato)-0.00001).toFixed(5)}});}
 function printLand(){if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','cpm','cpa'].includes(ui.tab);}
