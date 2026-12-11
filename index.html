@@ -190,6 +190,7 @@ table.big td.rf{color:#d00000!important}
 .pnote{display:none}.pchip{display:inline-block;padding:3px 10px;border:1px solid #666;border-radius:3px;margin:0 8px 4px 0;color:#000;font-size:12px}.sw{display:inline-block;width:12px;height:12px;border:1px solid #666;vertical-align:-2px;border-radius:2px}
 .colc{white-space:nowrap}.swp{display:inline-flex;gap:4px}.swb{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--bd);font-size:12px;line-height:1;color:var(--mu)}.swb.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--ac)}
 @media print{table.big td.sp,table.big td.hv.sp{background:var(--sp)!important}.pnote{display:block;margin-top:12px;font-size:12px;color:#000}}
+.sw.lg{width:20px;height:20px;border-radius:4px;vertical-align:middle}.sw-none{background:transparent;border-style:dashed;border-color:var(--mu)}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -585,7 +586,7 @@ const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null,
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.6.1',updated:'2026-12-10'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.6.2',updated:'2026-12-11'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -707,7 +708,7 @@ function vCpm(){
 }
 function vCpa(){
   let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
-  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=dayMark(i,d);return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
+  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=c.row[d]>0?dayMark(i,d):null;return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
   return h+`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(R.cpaTotal)}</td><td>${f2(R.cpa.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(R.cpaMax)}</td></tr></table></div>`;
 }
 function pin(p,o){
@@ -850,7 +851,7 @@ function logoCard(){
   return `<section class="dsec"><div class="dh"><h3>Logo de la empresa</h3><p>Aparece en el cuadrante impreso. Sube un archivo o indica la dirección web de la imagen.</p></div><div class="form">
   <label>Subir archivo<input type="file" id="logoFile" accept="image/*"></label>
   <label>o dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(E.logoUrl||'')}" placeholder="https://…/logo.png"></label>
-  <div class="stat"><span>Vista previa</span>${lg?`<img src="${esc(lg)}" alt="logo" style="max-height:48px;max-width:100%;object-fit:contain;align-self:flex-start">`:'<b>Sin logo (se usa el nombre de la empresa)</b>'}${lg?`<button data-act="nologo" style="margin-top:6px;align-self:flex-start">Quitar logo</button>`:''}</div></div></section>`;
+  <div class="stat"><span>Vista previa</span>${lg?`<img src="${esc(lg)}" alt="logo" style="max-height:48px;max-width:100%;object-fit:contain;align-self:flex-start">`:'<b>Sin logo</b>'}${lg?`<button data-act="nologo" style="margin-top:6px;align-self:flex-start">Quitar logo</button>`:''}</div></div></section>`;
 }
 function vDatos(){
   const T=S.trabajador,E=S.empresa,nm=S.nomina;
@@ -907,7 +908,7 @@ function vTurnos(){
   ${S.turnos.map((t,k)=>{const ed=ui.tedit==='t'+k,a1=frac(t.ini),b1=frac(t.fin);return `<tr><td>${ed?inp(`turnos.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(t.code)||'<i class="muted">—</i>'}</b>`}</td><td>${ed?inp(`turnos.${k}.ini`,{t:'time',w:'10em'}):esc(t.ini)}</td><td>${ed?inp(`turnos.${k}.fin`,{t:'time',w:'10em'}):esc(t.fin)}</td><td class="hh">${a1==null||b1==null?'':f2(hTotal(a1,b1))}</td>${ico('t'+k,ed,'deltur',k)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addtur">+ turno</button></div>`);
   const esp=sec('Turnos especiales','Vacaciones, permisos y bajas: cuentan horas sin horario. Los tres primeros calculan sus horas automáticamente; en el resto puedes editar las horas. El color se usa al imprimir el cuadrante anual y el cómputo anual. Las vacaciones pendientes del año anterior se marcan siempre en turquesa, un color reservado.',
   `<div class="scroll fit"><table class="t auto"><tr><th class="l">Turno</th><th>Letra</th><th>Horas por día</th><th>Color</th><th></th></tr>
-  ${S.especiales.map((e,k)=>{const ed=ui.tedit==='e'+k,calc=['vac','pr1','baja'].includes(e.kind);const hc=calc?`${f2(R.esp[k].h,3)} <small class="muted">calculado</small>`:(ed?inp(`especiales.${k}.horas`,{w:'6em'}):f2(num(e.horas),3));return `<tr><td class="l">${ed?inp(`especiales.${k}.name`,{t:'text',w:'17em'}):esc(e.name)}</td><td>${ed?inp(`especiales.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(e.code)||'<i class="muted">—</i>'}</b>`}</td><td class="hh">${hc}</td><td class="colc">${ed?`<span class="swp">${SPCOL.map(c=>`<button class="swb ${(e.color||'')===c[0]?'on':''}" data-act="spcol" data-v="${k}|${c[0]}" title="${c[1]}" aria-label="${c[1]}" style="${c[0]?'background:'+c[0]:''}">${c[0]?'':'∅'}</button>`).join('')}</span>`:(e.color?`<span class="sw" style="background:${e.color}"></span> ${spName(e.color)}`:'<span class="muted">Sin color</span>')}</td>${ico('e'+k,ed,'delesp',k,!calc)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addesp">+ turno especial</button></div>`);
+  ${S.especiales.map((e,k)=>{const ed=ui.tedit==='e'+k,calc=['vac','pr1','baja'].includes(e.kind);const hc=calc?`${f2(R.esp[k].h,3)} <small class="muted">calculado</small>`:(ed?inp(`especiales.${k}.horas`,{w:'6em'}):f2(num(e.horas),3));return `<tr><td class="l">${ed?inp(`especiales.${k}.name`,{t:'text',w:'17em'}):esc(e.name)}</td><td>${ed?inp(`especiales.${k}.code`,{t:'text',w:'5em'}):`<b>${esc(e.code)||'<i class="muted">—</i>'}</b>`}</td><td class="hh">${hc}</td><td class="colc">${ed?`<span class="swp">${SPCOL.map(c=>`<button class="swb ${(e.color||'')===c[0]?'on':''}" data-act="spcol" data-v="${k}|${c[0]}" title="${c[1]}" aria-label="${c[1]}" style="${c[0]?'background:'+c[0]:''}">${c[0]?'':'∅'}</button>`).join('')}</span>`:(e.color?`<span class="sw lg" style="background:${e.color}" title="${spName(e.color)}"></span>`:'<span class="sw lg sw-none" title="Sin color"></span>')}</td>${ico('e'+k,ed,'delesp',k,!calc)}</tr>`}).join('')}</table></div><div class="row"><button data-act="addesp">+ turno especial</button></div>`);
   const items=R.festivos.filter(f=>f.auto!==undefined).map(f=>({key:'a'+f.auto,auto:true,idx:f.auto,date:f.date,orig:f.orig,name:f.name}))
     .concat(S.festivosLocales.map((f,li)=>({key:'l'+li,auto:false,idx:li,date:f.date,name:f.name})));
   const mkrows=list=>list.map(it=>{
@@ -941,12 +942,12 @@ function vAjustes(){
   <p class="muted" style="margin:6px 0 0">${last?'Última copia exportada: '+last:'Todavía no has exportado ninguna copia.'}</p>
   <p class="muted" style="margin:14px 0 8px">Acciones que modifican la información guardada (piden confirmación):</p>
   <div class="row"><button data-act="clear">Año en blanco</button><button data-act="reset">Restaurar valores iniciales</button></div>`;
-  return `<h2 class="ajt">Ajustes de la aplicación</h2>`+(cloudOn?acc('cuenta','Cuenta y sincronización',cuentaBody()):'')+acc('temas','Temas',temas)+acc('respaldo','Respaldo',resp)
+  return `<h2 class="ajt">Ajustes de la aplicación</h2>`+acc('temas','Temas',temas)+(cloudOn?acc('cuenta','Cuenta y sincronización',cuentaBody()):'')+acc('respaldo','Respaldo',resp)
   +`<section class="dsec"><div class="dh"><h3>Información</h3></div>
   <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
-const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend()}</div></div>`;
+const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
 const TABS=[['cuadrante','Cuadrante',vCuadrante],['cpm','Cómputo mensual',()=>wrapLand('Cómputo mensual',vCpm())],['cpa','Cómputo anual',()=>wrapLand('Cómputo anual',vCpa())],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 const SPCOL=[['','Sin color'],['#fff2a8','Amarillo'],['#ffd6a5','Naranja'],['#c8efc8','Verde'],['#bfe3ff','Azul'],['#ffc9de','Rosa'],['#e3d1ff','Violeta'],['#d9d9d9','Gris']];
 const spName=c=>{const f=SPCOL.find(x=>x[0]===c);return f?f[1]:c;};
@@ -957,9 +958,9 @@ function dayMark(i,d){
   if(pv)return {color:PREVCOL,name:PREVNAME,reserved:true};
   return spForDay(i,d);
 }
-function spLegend(){
+function spLegend(mode){
   const used=new Set();let prevUsed=false;
-  for(let i=0;i<12;i++)for(let d=1;d<=R.mes[i].nd;d++){const m=dayMark(i,d);if(m){if(m.reserved)prevUsed=true;else used.add(m);}}
+  for(let i=0;i<12;i++)for(let d=1;d<=R.mes[i].nd;d++){if(mode==='cpa'&&!(R.cpa[i].row[d]>0))continue;const m=dayMark(i,d);if(m){if(m.reserved)prevUsed=true;else used.add(m);}}
   const items=S.especiales.filter(e=>used.has(e)).map(e=>({color:e.color,name:e.name}));
   if(prevUsed)items.push({color:PREVCOL,name:PREVNAME});
   if(!items.length)return '';
