@@ -219,6 +219,16 @@ table.big td.rf{color:#d00000!important}
 .nb-d{border:1px solid #000;border-top:0;font-size:8.5px;padding:2px 3px}
 .nb-e{margin-top:0}.nb-e th{border-top:0;font-size:9px}.nb-e td{border:0;height:13px;font-size:11px}.nb-e td.l{font:10.5px Arial,sans-serif;overflow:visible;white-space:normal}.nb-e td.n{text-align:center}
 @media print{.nomwrap{display:block!important}.nb{border:0;max-width:none;margin:0;padding:0}.fmtside{display:none!important}}
+#homebtn{margin-right:auto;margin-left:14px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.hcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 44px;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:14px;cursor:pointer;color:var(--tx);white-space:normal}
+.hcard:hover,.hcard:focus{border-color:var(--ac);outline:0}.hcard.last{border-color:var(--ac)}
+.hcard .hy{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--ac)}.hcard .he{font-weight:700;font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
+.hcard .hs{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mu)}.hcard .hs b{color:var(--tx)}
+.hcard .hl{position:absolute;top:14px;right:14px;font-size:11px;background:var(--acbg);color:var(--ac);padding:2px 8px;border-radius:99px;font-weight:600}
+.hcard .del{position:absolute;bottom:8px;right:8px;opacity:.6}.hcard .del:hover{opacity:1}
+.hcard.hadd{align-items:center;justify-content:center;border-style:dashed;min-height:150px;text-align:center}.hcard.hadd .plus{font-size:34px;color:var(--ac);line-height:1}
+.rads{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rad{display:flex;gap:8px;align-items:center;font-size:14px}.rad input{width:auto}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -228,7 +238,7 @@ footer{padding:14px;text-align:center;color:var(--mu);font-size:12px}
 @media(max-width:700px){.pw{grid-template-columns:repeat(2,1fr)}.bases{grid-template-columns:repeat(2,1fr)}}
 @media print{header,nav,.mtabs,details,footer{display:none!important}body{background:#fff}main{padding:0}.payslip{border:none;max-width:none}}
 </style></head><body>
-<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
+<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span aria-hidden="true">🏠</span> <span id="ctx"></span></button><div class="hright"><div id="acct"></div><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
 <footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales.</footer>
 <script>
@@ -611,12 +621,14 @@ function compute(S){
 
 
 const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": 1782, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": 1161.28}, {"k": "Plus peligrosidad", "v": 24.08}, {"k": "Plus vestuario", "v": 112.28}, {"k": "Plus Transporte", "v": 137.81}, {"k": "Antigüedad", "v": 45.86}, {"k": "Horas Nocturnas", "v": 1.26}, {"k": "Horas festivas", "v": 1.02}, {"k": "Plus arma por hora", "v": 1.11}, {"k": "Horas radioscopia Basica", "v": 0.21}, {"k": "Horas radioscopia aeroportuaria", "v": 1.46}, {"k": "Noche buena/Fin de año", "v": 83.48}, {"k": "Ayuda hijo/conyuje minusvalia", "v": 150.07}, {"k": "Kilometraje", "v": 0.35}], "mei": 0.15, "smi": 1184, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": "", "matricula": "", "codct": "", "seccion": "", "nro": "", "iban": "", "swift": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [{"code": "n", "ini": "22:00", "fin": "08:00"}, {"code": "nf", "ini": "20:00", "fin": "08:00"}, {"code": "l", "ini": "21:00", "fin": "07:00"}, {"code": "f", "ini": "19:00", "fin": "07:00"}, {"code": "vi", "ini": "21:00", "fin": "08:00"}, {"code": "do", "ini": "20:00", "fin": "07:00"}], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac", "color": "#fff2a8"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1", "color": "#bfe3ff"}, {"name": "Días de baja", "code": "BJ", "kind": "baja", "color": "#ffc9de"}, {"name": "Vacaciones sin disfrutar años anteriores", "code": "", "kind": "prev", "color": "#8ee0d4"}, {"name": "Permiso retribuido día descanso", "code": "pr2", "kind": "custom", "horas": 0, "color": ""}, {"name": "Permiso retribuido todos", "code": "per", "kind": "custom", "horas": 5.33532, "color": ""}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": 12, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": 4.7, "form": 0.1, "desempleo": 1.55, "he": 4.7}, "empresa": {"cc": 23.6, "mei": 0.75, "at": 3.6, "des": 5.5, "fp": 0.6, "fogasa": 0.2, "he": 23.6}, "codigos": {"sb": "1", "ant": "4", "he": "", "fest": "12", "vest": "23", "noct": "53", "pel": "75", "pv": "", "pn": "", "pb": "103", "tr": "398", "arma": "", "rb": "", "ra": "", "nb": "", "resp": "", "ayuda": "", "km": "", "dif": "602", "cc": "995", "mei": "994", "form": "996", "des": "997", "hex": "", "irpf": "999"}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 12, "dPlus": 12, "quinq": 1, "irpf": 12, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "precioSobre": 9, "nominaFormato": 1, "festivosOv": {}};
+const BLANK=INITIAL;
+const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.7.0',updated:'2026-12-12'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.0',updated:'2026-12-15'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
-let S,R,ui={tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
+let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f2=(n,d=2)=>{if(n==null||isNaN(n))return '';if(Math.abs(n)<0.5*Math.pow(10,-d))n=0;return Number(n).toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});};
@@ -627,6 +639,129 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const TEMAS=[['claro','Claro'],['oscuro','Oscuro'],['loto','Loto'],['crema','Crema'],['gris','Gris (intermedio claro)'],['pizarra','Pizarra (intermedio oscuro)']];
 function setTema(t){try{localStorage.setItem(KEY+'_tema',t)}catch(e){}document.documentElement.dataset.theme=t;}
 function initTema(){let t=null;try{t=localStorage.getItem(KEY+'_tema')}catch(e){}if(!t||!TEMAS.some(x=>x[0]===t))t=matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';setTema(t);}
+/* ===== Biblioteca de años y empresas =====
+   Cada «documento» es un año de una empresa (con su cuadrante, horas, nóminas y ajustes).
+   LIB.docs = [{id,S}] ; S (global) apunta al documento abierto o es null en la pantalla de inicio. */
+let LIB={__v:2,docs:[],last:null};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const docLabel=s=>((s.empresa&&s.empresa.nombre)?s.empresa.nombre:'Sin empresa')+' · '+s.year;
+const empName=s=>String((s.empresa&&s.empresa.nombre)||'').trim();
+function dkey(){return (typeof session!=='undefined'&&session&&session.user)?`${KEY}_u_${session.user.id}`:KEY;}
+function libConvert(o){
+  if(o&&o.__v===2&&Array.isArray(o.docs))return o;                                   // formato nuevo
+  if(o&&o.meses&&o.salarial){const id=newId();return {__v:2,__modified:o.__modified||0,docs:[{id,S:o}],last:id};}   // formato antiguo: un solo año
+  return null;
+}
+function normalizeDoc(s){
+  const prev=S;S=s;
+  try{
+    if(!S.festivosOv)S.festivosOv={};
+    ['trabajador','empresa'].forEach(o=>{S[o]=S[o]||{};for(const k in BLANK[o]){if(S[o][k]===undefined)S[o][k]=BLANK[o][k];}});
+    S.festivosLocales=(S.festivosLocales||[]).filter(f=>f.date).map(f=>({date:f.date,name:(f.name==='Festivo local'?'Otro festivo':f.name)}));
+    migrateEsp();migrateNom();
+  }finally{S=prev;}
+}
+function normalizeAll(){LIB.docs.forEach(d=>normalizeDoc(d.S));}
+function loadLocal(){
+  let t=null,o=null,had=false;try{t=localStorage.getItem(dkey())}catch(e){}
+  if(t){try{o=libConvert(JSON.parse(t))}catch(e){o=null}}
+  if(o){LIB=o;had=true;}
+  else{LIB={__v:2,docs:[],last:null};if(typeof SEED!=='undefined'&&SEED&&dkey()===KEY){const s=clone(INITIAL);const id=newId();LIB.docs.push({id,S:s});LIB.last=id;}}
+  normalizeAll();S=null;return had;
+}
+function persist(){try{localStorage.setItem(dkey(),JSON.stringify(LIB))}catch(e){}}
+function save(){if(S)S.__modified=Date.now();LIB.__modified=Date.now();persist();if(typeof afterSave==='function')afterSave();}
+function curDoc(){return LIB.docs.find(d=>d.S===S)||null;}
+function reselect(){const d=LIB.docs.find(x=>x.id===ui.docId);S=d?d.S:null;if(!S)ui.view='home';}
+function openDoc(id){
+  const d=LIB.docs.find(x=>x.id===id);if(!d)return;
+  S=d.S;ui.docId=id;ui.view='app';ui.homeAj=false;LIB.last=id;persist();
+  const cy=new Date().getFullYear();ui.mes=S.year===cy?new Date().getMonth():0;ui.nmes=S.year===cy?new Date().getMonth():0;
+  ui.tab='cuadrante';ui.tedit=null;ui.fedit=null;ui.svc={};window.scrollTo(0,0);
+}
+function ndDefaults(){
+  const cy=new Date().getFullYear();
+  const last=LIB.docs.find(d=>d.id===LIB.last)||LIB.docs[LIB.docs.length-1]||null;
+  const emp=last?empName(last.S):'';
+  const exists=last&&LIB.docs.some(d=>d.S.year===cy&&empName(d.S).toLowerCase()===emp.toLowerCase());
+  return {year:exists?cy+1:cy,empresa:emp,from:last?last.id:''};
+}
+function createDoc(){
+  const nd=ui.nd||{};const year=Math.round(+nd.year),emp=String(nd.empresa||'').trim();
+  if(!(year>=2000&&year<=2100)){alert('Escribe un año válido (por ejemplo 2027).');return;}
+  if(!emp){alert('Escribe el nombre de la empresa.');return;}
+  if(LIB.docs.some(d=>d.S.year===year&&empName(d.S).toLowerCase()===emp.toLowerCase())){alert('Ya existe «'+emp+' · '+year+'». Ábrelo desde la lista.');return;}
+  const src=nd.from?LIB.docs.find(d=>d.id===nd.from):null;
+  let s;
+  if(src){
+    s=clone(src.S);const same=empName(src.S).toLowerCase()===emp.toLowerCase();
+    const names=src.S.meses.map(m=>m.servicios.map(x=>x.nombre||''));
+    const best=names.reduce((b,n)=>n.filter(Boolean).length>b.filter(Boolean).length?n:b,names[0]);
+    s.meses=clone(BLANK.meses);s.meses.forEach(m=>m.servicios.forEach((sv,i)=>{sv.nombre=best[i]||''}));
+    s.horasPagadas=clone(BLANK.horasPagadas);s.vacPagadas=Array(12).fill(null);s.nominaMes=clone(BLANK.nominaMes);
+    s.festivosOv={};s.festivosLocales=[];s.finContrato=null;s.vacPendientesAnt=0;
+    if(same&&src.S.year===year-1){try{s.vacPendientesAnt=Math.max(0,Math.round(compute(src.S).vacFaltan));}catch(e){}}
+    if(!same){s.empresa=clone(BLANK.empresa);s.inicioContrato='';s.antiguedad='';}
+  }else s=clone(BLANK);
+  s.year=year;s.empresa=s.empresa||{};s.empresa.nombre=emp;delete s.__modified;
+  normalizeDoc(s);
+  const id=newId();LIB.docs.push({id,S:s});ui.hnew=false;
+  save();openDoc(id);render();
+}
+function importData(o){
+  if(o&&o.__v===2&&Array.isArray(o.docs)){
+    if(!confirm('La copia contiene '+o.docs.length+' año(s)/empresa(s). Importarla reemplazará TODOS los datos actuales. ¿Continuar?'))return;
+    LIB=o;normalizeAll();S=null;ui.view='home';ui.homeAj=false;ui.docId=null;save();render();return;
+  }
+  if(o&&o.meses&&o.salarial){
+    normalizeDoc(o);const lab=docLabel(o);
+    const ex=LIB.docs.find(d=>docLabel(d.S).toLowerCase()===lab.toLowerCase());
+    if(ex){if(!confirm('Ya existe «'+lab+'». ¿Reemplazarlo con el contenido de la copia?'))return;ex.S=o;}
+    else{if(!confirm('Se añadirá «'+lab+'» como un nuevo año/empresa. ¿Continuar?'))return;LIB.docs.push({id:newId(),S:o});}
+    S=null;ui.view='home';ui.homeAj=false;ui.docId=null;save();render();return;
+  }
+  alert('Archivo no válido');
+}
+function bindImport(){
+  $('#file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importData(JSON.parse(r.result));}catch(x){alert('Archivo no válido');}};r.readAsText(f);ev.target.value='';});
+}
+/* ---- pantalla de inicio ---- */
+function vHome(){
+  const docs=LIB.docs.slice().sort((a,b)=>(b.S.year-a.S.year)||docLabel(a.S).localeCompare(docLabel(b.S)));
+  const cards=docs.map(d=>{
+    let neto='—',hrs='—';
+    try{const r=compute(d.S);neto=eur(r.fiscalTot.neto);hrs=f2(r.cpm.reduce((x,c)=>x+c.AH,0),0)+' h';}catch(e){}
+    const last=d.id===LIB.last;
+    return `<div class="hcard ${last?'last':''}" role="button" tabindex="0" data-act="open" data-v="${d.id}"><div class="hy">${esc(d.S.year)}</div><div class="he">${esc(empName(d.S)||'Sin empresa')}</div>
+    <div class="hs"><span>Neto anual</span><b>${neto}</b></div><div class="hs"><span>Horas realizadas</span><b>${hrs}</b></div>${last?'<span class="hl">Último abierto</span>':''}
+    <button class="ic del" data-act="deldoc" data-v="${d.id}" title="Eliminar" aria-label="Eliminar">🗑</button></div>`;
+  }).join('');
+  const showForm=ui.hnew||!docs.length;
+  if(showForm&&!ui.nd)ui.nd=ndDefaults();
+  const nd=ui.nd||{};
+  const emps=[...new Set(docs.map(d=>empName(d.S)).filter(Boolean))];
+  const form=showForm?`<section class="dsec hnew"><div class="dh"><h3>Nuevo año / empresa</h3><p>Cada combinación de año y empresa tiene su propio cuadrante, horas y nóminas. Puedes tener dos empresas el mismo año.</p></div>
+  <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="nd.year" data-t="num" value="${esc(nd.year)}"></label>
+  <label>Empresa<input type="text" list="emps" data-ui="nd.empresa" data-t="text" value="${esc(nd.empresa)}" placeholder="Nombre de la empresa"></label></div>
+  <datalist id="emps">${emps.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  <div class="rads"><span class="muted">Datos de partida</span>
+  <label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="" ${!nd.from?'checked':''}> Empezar en blanco</label>
+  ${docs.map(d=>`<label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="${d.id}" ${nd.from===d.id?'checked':''}> Copiar la configuración de «${esc(docLabel(d.S))}»</label>`).join('')}
+  ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen salarios, turnos, cotizaciones y datos del trabajador. No se copian cuadrantes, horas pagadas ni vacaciones realizadas; los días de vacaciones sin disfrutar pasan al nuevo año.</p>':''}</div>
+  <div class="row"><button class="on" data-act="create">Crear</button>${docs.length?'<button data-act="newtoggle">Cancelar</button>':''}</div></section>`:'';
+  return `<h2 class="ajt">${docs.length?'Mis años y empresas':'Bienvenido a VigiControl'}</h2>
+  ${docs.length?'':'<p class="muted" style="margin-top:-6px">Empieza creando tu primer año y empresa.</p>'}
+  ${docs.length?`<div class="hgrid">${cards}${showForm?'':'<button class="hcard hadd" data-act="newtoggle"><span class="plus">＋</span><b>Nuevo año / empresa</b></button>'}</div>`:''}${form}`;
+}
+function renderHome(){
+  const nav=document.getElementById('nav');if(nav)nav.innerHTML='';
+  const g=document.getElementById('gear');if(g){g.hidden=false;g.classList.toggle('on',!!ui.homeAj);}
+  const hb=document.getElementById('homebtn');if(hb)hb.hidden=true;
+  document.getElementById('main').innerHTML=ui.homeAj?`<div class="row"><button data-act="homeback">← Volver al inicio</button></div>`+vAjustes():vHome();
+  window.scrollTo(0,0);
+  if(typeof updAcct==='function')updAcct();
+}
+
 const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function setP(o,p,v,del){const ks=p.split('.');const l=ks.pop();const t=ks.reduce((a,k)=>a[k],o);if(del)delete t[l];else t[l]=v;}
 function inp(p,o={}){
@@ -1062,11 +1197,11 @@ function vAjustes(){
   const cloudOn=typeof cuentaBody==='function';
   const temas=`<p class="muted" style="margin:0 0 10px">Elige el aspecto de la aplicación. Se recuerda en este navegador.</p>
   <div class="themes">${TEMAS.map(t=>`<button class="tcard ${cur===t[0]?'on':''}" data-act="tema" data-v="${t[0]}"><span class="tprev" data-theme="${t[0]}"><i class="p1"></i><i class="p2"></i><i class="p3"></i></span><span class="tn">${t[1]}</span></button>`).join('')}</div>`;
-  const resp=`<p class="muted" style="margin:0 0 10px">${cloudOn?'Con una cuenta, tus datos se guardan en la nube. Aun así puedes hacer copias en un archivo y restaurarlas cuando quieras.':'Tus datos se guardan solo en este navegador. Haz copias para no perderlos o para pasarlos a otro dispositivo.'}</p>
+  const resp=`<p class="muted" style="margin:0 0 10px">${cloudOn?'Con una cuenta, tus datos se guardan en la nube. Aun así puedes hacer una copia de todos tus años y empresas en un archivo y restaurarla cuando quieras.':'Tus datos se guardan solo en este navegador. Haz copias de todos tus años y empresas para no perderlos o para pasarlos a otro dispositivo.'}</p>
   <div class="row"><button data-act="export">⬇ Exportar copia</button><button data-act="import">⬆ Importar copia</button></div>
   <p class="muted" style="margin:6px 0 0">${last?'Última copia exportada: '+last:'Todavía no has exportado ninguna copia.'}</p>
-  <p class="muted" style="margin:14px 0 8px">Acciones que modifican la información guardada (piden confirmación):</p>
-  <div class="row"><button data-act="clear">Año en blanco</button><button data-act="reset">Restaurar valores iniciales</button></div>`;
+  ${S?`<p class="muted" style="margin:14px 0 8px">Acciones sobre «${esc(docLabel(S))}» (piden confirmación):</p>
+  <div class="row"><button data-act="clear">Vaciar cuadrantes y horas</button><button data-act="reset">Restaurar valores iniciales</button></div>`:''}`;
   return `<h2 class="ajt">Ajustes de la aplicación</h2>`+acc('temas','Temas',temas)+(cloudOn?acc('cuenta','Cuenta y sincronización',cuentaBody()):'')+acc('respaldo','Respaldo',resp)
   +`<section class="dsec"><div class="dh"><h3>Información</h3></div>
   <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
@@ -1100,15 +1235,17 @@ function doPrint(){applyPageStyle();setTimeout(()=>window.print(),60);}
 window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
 let lastFocus=null;
 function render(){
+  if(!S||ui.view==='home'){renderHome();return;}
   migrateEsp();migrateNom();R=compute(S);
   const sx=window.scrollX,sy=window.scrollY;
   const sc=document.querySelector('.scroll');const sl=sc?sc.scrollLeft:0;
   $('#nav').innerHTML=TABS.filter(t=>t[0]!=='ajustes').map(t=>`<button class="${ui.tab===t[0]?'on':''}${(t[0]==='datos'||t[0]==='turnos')?' alt':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
   const gear=document.getElementById('gear');if(gear){gear.hidden=false;gear.classList.toggle('on',ui.tab==='ajustes');}
+  const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;document.getElementById('ctx').textContent=docLabel(S);}
   const tab=TABS.find(t=>t[0]===ui.tab);
   $('#main').innerHTML=tab[2]();
   const sc2=document.querySelector('.scroll');if(sc2)sc2.scrollLeft=sl;
-  window.scrollTo(sx,sy);updAcct();
+  window.scrollTo(sx,sy);if(typeof updAcct==='function')updAcct();
   if(lastFocus){const el=document.querySelector(`[data-p="${lastFocus}"]`);if(el&&document.activeElement!==el)el.focus({preventScroll:true});}
 }
 function conv(el){
@@ -1121,6 +1258,7 @@ function conv(el){
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.p)lastFocus=e.target.dataset.p;});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.ui){const v=el.type==='radio'?el.value:(el.dataset.t==='num'?(el.value===''?null:+el.value):el.value);setP(ui,el.dataset.ui,v);return}
   if(el.id==='logoFile'){const fl=el.files&&el.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const hh=Math.min(200,im.height||200),ww=Math.max(1,Math.round((im.width||200)*hh/(im.height||200)));const c=document.createElement('canvas');c.width=ww;c.height=hh;c.getContext('2d').drawImage(im,0,0,ww,hh);S.empresa.logoData=c.toDataURL('image/png');S.empresa.logoUrl='';save();render();};im.onerror=()=>alert('No se pudo leer la imagen');im.src=fr.result;};fr.readAsDataURL(fl);return}
   if(el.dataset&&el.dataset.p==='empresa.logoUrl'){S.empresa.logoData='';}
   if(el.dataset&&el.dataset.act==='det'){ui.showDet=el.checked;render();return}
@@ -1141,7 +1279,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='OPTION'||b.tagName==='TEXTAREA')return;
   const a=b.dataset.act,v=b.dataset.v;lastFocus=null;
   switch(a){
-    case 'tab':ui.tab=v;window.scrollTo(0,0);break;
+    case 'tab':if(ui.view==='home'&&v==='ajustes'){ui.homeAj=!ui.homeAj;}else ui.tab=v;window.scrollTo(0,0);break;
     case 'mes':ui.mes=+v;break;case 'dsub':ui.dsub=v;break;case 'hsub':ui.hsub=v;break;case 'nmes':ui.nmes=+v;break;
     case 'brush':ui.brush=v==='__off'?null:v;break;
     case 'addsvc':ui.svc[ui.mes]=svcCount(ui.mes)+1;break;
@@ -1159,17 +1297,20 @@ document.addEventListener('click',e=>{
     case 'tema':setTema(v);break;
     case 'ddt':ui.ddOpen=!ui.ddOpen;break;
     case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
-    case 'syncicon':ui.tab='ajustes';ui.ajOpen='cuenta';break;
+    case 'syncicon':if(ui.view==='home')ui.homeAj=true;else ui.tab='ajustes';ui.ajOpen='cuenta';break;
+    case 'home':ui.view='home';ui.homeAj=false;ui.docId=null;ui.hnew=false;S=null;window.scrollTo(0,0);break;
+    case 'homeback':ui.homeAj=false;break;
+    case 'open':openDoc(v);break;
+    case 'newtoggle':ui.hnew=!ui.hnew;if(ui.hnew)ui.nd=ndDefaults();break;
+    case 'create':createDoc();return;
+    case 'deldoc':{const d=LIB.docs.find(x=>x.id===v);if(!d)return;if(!confirm('¿Eliminar «'+docLabel(d.S)+'»?\n\nSe perderán todos sus cuadrantes, horas y nóminas. No se puede deshacer (haz antes una copia en Ajustes › Respaldo).'))return;LIB.docs=LIB.docs.filter(x=>x.id!==v);if(LIB.last===v)LIB.last=null;save();break;}
     case 'acc':ui.ajOpen=ui.ajOpen===v?null:v;break;
     case 'ver':{const now=Date.now();ui.vc=(now-(ui.vt||0)<700)?(ui.vc||0)+1:1;ui.vt=now;if(ui.vc>=3){ui.vc=0;ui.showUpd=!ui.showUpd;break;}return;}
-    case 'logout':doLogout();return;
-    case 'syncnow':(async()=>{if(!session)return;if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return;
-    case 'cfgsave':{const u=$('#cfgUrl').value.trim(),k=$('#cfgKey').value.trim();if(!/^https?:\/\//.test(u)||k.length<20){alert('Revisa la URL y la clave.');return}localStorage.setItem(CFGK,JSON.stringify({url:u,key:k}));location.reload();return}
-    case 'cfgclear':if(confirm('¿Quitar la conexión con la nube?')){localStorage.removeItem(CFGK);location.reload();}return;
-    case 'export':{try{localStorage.setItem(KEY+'_lastbackup',new Date().toISOString())}catch(e){}const bl=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download=`vigicontrol_${S.year}.json`;a2.click();render();return}
+    case 'export':{try{localStorage.setItem(KEY+'_lastbackup',new Date().toISOString())}catch(e){}const bl=new Blob([JSON.stringify(LIB,null,1)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download='vigicontrol_copia_'+new Date().toISOString().slice(0,10)+'.json';a2.click();render();return}
     case 'import':$('#file').click();return;
-    case 'reset':if(confirm('¿Restaurar los valores iniciales? Se perderán todos los datos de esta cuenta.')){S=clone(INITIAL);normalize();save();}break;
-    case 'clear':if(confirm('¿Empezar un año en blanco (se borran turnos y horas pagadas, se mantienen datos y salarios)?')){S.meses.forEach(m=>{m.servicios.forEach(s=>{s.turnos={};s.nombre=''});m.obs=''});S.horasPagadas.forEach((h,i)=>S.horasPagadas[i]={extra:null,sobre:null,sobreFecha:'',noc:null,nocAnt:null,fes:null,fesAnt:null});S.vacPagadas=Array(12).fill(null);save();}break;
+    default:if(typeof cloudAction==='function'&&cloudAction(a,v))return;
+    case 'reset':if(S&&confirm('¿Restaurar los valores iniciales de «'+docLabel(S)+'»? Se perderán todos sus datos y ajustes.')){const d=curDoc(),n=clone(BLANK);n.year=S.year;n.empresa.nombre=S.empresa.nombre;d.S=n;S=n;normalizeDoc(S);save();}break;
+    case 'clear':if(S&&confirm('¿Vaciar los cuadrantes y las horas pagadas de «'+docLabel(S)+'»? Se mantienen los datos y salarios.')){S.meses.forEach(m=>{m.servicios.forEach(s=>{s.turnos={};s.nombre=''});m.obs=''});S.horasPagadas.forEach((h,i)=>S.horasPagadas[i]={extra:null,sobre:null,sobreFecha:'',noc:null,nocAnt:null,fes:null,fesAnt:null});S.vacPagadas=Array(12).fill(null);save();}break;
   }
   render();
 });
@@ -1197,18 +1338,10 @@ const CFGK=KEY+'_cloudcfg',SESK=KEY+'_session';
 function cloudCfg(){let u=CLOUD.url,k=CLOUD.key;if(!u||!k){try{const c=JSON.parse(localStorage.getItem(CFGK)||'null');if(c){u=c.url;k=c.key}}catch(e){}}return(u&&k)?{url:String(u).trim().replace(/\/+$/,''),key:String(k).trim(),fromCode:!!(CLOUD.url&&CLOUD.key)}:null;}
 function loadSession(){try{session=JSON.parse(localStorage.getItem(SESK)||'null')}catch(e){session=null}if(session&&!session.user)session=null;}
 function saveSession(s){session=s;try{s?localStorage.setItem(SESK,JSON.stringify(s)):localStorage.removeItem(SESK)}catch(e){}}
-const dkey=()=>session&&session.user?`${KEY}_u_${session.user.id}`:KEY;
 const mkSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}});
 
-/* ---- normalización de los datos (también al bajarlos de la nube) ---- */
-function normalize(){
-  if(!S.festivosOv)S.festivosOv={};
-  ['trabajador','empresa'].forEach(o=>{S[o]=S[o]||{};for(const k in INITIAL[o]){const v=S[o][k];if(v===undefined||['b3','b4','1','2','3','4','5','Kosmos Seguridad','Javier Bermejo Cacharron',''].includes(v)&&INITIAL[o][k]!=='')S[o][k]=INITIAL[o][k];}});
-  S.festivosLocales=(S.festivosLocales||[]).filter(f=>f.date).map(f=>({date:f.date,name:(f.name==='Festivo local'?'Otro festivo':f.name)}));
-}
-function loadLocal(){let t=null,had=false;try{t=localStorage.getItem(dkey())}catch(e){}S=null;if(t){try{S=JSON.parse(t)}catch(e){S=null}}if(S&&S.meses&&S.salarial)had=true;else S=clone(INITIAL);normalize();return had;}
-function persist(){try{localStorage.setItem(dkey(),JSON.stringify(S))}catch(e){}}
-function save(){S.__modified=Date.now();persist();cloud.ver++;if(session){setSt('pend');schedulePush(1200);}}
+/* ---- guardado: la biblioteca (LIB) vive en app.js; aquí solo se avisa a la sincronización ---- */
+function afterSave(){cloud.ver++;if(session){setSt('pend');schedulePush(1200);}}
 
 /* ---- llamadas a Supabase ---- */
 async function api(path,{method='GET',body,auth=true,headers={}}={}){
@@ -1272,8 +1405,8 @@ async function cloudPush(){
   cloud.busy=true;const v=cloud.ver;setSt('sync');
   try{
     await ensureToken();
-    if(!S.__modified){S.__modified=Date.now();persist();}
-    await api('/rest/v1/app_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data:S,updated_at:new Date().toISOString()}});
+    if(!LIB.__modified){LIB.__modified=Date.now();persist();}
+    await api('/rest/v1/app_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data:LIB,updated_at:new Date().toISOString()}});
     cloud.synced=v;cloud.last=new Date();setSt(cloud.ver===v?'ok':'pend');
   }catch(e){await cloudErr(e);}
   finally{cloud.busy=false;if(session&&cloud.ver!==cloud.synced&&cloud.st==='pend')schedulePush(800);}
@@ -1287,17 +1420,17 @@ async function cloudPull(){
     const row=rows&&rows[0];
     if(!row){doPush=true;}
     else{
-      const rm=(row.data&&row.data.__modified)||0,lm=S.__modified||0;
+      const rm=(row.data&&row.data.__modified)||0,lm=LIB.__modified||0;
       if(rm>lm){
         if(editing()){setSt('pend','hay datos nuevos en la nube');}
-        else{S=row.data;normalize();persist();cloud.synced=cloud.ver;cloud.last=new Date();reload=true;setSt('ok');}
+        else{const nl=libConvert(row.data);if(nl){LIB=nl;normalizeAll();persist();reselect();}cloud.synced=cloud.ver;cloud.last=new Date();reload=true;setSt('ok');}
       }else if(lm>rm){doPush=true;}
       else{cloud.synced=cloud.ver;cloud.last=new Date();setSt('ok');}
     }
   }catch(e){await cloudErr(e);}
   finally{cloud.busy=false;}
   if(reload)render();
-  if(doPush){if(!S.__modified){S.__modified=Date.now();persist();}cloud.ver++;await cloudPush();}
+  if(doPush){if(!LIB.__modified){LIB.__modified=Date.now();persist();}cloud.ver++;await cloudPush();}
 }
 function startPoll(){
   clearInterval(cloud.poll);
@@ -1335,7 +1468,7 @@ function oauthErr(t){
 /* ---- arranque / salida ---- */
 async function startApp(){
   document.getElementById('auth').hidden=true;
-  const had=loadLocal();cloud.ver=0;cloud.synced=0;cloud.last=null;
+  const had=loadLocal();ui.view='home';ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
   startPoll();
   if(had){render();updAcct();cloudPull();return;}      // hay copia local: se muestra al instante y se sincroniza por detrás
   document.getElementById('main').innerHTML='<p class="muted">Cargando tus datos…</p>';
@@ -1350,12 +1483,12 @@ async function doLogout(force,msg){
   }
   try{if(session&&!force)await api('/auth/v1/logout',{method:'POST'});}catch(e){}
   try{if(session)localStorage.removeItem(dkey());}catch(e){}
-  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);S=null;R=null;
+  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);S=null;R=null;LIB={__v:2,docs:[],last:null};ui.view='home';ui.homeAj=false;ui.docId=null;
   showAuth(msg||'',!!force);
 }
 async function cloudBoot(){
   cfg=cloudCfg();
-  if(!cfg){S=null;loadLocal();render();return;}
+  if(!cfg){loadLocal();render();return;}
   loadSession();
   const hp=new URLSearchParams(location.hash.replace(/^#/,'')),qp=new URLSearchParams(location.search);
   const err=[hp.get('error'),qp.get('error'),hp.get('error_code'),qp.get('error_code'),hp.get('error_description'),qp.get('error_description')].filter(Boolean).join(' ');
@@ -1380,10 +1513,20 @@ function cuentaBody(){
   <div class="row" style="margin-top:10px"><button data-act="syncnow">⟳ Sincronizar ahora</button><button data-act="logout">Cerrar sesión</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div>`;
 }
 
+/* ---- acciones de la interfaz relacionadas con la nube ---- */
+function cloudAction(a,v){
+  switch(a){
+    case 'logout':doLogout();return true;
+    case 'syncnow':(async()=>{if(!session)return;if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return true;
+    case 'cfgsave':{const u=$('#cfgUrl').value.trim(),k=$('#cfgKey').value.trim();if(!/^https?:\/\//.test(u)||k.length<20){alert('Revisa la URL y la clave.');return true}localStorage.setItem(CFGK,JSON.stringify({url:u,key:k}));location.reload();return true}
+    case 'cfgclear':if(confirm('¿Quitar la conexión con la nube?')){localStorage.removeItem(CFGK);location.reload();}return true;
+  }
+  return false;
+}
+
 window.addEventListener('DOMContentLoaded',()=>{
-  initTema();
-  $('#file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.meses||!o.salarial)throw 0;if(!confirm('Importar una copia reemplazará los datos actuales. ¿Continuar?'))return;S=o;normalize();save();render();}catch(x){alert('Archivo no válido');}};r.readAsText(f);ev.target.value='';});
-  cloudBoot();
+  initTema();bindImport();
+  if(typeof cloudBoot==='function')cloudBoot();else{loadLocal();render();}
 });
 
 </script></body></html>
