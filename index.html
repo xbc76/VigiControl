@@ -236,6 +236,7 @@ table.big td.rf{color:#d00000!important}
 .modal{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:20px;width:100%;max-width:460px;box-shadow:0 16px 48px rgba(0,0,0,.35)}.modal h3{margin:0 0 10px;font-size:18px}
 button.danger{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 45%,var(--bd));margin-left:auto}button.danger:hover{background:color-mix(in srgb,var(--neg) 12%,var(--card))}
 @media(max-width:560px){.hgrid{grid-template-columns:1fr}.hl1{flex-basis:100px}.hl2 .he{font-size:22px}}
+body.is-home footer{display:none}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -633,7 +634,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.1',updated:'2026-12-17'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.2',updated:'2026-12-17'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -758,8 +759,8 @@ function vHome(){
   <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="edoc.year" data-t="num" value="${esc(ed.year)}"></label>
   <label>Empresa<input type="text" data-ui="edoc.empresa" data-t="text" value="${esc(ed.empresa)}"></label></div>
   <div class="row"><button class="on" data-act="edsave">Guardar</button><button data-act="edcancel">Cancelar</button><button class="danger" data-act="edel">🗑 Eliminar</button></div></div></div>`:'';
-  return `<div class="hhead"><div><h2 class="ajt">${docs.length?'Años y empresas':'Bienvenido a VigiControl'}</h2>
-  <p class="hsub">${docs.length?'Pulsa una ficha para abrirla. Usa el lápiz de cada ficha para editarla o eliminarla.':'Empieza creando tu primer año y empresa.'}</p></div>
+  return `<div class="hhead"><div><h2 class="ajt">${docs.length?'Cuadrantes':'Bienvenido a VigiControl'}</h2>
+  ${docs.length?'':'<p class="hsub">Empieza creando tu primer año y empresa.</p>'}</div>
   ${docs.length?`<button class="hbtn" data-act="newtoggle">${ui.hnew?'Cerrar':'+ Crear año'}</button>`:''}</div>
   ${form}${docs.length?`<div class="hgrid">${cards}</div>`:''}${modal}`;
 }
@@ -777,6 +778,7 @@ function deleteDoc(id){
   LIB.docs=LIB.docs.filter(x=>x.id!==id);if(LIB.last===id)LIB.last=null;save();return true;
 }
 function renderHome(){
+  document.body.classList.add('is-home');
   const nav=document.getElementById('nav');if(nav)nav.innerHTML='';
   const g=document.getElementById('gear');if(g){g.hidden=false;g.classList.toggle('on',!!ui.homeAj);}
   const hb=document.getElementById('homebtn');if(hb)hb.hidden=true;
@@ -1259,6 +1261,7 @@ window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
 let lastFocus=null;
 function render(){
   if(!S||ui.view==='home'){renderHome();return;}
+  document.body.classList.remove('is-home');
   migrateEsp();migrateNom();R=compute(S);
   const sx=window.scrollX,sy=window.scrollY;
   const sc=document.querySelector('.scroll');const sl=sc?sc.scrollLeft:0;
