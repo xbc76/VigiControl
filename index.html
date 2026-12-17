@@ -220,15 +220,22 @@ table.big td.rf{color:#d00000!important}
 .nb-e{margin-top:0}.nb-e th{border-top:0;font-size:9px}.nb-e td{border:0;height:13px;font-size:11px}.nb-e td.l{font:10.5px Arial,sans-serif;overflow:visible;white-space:normal}.nb-e td.n{text-align:center}
 @media print{.nomwrap{display:block!important}.nb{border:0;max-width:none;margin:0;padding:0}.fmtside{display:none!important}}
 #homebtn{margin-right:auto;margin-left:14px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px}
-.hcard{position:relative;display:flex;flex-direction:column;gap:6px;padding:16px 16px 44px;text-align:left;background:var(--card);border:2px solid var(--bd);border-radius:14px;cursor:pointer;color:var(--tx);white-space:normal}
-.hcard:hover,.hcard:focus{border-color:var(--ac);outline:0}.hcard.last{border-color:var(--ac)}
-.hcard .hy{font-size:34px;font-weight:800;line-height:1;letter-spacing:-1px;color:var(--ac)}.hcard .he{font-weight:700;font-size:15px;margin-bottom:6px;overflow-wrap:anywhere}
-.hcard .hs{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mu)}.hcard .hs b{color:var(--tx)}
-.hcard .hl{position:absolute;top:14px;right:14px;font-size:11px;background:var(--acbg);color:var(--ac);padding:2px 8px;border-radius:99px;font-weight:600}
-.hcard .del{position:absolute;bottom:8px;right:8px;opacity:.6}.hcard .del:hover{opacity:1}
-.hcard.hadd{align-items:center;justify-content:center;border-style:dashed;min-height:150px;text-align:center}.hcard.hadd .plus{font-size:34px;color:var(--ac);line-height:1}
 .rads{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rad{display:flex;gap:8px;align-items:center;font-size:14px}.rad input{width:auto}
+.hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+.hhead .ajt{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}.hsub{margin:6px 0 0;color:var(--mu);font-size:15px}
+.hbtn{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700;font-size:16px;padding:11px 20px;border-radius:12px}.hbtn:hover{filter:brightness(1.08)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px;margin-bottom:24px}
+.hcard{display:flex;min-height:162px;background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:18px;overflow:hidden;cursor:pointer;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
+.hcard:hover,.hcard:focus{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(-2px);outline:0}.hcard.last{border-color:var(--ac);border-width:2px}
+.hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
+.hl1 .hy{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.5px}.hl1 .hline{display:block;width:76px;height:1px;background:color-mix(in srgb,var(--tx) 30%,transparent)}.hl1 .hy2{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--mu)}
+.hl2{position:relative;flex:1;min-width:0;padding:16px 62px 16px 18px;display:flex;flex-direction:column;gap:6px}
+.hl2 small{font-size:13px;letter-spacing:.1em;color:var(--mu);font-weight:500}.hl2 .he{font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.4px;overflow-wrap:anywhere}
+.pen{position:absolute;right:16px;bottom:16px;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));background:var(--card);color:var(--ac)}.pen:hover{background:var(--acbg);border-color:var(--ac)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:20px;width:100%;max-width:460px;box-shadow:0 16px 48px rgba(0,0,0,.35)}.modal h3{margin:0 0 10px;font-size:18px}
+button.danger{color:var(--neg);border-color:color-mix(in srgb,var(--neg) 45%,var(--bd));margin-left:auto}button.danger:hover{background:color-mix(in srgb,var(--neg) 12%,var(--card))}
+@media(max-width:560px){.hgrid{grid-template-columns:1fr}.hl1{flex-basis:100px}.hl2 .he{font-size:22px}}
 #auth{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;overflow:auto}#auth[hidden]{display:none}
 .authbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}.authbox h1{margin:0;font-size:20px}.authbox p{margin:0}
 .authbox label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.authbox input{font-size:15px;padding:9px 10px}.authbox .row{margin:4px 0}.authbox .row button{flex:1;padding:9px}
@@ -626,7 +633,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.0',updated:'2026-12-15'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.1',updated:'2026-12-17'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -726,16 +733,13 @@ function bindImport(){
   $('#file').addEventListener('change',ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importData(JSON.parse(r.result));}catch(x){alert('Archivo no válido');}};r.readAsText(f);ev.target.value='';});
 }
 /* ---- pantalla de inicio ---- */
+const PENCIL='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 function vHome(){
   const docs=LIB.docs.slice().sort((a,b)=>(b.S.year-a.S.year)||docLabel(a.S).localeCompare(docLabel(b.S)));
-  const cards=docs.map(d=>{
-    let neto='—',hrs='—';
-    try{const r=compute(d.S);neto=eur(r.fiscalTot.neto);hrs=f2(r.cpm.reduce((x,c)=>x+c.AH,0),0)+' h';}catch(e){}
-    const last=d.id===LIB.last;
-    return `<div class="hcard ${last?'last':''}" role="button" tabindex="0" data-act="open" data-v="${d.id}"><div class="hy">${esc(d.S.year)}</div><div class="he">${esc(empName(d.S)||'Sin empresa')}</div>
-    <div class="hs"><span>Neto anual</span><b>${neto}</b></div><div class="hs"><span>Horas realizadas</span><b>${hrs}</b></div>${last?'<span class="hl">Último abierto</span>':''}
-    <button class="ic del" data-act="deldoc" data-v="${d.id}" title="Eliminar" aria-label="Eliminar">🗑</button></div>`;
-  }).join('');
+  const cards=docs.map(d=>`<div class="hcard ${d.id===LIB.last?'last':''}" role="button" tabindex="0" data-act="open" data-v="${d.id}" aria-label="Abrir ${esc(docLabel(d.S))}">
+    <div class="hl1"><span class="hy">${esc(d.S.year)}</span><span class="hline"></span><span class="hy2">AÑO</span></div>
+    <div class="hl2"><small>EMPRESA</small><b class="he">${esc(empName(d.S)||'Sin empresa')}</b>
+    <button class="pen" data-act="editdoc" data-v="${d.id}" title="Editar o eliminar" aria-label="Editar o eliminar">${PENCIL}</button></div></div>`).join('');
   const showForm=ui.hnew||!docs.length;
   if(showForm&&!ui.nd)ui.nd=ndDefaults();
   const nd=ui.nd||{};
@@ -749,9 +753,28 @@ function vHome(){
   ${docs.map(d=>`<label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="${d.id}" ${nd.from===d.id?'checked':''}> Copiar la configuración de «${esc(docLabel(d.S))}»</label>`).join('')}
   ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen salarios, turnos, cotizaciones y datos del trabajador. No se copian cuadrantes, horas pagadas ni vacaciones realizadas; los días de vacaciones sin disfrutar pasan al nuevo año.</p>':''}</div>
   <div class="row"><button class="on" data-act="create">Crear</button>${docs.length?'<button data-act="newtoggle">Cancelar</button>':''}</div></section>`:'';
-  return `<h2 class="ajt">${docs.length?'Mis años y empresas':'Bienvenido a VigiControl'}</h2>
-  ${docs.length?'':'<p class="muted" style="margin-top:-6px">Empieza creando tu primer año y empresa.</p>'}
-  ${docs.length?`<div class="hgrid">${cards}${showForm?'':'<button class="hcard hadd" data-act="newtoggle"><span class="plus">＋</span><b>Nuevo año / empresa</b></button>'}</div>`:''}${form}`;
+  const ed=ui.edoc;
+  const modal=ed?`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Editar año y empresa"><h3>Editar ficha</h3>
+  <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="edoc.year" data-t="num" value="${esc(ed.year)}"></label>
+  <label>Empresa<input type="text" data-ui="edoc.empresa" data-t="text" value="${esc(ed.empresa)}"></label></div>
+  <div class="row"><button class="on" data-act="edsave">Guardar</button><button data-act="edcancel">Cancelar</button><button class="danger" data-act="edel">🗑 Eliminar</button></div></div></div>`:'';
+  return `<div class="hhead"><div><h2 class="ajt">${docs.length?'Años y empresas':'Bienvenido a VigiControl'}</h2>
+  <p class="hsub">${docs.length?'Pulsa una ficha para abrirla. Usa el lápiz de cada ficha para editarla o eliminarla.':'Empieza creando tu primer año y empresa.'}</p></div>
+  ${docs.length?`<button class="hbtn" data-act="newtoggle">${ui.hnew?'Cerrar':'+ Crear año'}</button>`:''}</div>
+  ${form}${docs.length?`<div class="hgrid">${cards}</div>`:''}${modal}`;
+}
+function saveEditDoc(){
+  const ed=ui.edoc;if(!ed)return;const d=LIB.docs.find(x=>x.id===ed.id);if(!d){ui.edoc=null;return;}
+  const year=Math.round(+ed.year),emp=String(ed.empresa||'').trim();
+  if(!(year>=2000&&year<=2100)){alert('Escribe un año válido (por ejemplo 2027).');return;}
+  if(!emp){alert('Escribe el nombre de la empresa.');return;}
+  if(LIB.docs.some(x=>x!==d&&x.S.year===year&&empName(x.S).toLowerCase()===emp.toLowerCase())){alert('Ya existe «'+emp+' · '+year+'».');return;}
+  d.S.year=year;d.S.empresa=d.S.empresa||{};d.S.empresa.nombre=emp;ui.edoc=null;save();render();
+}
+function deleteDoc(id){
+  const d=LIB.docs.find(x=>x.id===id);if(!d)return false;
+  if(!confirm('¿Eliminar «'+docLabel(d.S)+'»?\n\nSe perderán todos sus cuadrantes, horas y nóminas. No se puede deshacer (haz antes una copia en Ajustes › Respaldo).'))return false;
+  LIB.docs=LIB.docs.filter(x=>x.id!==id);if(LIB.last===id)LIB.last=null;save();return true;
 }
 function renderHome(){
   const nav=document.getElementById('nav');if(nav)nav.innerHTML='';
@@ -1273,6 +1296,7 @@ document.addEventListener('change',e=>{
   save();setTimeout(render,0);
 });
 document.addEventListener('click',e=>{
+  if(ui.edoc&&e.target.classList&&e.target.classList.contains('modal-bg')){ui.edoc=null;render();return;}
   if(ui.ddOpen&&!e.target.closest('.dd')){ui.ddOpen=false;render();}
   const inpEl=e.target.closest('input.cell');
   if(inpEl&&ui.brush!==null){e.preventDefault();inpEl.blur();const p=inpEl.dataset.p;if(ui.brush==='')setP(S,p,null,true);else setP(S,p,ui.brush);save();lastFocus=null;render();return}
@@ -1303,7 +1327,10 @@ document.addEventListener('click',e=>{
     case 'open':openDoc(v);break;
     case 'newtoggle':ui.hnew=!ui.hnew;if(ui.hnew)ui.nd=ndDefaults();break;
     case 'create':createDoc();return;
-    case 'deldoc':{const d=LIB.docs.find(x=>x.id===v);if(!d)return;if(!confirm('¿Eliminar «'+docLabel(d.S)+'»?\n\nSe perderán todos sus cuadrantes, horas y nóminas. No se puede deshacer (haz antes una copia en Ajustes › Respaldo).'))return;LIB.docs=LIB.docs.filter(x=>x.id!==v);if(LIB.last===v)LIB.last=null;save();break;}
+    case 'editdoc':{const d=LIB.docs.find(x=>x.id===v);if(!d)return;ui.edoc={id:v,year:d.S.year,empresa:empName(d.S)};break;}
+    case 'edcancel':ui.edoc=null;break;
+    case 'edsave':saveEditDoc();return;
+    case 'edel':{const id=ui.edoc&&ui.edoc.id;if(id&&deleteDoc(id))ui.edoc=null;else return;break;}
     case 'acc':ui.ajOpen=ui.ajOpen===v?null:v;break;
     case 'ver':{const now=Date.now();ui.vc=(now-(ui.vt||0)<700)?(ui.vc||0)+1:1;ui.vt=now;if(ui.vc>=3){ui.vc=0;ui.showUpd=!ui.showUpd;break;}return;}
     case 'export':{try{localStorage.setItem(KEY+'_lastbackup',new Date().toISOString())}catch(e){}const bl=new Blob([JSON.stringify(LIB,null,1)],{type:'application/json'});const a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download='vigicontrol_copia_'+new Date().toISOString().slice(0,10)+'.json';a2.click();render();return}
@@ -1315,6 +1342,8 @@ document.addEventListener('click',e=>{
   render();
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&ui.edoc){ui.edoc=null;render();return;}
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('hcard')){e.preventDefault();openDoc(e.target.dataset.v);render();return;}
   const el=e.target;if(!el.classList||!el.classList.contains('cell'))return;
   const dir={ArrowUp:[-1,0],ArrowDown:[1,0],Enter:[1,0]}[e.key];
   if(!dir)return;
