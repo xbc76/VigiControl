@@ -263,6 +263,7 @@ input.miss,select.miss,.ro.miss{border-color:var(--neg)!important;background:col
 body.nofoot footer{display:none}
 }
 body.is-home main{padding:20px clamp(16px,5vw,80px)}
+.cp-t .h2 th{border-bottom:2px solid #000}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -652,7 +653,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.10.0',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.10.1',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -818,9 +819,10 @@ function fdate(dt){return dt?`${dt.getUTCDate()} ${MS3[dt.getUTCMonth()]} ${dt.g
 
 /* ---------- campos obligatorios, fechas y utilidades nuevas ---------- */
 const emptyV=v=>v===null||v===undefined||v===''||(typeof v==='number'&&isNaN(v));
-const REQRE=/^(year|pctContrato|horasConvenio|antiguedad|mei|salarial\.\d+\.v|nomina\.irpf|nomina\.tipos\.(cc|form|desempleo|he)|nomina\.empresa\.(cc|mei|at|des|fp|fogasa|he))$/;
+const REQRE=/^(year|trabajador\.nombre|pctContrato|horasConvenio|antiguedad|mei|salarial\.\d+\.v|nomina\.irpf|nomina\.tipos\.(cc|form|desempleo|he)|nomina\.empresa\.(cc|mei|at|des|fp|fogasa|he))$/;
 function reqPaths(){return {
   contrato:['year','pctContrato','horasConvenio','antiguedad'],
+  personas:['trabajador.nombre'],
   salario:S.salarial.map((x,i)=>`salarial.${i}.v`),
   nomina:['nomina.irpf','mei'].concat(['cc','form','desempleo','he'].map(k=>'nomina.tipos.'+k),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k))
 };}
@@ -901,7 +903,7 @@ function cuadPrint(i){
   const days=Array.from({length:31},(_,k)=>k+1);
   const dd=d=>d<=mm.nd?mm.dias[d-1]:null;
   const v=R.vac[i],prev=R.vac.slice(0,i).reduce((a,x)=>a+x.M,0);
-  let h=`<div class="vc"><div class="cp"><div class="cp-head"><div class="cp-box">Mes: <b><u>&nbsp;&nbsp;${MESES[i]}&nbsp;&nbsp;</u></b><span class="gap">Año:</span> <b><u>&nbsp;&nbsp;${S.year}&nbsp;&nbsp;</u></b></div><div class="cp-box">VS: <b><u>${esc(T.nombre)}</u></b><span class="gap">TIP:</span> <b><u>${esc(T.tip)}</u></b></div>${(S.empresa.logoData||S.empresa.logoUrl)?`<div class="cp-logo img"><img src="${esc(S.empresa.logoData||S.empresa.logoUrl)}" alt=""></div>`:'<div class="cp-logo"></div>'}</div>
+  let h=`<div class="vc"><div class="cp"><div class="cp-head"><div class="cp-box">Mes: <b><u>&nbsp;&nbsp;${MESES[i]}&nbsp;&nbsp;</u></b><span class="gap">Año:</span> <b><u>&nbsp;&nbsp;${S.year}&nbsp;&nbsp;</u></b></div><div class="cp-box">VS: <b><u>${esc(T.nombre)}</u></b>${String(T.tip||'').trim()?`<span class="gap">TIP:</span> <b><u>${esc(T.tip)}</u></b>`:''}</div>${(S.empresa.logoData||S.empresa.logoUrl)?`<div class="cp-logo img"><img src="${esc(S.empresa.logoData||S.empresa.logoUrl)}" alt=""></div>`:'<div class="cp-logo"></div>'}</div>
   <table class="cp-t"><colgroup><col style="width:21mm">${days.map(()=>'<col>').join('')}<col style="width:12mm"><col style="width:12mm"><col style="width:12mm"></colgroup>
   <tr class="h1"><th></th>${days.map(d=>{const x=dd(d);return `<th class="${x&&x.fest?'fe':''}">${x?DW[x.w-1]:''}</th>`}).join('')}<th colspan="3" class="hh">Horas</th></tr>
   <tr class="h2"><th></th>${days.map(d=>{const x=dd(d);return `<th class="${x&&x.fest?'fe':''}">${x?d:''}</th>`}).join('')}<th>Totales</th><th>Nocturnas</th><th>Festivas</th></tr>`;
@@ -929,7 +931,7 @@ function cuadTable(i,ro,n){
     const sv=M.servicios[k],o=mm.svc[k],em=used(sv)?'':'emp';
     const rs=ui.showDet?5:4;
     const cell=d=>ro?esc(sv.turnos[d]||''):inp(`meses.${i}.servicios.${k}.turnos.${d}`,{t:'text',cls:'cell',list:'codes'});
-    rows+=`<tr class="${em}"><td class="l sticky svn">${ro?esc(sv.nombre):inp(`meses.${i}.servicios.${k}.nombre`,{t:'text',ph:'Servicio '+(k+1)})}</td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${cell(d.d)}</td>`).join('')}<td rowspan="${rs}" class="tt">${f2(o.AJ)}</td><td rowspan="${rs}" class="tt">${f2(o.AK,0)}</td><td rowspan="${rs}" class="tt">${f2(o.AL,0)}</td><td rowspan="${rs}" class="tt">${o.IJ||''}</td></tr>
+    rows+=`<tr class="${em}"><td class="l sticky svn">${ro?esc(sv.nombre):inp(`meses.${i}.servicios.${k}.nombre`,{t:'text',ph:'Servicio '+(k+1),cls:(!String(sv.nombre||'').trim()&&Object.keys(sv.turnos).length)?'miss':''})}</td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${cell(d.d)}</td>`).join('')}<td rowspan="${rs}" class="tt">${f2(o.AJ)}</td><td rowspan="${rs}" class="tt">${f2(o.AK,0)}</td><td rowspan="${rs}" class="tt">${f2(o.AL,0)}</td><td rowspan="${rs}" class="tt">${o.IJ||''}</td></tr>
     <tr class="hr tmr ${em}"><td class="l sticky">inicio</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.ini[d.d])}</td>`).join('')}</tr>
     <tr class="hr tmr ${em}"><td class="l sticky">fin</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.fin[d.d])}</td>`).join('')}</tr>
     <tr class="hr ${em}"><td class="l sticky">horas</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${h1(o.tot[d.d])}</td>`).join('')}</tr>`;
