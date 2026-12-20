@@ -340,7 +340,7 @@ input.cell{font-weight:700}
 .ng-hd{background:linear-gradient(#1e293b,#334155);color:#fff;padding:22px 22px 18px}
 .ng-t1{text-align:center;font:800 21px Arial,sans-serif;letter-spacing:.3px}.ng-t2{text-align:center;color:#cbd5e1;font-size:13px;margin:6px 0 14px}
 .ng-id{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #475569;padding-top:14px;margin-bottom:16px}
-.ng-co{display:flex;gap:12px;align-items:center}.ng-co img{max-height:46px;max-width:90px;object-fit:contain}.ng-co b{display:block;font-size:20px}.ng-co small{display:block;color:#cbd5e1;font-size:11px;line-height:1.5}
+.ng-co{display:flex;gap:12px;align-items:center}.ng-co img{max-height:46px;max-width:90px;object-fit:contain}.ng-co b{display:block;font-size:26px;white-space:nowrap}.ng-co small{display:block;color:#cbd5e1;font-size:11px;line-height:1.5}
 .ng-em{text-align:right;color:#cbd5e1;line-height:1.6}.ng-em b{color:#fff}
 .ng-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:-52px;position:relative}
 .ng-kp>div{border-radius:10px;padding:14px 16px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}.ng-kp small{display:block;font-weight:700;font-size:11px;line-height:1.3;min-height:28px}
@@ -758,7 +758,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.14.0',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.14.1',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1439,21 +1439,20 @@ function fmtF(g,thumb){
   let acc=0;const stops=tot>0?seg.map(x=>{const f=acc,t=acc+P(x[1]);acc=t;return `${x[2]} ${f.toFixed(2)}% ${t.toFixed(2)}%`}).join(','):'#e2e8f0 0 100%';
   const bars=g.dev.length?g.dev.map(x=>`<div class="ng-bar"><div class="ng-bt"><span>${e(x.n)}</span><b>${eur(x.i)}</b></div><div class="ng-tr"><i style="width:${Math.min(100,P(x.i)).toFixed(1)}%"></i></div><div class="ng-pc">${f2(P(x.i),0)}%</div></div>`).join(''):'<p class="ng-mu">Sin devengos.</p>';
   const ib=String(g.iban||'').replace(/\s/g,'');
-  const abon=ib.length>8?`Abonado en cuenta<br>${e(ib.slice(0,4))} … ${e(ib.slice(-4))}`:'Abono por transferencia';
+  const abon=ib.length>8?`Abonado en cuenta<br>${e(ib.slice(0,4))} … ${e(ib.slice(-4))}`:'';
   const neto=P(g.liq||0),pi=P(irpf),ps=P(ss);
   const lg=seg.map(x=>`<li><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${eur(x[1])}</b><em>${pp(x[1])}</em></li>`).join('');
   return `<div class="ng"${thumb?'':' id="payslip"'}>
   <div class="ng-hd"><div class="ng-t1">PANEL DE NÓMINA &amp; RESUMEN DE SALARIOS</div><div class="ng-t2">PERIODO: ${e(String(g.perT).toUpperCase())}${g.dias!==''?' · '+e(g.dias)+' DÍAS':''}</div>
-  <div class="ng-id"><div class="ng-co">${g.logo?`<img src="${e(g.logo)}" alt="">`:''}<div><b>${e(g.emp)||'—'}</b><small>C.I.F. ${e(g.cif)||'—'} · C.C.C. ${e(g.ccc)||'—'}</small><small>${e(g.dom)}</small></div></div>
-  <div class="ng-em"><div>Empleado: <b>${e(g.trab)||'—'}</b></div><div>N.I.F.: <b>${e(g.nif)||'—'}</b></div><div>Categoría: <b>${e(g.cat)||'—'}</b></div><div>Nº Afiliación SS: <b>${e(g.afil)||'—'}</b></div></div></div>
-  <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b><span>${abon}</span></div></div></div>
+  <div class="ng-id"><div class="ng-co"><div><b>${e(g.emp)}</b>${(g.cif||g.ccc)?`<small>${[g.cif?'C.I.F. '+e(g.cif):'',g.ccc?'C.C.C. '+e(g.ccc):''].filter(Boolean).join(' · ')}</small>`:''}${g.dom?`<small>${e(g.dom)}</small>`:''}</div></div>
+  <div class="ng-em">${[['Empleado',g.trab],['N.I.F.',g.nif],['Categoría',g.cat],['Nº Afiliación SS',g.afil]].filter(x=>x[1]).map(x=>`<div>${x[0]}: <b>${e(x[1])}</b></div>`).join('')}</div></div>
+  <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b>${abon?`<span>${abon}</span>`:''}</div></div></div>
   <div class="ng-bd"><div class="ng-two"><div class="ng-card"><h4>DESGLOSE DE INGRESOS (DEVENGOS)</h4>${bars}<div class="ng-ft"><span>Total Devengado</span><b>${eur(g.totDev||0)}</b></div></div>
   <div class="ng-card"><h4>DISTRIBUCIÓN DE DEDUCCIONES</h4><div class="ng-dn"><div class="ng-ring" style="background:conic-gradient(${stops})"><span></span></div><ul>${lg}</ul></div><div class="ng-ft"><span>Total Descuentos</span><b>${eur(g.totDed||0)}</b></div></div></div>
   <div class="ng-card"><h4>DISTRIBUCIÓN PORCENTUAL DEL SALARIO BRUTO</h4>
   <div class="ng-sp"><div style="flex:${Math.max(neto,0.0001)};background:#0f9b8e">${neto>=6?f2(neto,1)+'%':''}</div><div style="flex:${Math.max(pi,0.0001)};background:#f97316">${pi>=6?f2(pi,1)+'%':''}</div><div style="flex:${Math.max(ps,0.0001)};background:#4f46e5">${ps>=6?f2(ps,1)+'%':''}</div></div>
   <div class="ng-sl"><span style="flex:${Math.max(neto,1)}">Neto Recibido<br><b>${eur(g.liq||0)}</b></span><span style="flex:${Math.max(pi,1)}">IRPF<br><b>${eur(irpf)}</b></span><span style="flex:${Math.max(ps,1)}">Seguridad Social<br><b>${eur(ss)}</b></span></div>
-  <h5>Bases de Cotización</h5><div class="ng-bs"><div>Base C. Comunes: <b>${eur(g.bcc||0)}</b></div><div>Base C. Profesionales: <b>${eur(g.bat||0)}</b></div><div>Base I.R.P.F.: <b>${eur(g.birpf||0)}</b></div></div></div>
-  <div class="ng-sg"><span>Firma del Trabajador</span><span>${e(g.lugar)}</span><span>Sello Electrónico Empresa</span></div></div></div>`;
+  <h5>Bases de Cotización</h5><div class="ng-bs"><div>Base C. Comunes: <b>${eur(g.bcc||0)}</b></div><div>Base C. Profesionales: <b>${eur(g.bat||0)}</b></div><div>Base I.R.P.F.: <b>${eur(g.birpf||0)}</b></div></div></div></div></div>`;
 }
 function slipOf(i,thumb){const f=S.nominaFormato;if(f===2)return fmtB(modelB(i),thumb);if(f===3)return fmtC(gMes(i),thumb);if(f===4)return fmtD(gMes(i),thumb);if(f===5)return fmtE(gMes(i),thumb);if(f===6)return fmtF(gMes(i),thumb);return osSlip(slipMes(i),thumb);}
 function slipOfPaga(k,titulo){const f=S.nominaFormato;if(f===2)return fmtB(modelBPaga(k,titulo));if(f===3)return fmtC(gPaga(k,titulo));if(f===4)return fmtD(gPaga(k,titulo));if(f===5)return fmtE(gPaga(k,titulo));if(f===6)return fmtF(gPaga(k,titulo));return osSlip(slipPaga(k,titulo));}
