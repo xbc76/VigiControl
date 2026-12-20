@@ -192,14 +192,14 @@ table.big td.rf{color:#d00000!important}
 @media print{table.big td.sp,table.big td.hv.sp{background:var(--sp)!important}.pnote{display:block;margin-top:12px;font-size:12px;color:#000}}
 .sw.lg{width:20px;height:20px;border-radius:4px;vertical-align:middle}.sw-none{background:transparent;border-style:dashed;border-color:var(--mu)}
 /* selector de formato de nómina */
-.nomwrap{display:grid;grid-template-columns:minmax(0,840px) 200px;justify-content:start;gap:18px;align-items:start}
-.fmtside{position:static;display:flex;flex-direction:column;gap:12px}.fmtside h3{margin:0;font-size:14px}
+.nomwrap{display:grid;grid-template-columns:minmax(0,840px) 372px;justify-content:start;gap:18px;align-items:start}
+.fmtside{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.fmtside h3{margin:0;font-size:14px;grid-column:1/-1}
 .fcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;text-align:center;border-width:2px;white-space:normal}.fcard small{color:var(--mu);font-size:11px}
 .fcard.on{border-color:var(--ac);background:var(--acbg);color:var(--tx)}
 .thumb{display:block;width:152px;height:214px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--bd);border-radius:3px;pointer-events:none}
 .thumb .thin{display:block;width:820px;transform:scale(.1845);transform-origin:top left}
 .thumb .os,.thumb .nb,.thumb .nc,.thumb .nd{margin:0;max-width:none;width:820px}
-@media(max-width:1000px){.nomwrap{grid-template-columns:1fr}.fmtside{order:-1;position:static;flex-direction:row;flex-wrap:wrap;align-items:flex-start}.fmtside h3{width:100%}}
+@media(max-width:1000px){.nomwrap{grid-template-columns:1fr}.fmtside{order:-1;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}}
 /* formato 2 (tabular) */
 .nb{background:#fff;color:#000;font:11px Arial,Helvetica,sans-serif;max-width:820px;margin:10px 0;padding:8px 12px 12px;border:1px solid #bbb}
 .nb table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -723,7 +723,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.12.0',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.12.1',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
