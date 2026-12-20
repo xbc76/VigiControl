@@ -251,6 +251,18 @@ input.miss,select.miss,.ro.miss{border-color:var(--neg)!important;background:col
 .ro{padding:5px 8px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--tx);font-size:14px;min-height:30px}
 .pw2{display:flex;align-items:center;gap:4px}.pw2 b{color:var(--mu);font-size:14px}
 .dhe{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.form label.dl{grid-column:span 2;margin-right:28px}
+@media(max-width:640px){.form label.dl{grid-column:auto;margin-right:0}}
+.fs{border:0;padding:0;margin:0;min-width:0}
+.lock input:disabled,.lock select:disabled,.lock textarea:disabled{background:var(--bg);color:var(--tx);-webkit-text-fill-color:var(--tx);opacity:1;cursor:default}
+.lock button:disabled{opacity:.65;cursor:default}
+@media screen{
+.pl-land .scroll{overflow-y:hidden}
+.pl-land table.big th,.pl-land table.big td{padding:0 4px;font-size:13px;min-width:38px;height:clamp(20px,calc((100vh - 330px)/15),36px)}
+.pl-land h2{margin:2px 0 6px}.pl-land p{margin:2px 0 6px}
+body.nofoot footer{display:none}
+}
+body.is-home main{padding:20px clamp(16px,5vw,80px)}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -640,7 +652,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.9.0',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.10.0',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -816,6 +828,10 @@ const isMiss=p=>emptyV(getP(S,p));
 const subMiss=sb=>(reqPaths()[sb]||[]).some(isMiss);
 const anyMiss=()=>Object.keys(reqPaths()).some(subMiss);
 const DOT='<i class="rdot" aria-hidden="true"></i>';
+function dsecE(t,d,body){
+  const key='d:'+t,ed=ui.cedit===key;
+  return `<section class="dsec ${ed?'':'lock'}"><div class="dh dhe"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><button class="ic" data-act="cedit" data-v="${ed?'':esc(key)}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}</button></div><fieldset class="fs" ${ed?'':'disabled'}><div class="form">${body}</div></fieldset></section>`;
+}
 function pctF(lab,p,ed){
   const v=getP(S,p),miss=emptyV(v);
   if(ed)return `<label>${lab}<span class="pw2">${inp(p)}<b>%</b></span></label>`;
@@ -856,7 +872,7 @@ function dpChange(el){
 function vCanual(){
   const sub=ui.csub||'cpm';
   const subs=[['cpm','Cómputo mensual'],['cpa','Cómputo anual']];
-  return `<div class="subnav noprint">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="csub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`+(sub==='cpm'?wrapLand('Cómputo mensual',vCpm()):wrapLand('Cómputo anual',vCpa()));
+  return `<div class="subnav noprint">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="csub" data-v="${x[0]}">${x[1]}</button>`).join('')}<button class="pr" data-act="print" style="margin-left:auto">🖨 Imprimir</button></div>`+(sub==='cpm'?wrapLand('Cómputo mensual',vCpm()):wrapLand('Cómputo anual',vCpa()));
 }
 /* ---------- vistas ---------- */
 function vResumen(){
@@ -1191,16 +1207,16 @@ function vNomina(){
 function logoSec(){return ''}
 function logoCard(){
   const E=S.empresa,lg=E.logoData||E.logoUrl;
-  return `<section class="dsec"><div class="dh"><h3>Logo de la empresa</h3><p>Aparece en el cuadrante impreso. Sube un archivo o indica la dirección web de la imagen.</p></div><div class="form">
+  return dsecE('Logo de la empresa','Aparece en el cuadrante impreso. Sube un archivo o indica la dirección web de la imagen.',`
   <label>Subir archivo<input type="file" id="logoFile" accept="image/*"></label>
   <label>o dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(E.logoUrl||'')}" placeholder="https://…/logo.png"></label>
-  <div class="stat"><span>Vista previa</span>${lg?`<img src="${esc(lg)}" alt="logo" style="max-height:48px;max-width:100%;object-fit:contain;align-self:flex-start">`:'<b>Sin logo</b>'}${lg?`<button data-act="nologo" style="margin-top:6px;align-self:flex-start">Quitar logo</button>`:''}</div></div></section>`;
+  <div class="stat"><span>Vista previa</span>${lg?`<img src="${esc(lg)}" alt="logo" style="max-height:48px;max-width:100%;object-fit:contain;align-self:flex-start">`:'<b>Sin logo</b>'}${lg?`<button data-act="nologo" style="margin-top:6px;align-self:flex-start">Quitar logo</button>`:''}</div>`);
 }
 function vDatos(){
   const T=S.trabajador,E=S.empresa,nm=S.nomina;
   const sub=ui.dsub||'contrato';
   const f=(lab,p,o,hint)=>`<label>${lab}${inp(p,o||{t:'text'})}${hint?`<em>${hint}</em>`:''}</label>`;
-  const sec=(t,d,body)=>`<section class="dsec"><div class="dh"><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><div class="form">${body}</div></section>`;
+  const sec=dsecE;
   const subs=[['contrato','Contrato'],['salario','Salario'],['nomina','Nómina y cotizaciones'],['personas','Trabajador y empresa']];
   let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="dsub" data-v="${x[0]}">${x[1]}${subMiss(x[0])?DOT:''}</button>`).join('')}</div>`;
   if(anyMiss())h+='<p class="muted"><i class="rdot" style="margin:0 6px 0 0"></i>Las casillas en rojo son obligatorias: rellénalas todas para que la aplicación funcione correctamente.</p>';
@@ -1210,8 +1226,8 @@ function vDatos(){
       <label>% jornada del contrato<input class="${emptyV(S.pctContrato)?'miss':''}" type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Obligatorio · 100 = jornada completa</em></label>
       <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>`);
     h+=sec('Fechas del contrato','Determinan los días trabajados por mes y las vacaciones.',
-      `<label>Inicio del contrato${dsel('inicioContrato')}</label><label>Fin del contrato${dsel('finContrato')}<em>Vacío = indefinido</em></label>
-      <label>Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria. Para los quinquenios</em></label>`);
+      `<label class="dl">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl">Fin del contrato${dsel('finContrato')}</label>
+      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria.</em></label>`);
     h+=sec('Vacaciones','',`<label>Días pendientes del año anterior${inp('vacPendientesAnt')}</label>
       <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div><div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`);
   }
@@ -1219,7 +1235,7 @@ function vDatos(){
     const names={'Salario Base':'€ / mes','Plus peligrosidad':'€ / mes','Plus vestuario':'€ / mes','Plus Transporte':'€ / mes','Antigüedad':'€ por quinquenio','Horas Nocturnas':'€ / hora','Horas festivas':'€ / hora','Plus arma por hora':'€ / hora','Horas radioscopia Basica':'€ / hora','Horas radioscopia aeroportuaria':'€ / hora','Noche buena/Fin de año':'€ por día','Ayuda hijo/conyuje minusvalia':'€ / mes','Kilometraje':'€ / km'};
     const grp=(t,ks)=>sec(t,'',ks.map(k=>{const i=S.salarial.findIndex(x=>x.k===k);return `<label>${esc(k)}${inp(`salarial.${i}.v`)}<em>${names[k]||''}</em></label>`}).join(''));
     h+=grp('Retribución mensual',['Salario Base','Plus peligrosidad','Plus vestuario','Plus Transporte','Antigüedad']);
-    h+=grp('Precio por hora',['Horas Nocturnas','Horas festivas','Plus arma por hora','Horas radioscopia Basica','Horas radioscopia aeroportuaria']).replace('</div></section>',`<div class="stat"><span>Hora extra (calculada)</span><b>${isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38):'—'} €/h</b><em>Calculada con ${R.nomina[11].AJ17} ${R.nomina[11].AJ17===1?'quinquenio':'quinquenios'}</em></div></div></section>`);
+    h+=grp('Precio por hora',['Horas Nocturnas','Horas festivas','Plus arma por hora','Horas radioscopia Basica','Horas radioscopia aeroportuaria']).replace('</div></fieldset></section>',`<div class="stat"><span>Hora extra (calculada)</span><b>${isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38):'—'} €/h</b><em>Calculada con ${R.nomina[11].AJ17} ${R.nomina[11].AJ17===1?'quinquenio':'quinquenios'}</em></div></div></fieldset></section>`);
     h+=grp('Otros conceptos',['Noche buena/Fin de año','Ayuda hijo/conyuje minusvalia','Kilometraje']);
     h+=sec('Referencias','',`<label>SMI (para embargos)${inp('smi')}<em>€ / mes</em></label>`);
   }
@@ -1292,7 +1308,7 @@ function vAjustes(){
   <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
-const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
+const wrapLand=(t,h)=>`<div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
 const TABS=[['cuadrante','C. Mensual',vCuadrante],['canual','C. Anual',vCanual],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 const SPCOL=[['','Sin color'],['#fff2a8','Amarillo'],['#ffd6a5','Naranja'],['#c8efc8','Verde'],['#bfe3ff','Azul'],['#ffc9de','Rosa'],['#e3d1ff','Violeta'],['#d9d9d9','Gris']];
 const spName=c=>{const f=SPCOL.concat([['#8ee0d4','Turquesa']]).find(x=>x[0]===c);return f?f[1]:c;};
@@ -1321,7 +1337,7 @@ window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
 let lastFocus=null;
 function render(){
   if(!S||ui.view==='home'){renderHome();return;}
-  document.body.classList.remove('is-home');
+  document.body.classList.remove('is-home');document.body.classList.toggle('nofoot',ui.tab==='canual');
   migrateEsp();migrateNom();R=compute(S);
   const sx=window.scrollX,sy=window.scrollY;
   const sc=document.querySelector('.scroll');const sl=sc?sc.scrollLeft:0;
@@ -1367,8 +1383,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT'||b.tagName==='SELECT'||b.tagName==='OPTION'||b.tagName==='TEXTAREA')return;
   const a=b.dataset.act,v=b.dataset.v;lastFocus=null;
   switch(a){
-    case 'tab':if(ui.view==='home'&&v==='ajustes'){ui.homeAj=!ui.homeAj;}else ui.tab=v;window.scrollTo(0,0);break;
-    case 'mes':ui.mes=+v;break;case 'dsub':ui.dsub=v;break;case 'hsub':ui.hsub=v;break;case 'nmes':ui.nmes=+v;break;
+    case 'tab':if(ui.view==='home'&&v==='ajustes'){ui.homeAj=!ui.homeAj;}else{ui.tab=v;ui.cedit=null;}window.scrollTo(0,0);break;
+    case 'mes':ui.mes=+v;break;case 'dsub':ui.dsub=v;ui.cedit=null;break;case 'hsub':ui.hsub=v;break;case 'nmes':ui.nmes=+v;break;
     case 'brush':ui.brush=v==='__off'?null:v;break;
     case 'addsvc':ui.svc[ui.mes]=svcCount(ui.mes)+1;break;
     case 'nologo':S.empresa.logoData='';S.empresa.logoUrl='';save();break;
