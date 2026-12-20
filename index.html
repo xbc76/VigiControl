@@ -219,7 +219,7 @@ table.big td.rf{color:#d00000!important}
 .nb-d{border:1px solid #000;border-top:0;font-size:8.5px;padding:2px 3px}
 .nb-e{margin-top:0}.nb-e th{border-top:0;font-size:9px}.nb-e td{border:0;height:13px;font-size:11px}.nb-e td.l{font:10.5px Arial,sans-serif;overflow:visible;white-space:normal}.nb-e td.n{text-align:center}
 @media print{.nomwrap{display:block!important}.nb{border:0;max-width:none;margin:0;padding:0}.fmtside{display:none!important}}
-#homebtn{margin-right:auto;margin-left:14px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#homebtn{max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .rads{display:flex;flex-direction:column;gap:6px;margin:10px 0}.rad{display:flex;gap:8px;align-items:center;font-size:14px}.rad input{width:auto}
 .hhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
 .hhead .ajt{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}.hsub{margin:6px 0 0;color:var(--mu);font-size:15px}
@@ -245,8 +245,14 @@ body.is-home footer{display:none}
 footer{padding:14px;text-align:center;color:var(--mu);font-size:12px}
 @media(max-width:700px){.pw{grid-template-columns:repeat(2,1fr)}.bases{grid-template-columns:repeat(2,1fr)}}
 @media print{header,nav,.mtabs,details,footer{display:none!important}body{background:#fff}main{padding:0}.payslip{border:none;max-width:none}}
+input.miss,select.miss,.ro.miss{border-color:var(--neg)!important;background:color-mix(in srgb,var(--neg) 16%,var(--card))!important}
+.rdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e03131;margin-left:6px;vertical-align:middle;border:1px solid #fff}
+.dsel{display:flex;gap:4px}.dsel select{flex:1;min-width:0}
+.ro{padding:5px 8px;border:1px solid var(--bd);border-radius:5px;background:var(--bg);color:var(--tx);font-size:14px;min-height:30px}
+.pw2{display:flex;align-items:center;gap:4px}.pw2 b{color:var(--mu);font-size:14px}
+.dhe{display:flex;justify-content:space-between;align-items:center;gap:8px}
 </style></head><body>
-<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span aria-hidden="true">🏠</span> <span id="ctx"></span></button><div class="hright"><div id="acct"></div><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
+<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
 <footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales.</footer>
 <script>
@@ -528,7 +534,7 @@ function compute(S){
     const irpf=ov.irpf!=null&&ov.irpf!==''?num(ov.irpf):num(nm.irpf);
     const baseHE=AJ35+AJ36+(AJ46*AJ17)+(resp?AJ48:0)+(AJ49*AJ19);
     const AM28=num(S.horasConvenio);
-    const AJ38=baseHE*15/(AM28*pct);
+    const AJ38=(AM28*pct)>0?baseHE*15/(AM28*pct):0;
     const AJ40=baseHE/12;
     const hasOv=v=>v!==null&&v!==undefined&&v!=='';
     const pick=(o,paid,real)=>hasOv(o)?num(o):(hasOv(paid)?num(paid):real);
@@ -628,13 +634,13 @@ function compute(S){
 }
 
 
-const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": 1782, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": 1161.28}, {"k": "Plus peligrosidad", "v": 24.08}, {"k": "Plus vestuario", "v": 112.28}, {"k": "Plus Transporte", "v": 137.81}, {"k": "Antigüedad", "v": 45.86}, {"k": "Horas Nocturnas", "v": 1.26}, {"k": "Horas festivas", "v": 1.02}, {"k": "Plus arma por hora", "v": 1.11}, {"k": "Horas radioscopia Basica", "v": 0.21}, {"k": "Horas radioscopia aeroportuaria", "v": 1.46}, {"k": "Noche buena/Fin de año", "v": 83.48}, {"k": "Ayuda hijo/conyuje minusvalia", "v": 150.07}, {"k": "Kilometraje", "v": 0.35}], "mei": 0.15, "smi": 1184, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": "", "matricula": "", "codct": "", "seccion": "", "nro": "", "iban": "", "swift": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [{"code": "n", "ini": "22:00", "fin": "08:00"}, {"code": "nf", "ini": "20:00", "fin": "08:00"}, {"code": "l", "ini": "21:00", "fin": "07:00"}, {"code": "f", "ini": "19:00", "fin": "07:00"}, {"code": "vi", "ini": "21:00", "fin": "08:00"}, {"code": "do", "ini": "20:00", "fin": "07:00"}], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac", "color": "#fff2a8"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1", "color": "#bfe3ff"}, {"name": "Días de baja", "code": "BJ", "kind": "baja", "color": "#ffc9de"}, {"name": "Vacaciones sin disfrutar años anteriores", "code": "", "kind": "prev", "color": "#8ee0d4"}, {"name": "Permiso retribuido día descanso", "code": "pr2", "kind": "custom", "horas": 0, "color": ""}, {"name": "Permiso retribuido todos", "code": "per", "kind": "custom", "horas": 5.33532, "color": ""}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": 12, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": 4.7, "form": 0.1, "desempleo": 1.55, "he": 4.7}, "empresa": {"cc": 23.6, "mei": 0.75, "at": 3.6, "des": 5.5, "fp": 0.6, "fogasa": 0.2, "he": 23.6}, "codigos": {"sb": "1", "ant": "4", "he": "", "fest": "12", "vest": "23", "noct": "53", "pel": "75", "pv": "", "pn": "", "pb": "103", "tr": "398", "arma": "", "rb": "", "ra": "", "nb": "", "resp": "", "ayuda": "", "km": "", "dif": "602", "cc": "995", "mei": "994", "form": "996", "des": "997", "hex": "", "irpf": "999"}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 12, "dPlus": 12, "quinq": 1, "irpf": 12, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": 12, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "precioSobre": 9, "nominaFormato": 1, "festivosOv": {}};
+const INITIAL={"version": 1, "year": 2026, "provincia": "", "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": null, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": null}, {"k": "Plus peligrosidad", "v": null}, {"k": "Plus vestuario", "v": null}, {"k": "Plus Transporte", "v": null}, {"k": "Antigüedad", "v": null}, {"k": "Horas Nocturnas", "v": null}, {"k": "Horas festivas", "v": null}, {"k": "Plus arma por hora", "v": null}, {"k": "Horas radioscopia Basica", "v": null}, {"k": "Horas radioscopia aeroportuaria", "v": null}, {"k": "Noche buena/Fin de año", "v": null}, {"k": "Ayuda hijo/conyuje minusvalia", "v": null}, {"k": "Kilometraje", "v": null}], "mei": null, "smi": 1184, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": "", "matricula": "", "codct": "", "seccion": "", "nro": "", "iban": "", "swift": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac", "color": "#fff2a8"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1", "color": "#bfe3ff"}, {"name": "Días de baja", "code": "BJ", "kind": "baja", "color": "#ffc9de"}, {"name": "Vacaciones sin disfrutar años anteriores", "code": "", "kind": "prev", "color": "#8ee0d4"}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": null, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": null, "form": null, "desempleo": null, "he": null}, "empresa": {"cc": null, "mei": null, "at": null, "des": null, "fp": null, "fogasa": null, "he": null}, "codigos": {"sb": "1", "ant": "4", "he": "", "fest": "12", "vest": "23", "noct": "53", "pel": "75", "pv": "", "pn": "", "pb": "103", "tr": "398", "arma": "", "rb": "", "ra": "", "nb": "", "resp": "", "ayuda": "", "km": "", "dif": "602", "cc": "995", "mei": "994", "form": "996", "des": "997", "hex": "", "irpf": "999"}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "precioSobre": null, "nominaFormato": 1, "festivosOv": {}};
 const BLANK=INITIAL;
 const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.8.2',updated:'2026-12-17'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.9.0',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -685,7 +691,7 @@ function openDoc(id){
   const d=LIB.docs.find(x=>x.id===id);if(!d)return;
   S=d.S;ui.docId=id;ui.view='app';ui.homeAj=false;LIB.last=id;persist();
   const cy=new Date().getFullYear();ui.mes=S.year===cy?new Date().getMonth():0;ui.nmes=S.year===cy?new Date().getMonth():0;
-  ui.tab='cuadrante';ui.tedit=null;ui.fedit=null;ui.svc={};window.scrollTo(0,0);
+  ui.tab='cuadrante';ui.tedit=null;ui.fedit=null;ui.svc={};ui.dp={};ui.cedit=null;ui.csub='cpm';window.scrollTo(0,0);
 }
 function ndDefaults(){
   const cy=new Date().getFullYear();
@@ -792,12 +798,66 @@ function setP(o,p,v,del){const ks=p.split('.');const l=ks.pop();const t=ks.reduc
 function inp(p,o={}){
   const v=getP(S,p);const t=o.t||'num';
   const type={num:'number',text:'text',date:'date',time:'time'}[t]||'text';
-  return `<input class="${o.cls||''} ${t==='date'?('dt'+(v?'':' empty')):''}" type="${type}" ${t==='num'?'step="any"':''} data-p="${p}" data-t="${t}" value="${esc(v)}" ${o.ph!=null?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''} ${o.w?`style="width:${o.w}"`:''}>`;
+  return `<input class="${o.cls||''} ${REQRE.test(p)&&emptyV(v)?'miss':''} ${t==='date'?('dt'+(v?'':' empty')):''}" type="${type}" ${t==='num'?'step="any"':''} data-p="${p}" data-t="${t}" value="${esc(v)}" ${o.ph!=null?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''} ${o.w?`style="width:${o.w}"`:''}>`;
 }
 const MS3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DL=['D','L','M','X','J','V','S'];
 function fdate(dt){return dt?`${dt.getUTCDate()} ${MS3[dt.getUTCMonth()]} ${dt.getUTCFullYear()}`:''}
 
+/* ---------- campos obligatorios, fechas y utilidades nuevas ---------- */
+const emptyV=v=>v===null||v===undefined||v===''||(typeof v==='number'&&isNaN(v));
+const REQRE=/^(year|pctContrato|horasConvenio|antiguedad|mei|salarial\.\d+\.v|nomina\.irpf|nomina\.tipos\.(cc|form|desempleo|he)|nomina\.empresa\.(cc|mei|at|des|fp|fogasa|he))$/;
+function reqPaths(){return {
+  contrato:['year','pctContrato','horasConvenio','antiguedad'],
+  salario:S.salarial.map((x,i)=>`salarial.${i}.v`),
+  nomina:['nomina.irpf','mei'].concat(['cc','form','desempleo','he'].map(k=>'nomina.tipos.'+k),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k))
+};}
+const isMiss=p=>emptyV(getP(S,p));
+const subMiss=sb=>(reqPaths()[sb]||[]).some(isMiss);
+const anyMiss=()=>Object.keys(reqPaths()).some(subMiss);
+const DOT='<i class="rdot" aria-hidden="true"></i>';
+function pctF(lab,p,ed){
+  const v=getP(S,p),miss=emptyV(v);
+  if(ed)return `<label>${lab}<span class="pw2">${inp(p)}<b>%</b></span></label>`;
+  return `<label>${lab}<div class="ro ${miss?'miss':''}">${miss?'—':esc(pc(v))+' %'}</div></label>`;
+}
+function secE(key,t,body){
+  const ed=ui.cedit===key;
+  return `<section class="dsec"><div class="dh dhe"><h3>${t} (%)</h3><button class="ic" data-act="cedit" data-v="${ed?'':key}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}</button></div><div class="form">${body}</div></section>`;
+}
+function dsel(p){
+  const v=getP(S,p),dt=parseISO(v);
+  let d='',m='',y='';
+  if(dt){d=dt.getUTCDate();m=dt.getUTCMonth()+1;y=dt.getUTCFullYear();}
+  else if(ui.dp&&ui.dp[p]){[d,m,y]=ui.dp[p];}
+  const cls=(REQRE.test(p)&&emptyV(v))?'miss':'';
+  const o=(val,txt,cur)=>`<option value="${val}" ${String(cur)===String(val)?'selected':''}>${txt}</option>`;
+  const days='<option value="">Día</option>'+Array.from({length:31},(_,k)=>o(k+1,k+1,d)).join('');
+  const mons='<option value="">Mes</option>'+MESES.map((n,k)=>o(k+1,n,m)).join('');
+  let ys=[];for(let a=S.year+5;a>=S.year-60;a--)ys.push(a);
+  if(y!==''&&!ys.includes(y)){ys.push(y);ys.sort((a,b)=>b-a);}
+  const yrs='<option value="">Año</option>'+ys.map(a=>o(a,a,y)).join('');
+  const sel=(part,lab,opts)=>`<select class="${cls}" data-dp="${p}" data-part="${part}" aria-label="${lab}">${opts}</select>`;
+  return `<span class="dsel">${sel(0,'Día',days)}${sel(1,'Mes',mons)}${sel(2,'Año',yrs)}</span>`;
+}
+function dpChange(el){
+  const p=el.dataset.dp;const cur=parseISO(getP(S,p));
+  ui.dp=ui.dp||{};
+  let parts=(ui.dp[p]||(cur?[cur.getUTCDate(),cur.getUTCMonth()+1,cur.getUTCFullYear()]:['','',''])).slice();
+  parts[+el.dataset.part]=el.value===''?'':+el.value;
+  const clear=p==='finContrato'?null:'';
+  if(parts.every(x=>x==='')){delete ui.dp[p];setP(S,p,clear);}
+  else if(parts.every(x=>x!=='')){
+    const dd=Math.min(parts[0],dim(parts[2],parts[1]));delete ui.dp[p];
+    setP(S,p,`${parts[2]}-${String(parts[1]).padStart(2,'0')}-${String(dd).padStart(2,'0')}`);
+  }else{ui.dp[p]=parts;setP(S,p,clear);}
+  save();render();
+}
+function vCanual(){
+  const sub=ui.csub||'cpm';
+  const subs=[['cpm','Cómputo mensual'],['cpa','Cómputo anual']];
+  return `<div class="subnav noprint">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="csub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`+(sub==='cpm'?wrapLand('Cómputo mensual',vCpm()):wrapLand('Cómputo anual',vCpa()));
+}
 /* ---------- vistas ---------- */
 function vResumen(){
   const f=R.fiscal,T=R.fiscalTot;
@@ -1142,15 +1202,16 @@ function vDatos(){
   const f=(lab,p,o,hint)=>`<label>${lab}${inp(p,o||{t:'text'})}${hint?`<em>${hint}</em>`:''}</label>`;
   const sec=(t,d,body)=>`<section class="dsec"><div class="dh"><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><div class="form">${body}</div></section>`;
   const subs=[['contrato','Contrato'],['salario','Salario'],['nomina','Nómina y cotizaciones'],['personas','Trabajador y empresa']];
-  let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="dsub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="dsub" data-v="${x[0]}">${x[1]}${subMiss(x[0])?DOT:''}</button>`).join('')}</div>`;
+  if(anyMiss())h+='<p class="muted"><i class="rdot" style="margin:0 6px 0 0"></i>Las casillas en rojo son obligatorias: rellénalas todas para que la aplicación funcione correctamente.</p>';
   if(sub==='contrato'){
     h+=sec('Año y jornada','Datos base del ejercicio.',
       `<label>Año${inp('year')}</label>${f('Provincia','provincia')}
-      <label>% jornada del contrato<input type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Vacío = jornada completa</em></label>
+      <label>% jornada del contrato<input class="${emptyV(S.pctContrato)?'miss':''}" type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Obligatorio · 100 = jornada completa</em></label>
       <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>`);
     h+=sec('Fechas del contrato','Determinan los días trabajados por mes y las vacaciones.',
-      `<label>Inicio del contrato${inp('inicioContrato',{t:'date'})}</label><label>Fin del contrato${inp('finContrato',{t:'date'})}<em>Vacío = indefinido</em></label>
-      <label>Fecha de antigüedad${inp('antiguedad',{t:'date'})}<em>Para los quinquenios</em></label>`);
+      `<label>Inicio del contrato${dsel('inicioContrato')}</label><label>Fin del contrato${dsel('finContrato')}<em>Vacío = indefinido</em></label>
+      <label>Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria. Para los quinquenios</em></label>`);
     h+=sec('Vacaciones','',`<label>Días pendientes del año anterior${inp('vacPendientesAnt')}</label>
       <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div><div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`);
   }
@@ -1158,7 +1219,7 @@ function vDatos(){
     const names={'Salario Base':'€ / mes','Plus peligrosidad':'€ / mes','Plus vestuario':'€ / mes','Plus Transporte':'€ / mes','Antigüedad':'€ por quinquenio','Horas Nocturnas':'€ / hora','Horas festivas':'€ / hora','Plus arma por hora':'€ / hora','Horas radioscopia Basica':'€ / hora','Horas radioscopia aeroportuaria':'€ / hora','Noche buena/Fin de año':'€ por día','Ayuda hijo/conyuje minusvalia':'€ / mes','Kilometraje':'€ / km'};
     const grp=(t,ks)=>sec(t,'',ks.map(k=>{const i=S.salarial.findIndex(x=>x.k===k);return `<label>${esc(k)}${inp(`salarial.${i}.v`)}<em>${names[k]||''}</em></label>`}).join(''));
     h+=grp('Retribución mensual',['Salario Base','Plus peligrosidad','Plus vestuario','Plus Transporte','Antigüedad']);
-    h+=grp('Precio por hora',['Horas Nocturnas','Horas festivas','Plus arma por hora','Horas radioscopia Basica','Horas radioscopia aeroportuaria']).replace('</div></section>',`<div class="stat"><span>Hora extra (calculada)</span><b>${isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38):'—'} €/h</b><em>(salario base + plus + antigüedad) × 15 ÷ horas del convenio</em></div></div></section>`);
+    h+=grp('Precio por hora',['Horas Nocturnas','Horas festivas','Plus arma por hora','Horas radioscopia Basica','Horas radioscopia aeroportuaria']).replace('</div></section>',`<div class="stat"><span>Hora extra (calculada)</span><b>${isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38):'—'} €/h</b><em>Calculada con ${R.nomina[11].AJ17} ${R.nomina[11].AJ17===1?'quinquenio':'quinquenios'}</em></div></div></section>`);
     h+=grp('Otros conceptos',['Noche buena/Fin de año','Ayuda hijo/conyuje minusvalia','Kilometraje']);
     h+=sec('Referencias','',`<label>SMI (para embargos)${inp('smi')}<em>€ / mes</em></label>`);
   }
@@ -1167,10 +1228,9 @@ function vDatos(){
       `<label>IRPF %${inp('nomina.irpf')}</label><div class="tgrp"><span>Pagas extra prorrateadas en la nómina mensual</span><div class="row">${PK.map(k=>togBtn(k)).join('')}</div><em>Las prorrateadas se reparten en cada nómina mensual y no se pagan aparte.</em></div>
       <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label><label>Nochebuena/Fin de año (nº)${inp('nomina.nochebuena')}</label>
       <label>Kilómetros${inp('nomina.km')}</label><label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
-      <label class="chk"><input type="checkbox" data-p="nomina.responsable" data-t="bool" ${nm.responsable?'checked':''}> Plus responsable de equipo</label>`);
-    h+=sec('Cotización del trabajador (%)','',`<label>Contingencias comunes${inp('nomina.tipos.cc')}</label><label>MEI${inp('mei')}</label><label>Formación${inp('nomina.tipos.form')}</label><label>Desempleo${inp('nomina.tipos.desempleo')}</label><label>Horas extras${inp('nomina.tipos.he')}</label>`);
-    h+=sec('Aportación de la empresa (%)','',`<label>Contingencias comunes${inp('nomina.empresa.cc')}</label><label>MEI${inp('nomina.empresa.mei')}</label><label>AT y EP${inp('nomina.empresa.at')}</label><label>Desempleo${inp('nomina.empresa.des')}</label><label>Formación profesional${inp('nomina.empresa.fp')}</label><label>FOGASA${inp('nomina.empresa.fogasa')}</label><label>Horas extras${inp('nomina.empresa.he')}</label>`);
-    h+=sec('Códigos de concepto (formato 2)','Número que aparece junto a cada concepto en el segundo formato de nómina. Déjalo vacío si no lo necesitas.',COD_ITEMS.map(x=>`<label>${x[1]}${inp('nomina.codigos.'+x[0],{t:'text'})}</label>`).join(''));
+      <div class="tgrp"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`);
+    h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''));
+    h+=secE('emp','Aportación de la empresa',[['Contingencias comunes','nomina.empresa.cc'],['MEI','nomina.empresa.mei'],['AT y EP','nomina.empresa.at'],['Desempleo','nomina.empresa.des'],['Formación profesional','nomina.empresa.fp'],['FOGASA','nomina.empresa.fogasa'],['Horas extras','nomina.empresa.he']].map(x=>pctF(x[0],x[1],ui.cedit==='emp')).join(''));
   }
   if(sub==='personas'){
     h+=sec('Empresa','Aparecen en la cabecera de la nómina.',f('Nombre','empresa.nombre')+f('CIF','empresa.nif')+f('Domicilio','empresa.domicilio')+f('Municipio','empresa.municipio')+f('Cód. cta. cotización a la Seg. Soc.','empresa.insSS')+logoSec());
@@ -1233,7 +1293,7 @@ function vAjustes(){
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
 const wrapLand=(t,h)=>`<div class="row noprint"><button data-act="print">🖨 Imprimir</button></div><div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
-const TABS=[['cuadrante','Cuadrante',vCuadrante],['cpm','Cómputo mensual',()=>wrapLand('Cómputo mensual',vCpm())],['cpa','Cómputo anual',()=>wrapLand('Cómputo anual',vCpa())],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
+const TABS=[['cuadrante','C. Mensual',vCuadrante],['canual','C. Anual',vCanual],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 const SPCOL=[['','Sin color'],['#fff2a8','Amarillo'],['#ffd6a5','Naranja'],['#c8efc8','Verde'],['#bfe3ff','Azul'],['#ffc9de','Rosa'],['#e3d1ff','Violeta'],['#d9d9d9','Gris']];
 const spName=c=>{const f=SPCOL.concat([['#8ee0d4','Turquesa']]).find(x=>x[0]===c);return f?f[1]:c;};
 function spForDay(i,d){for(const s of S.meses[i].servicios){const code=s.turnos[d];if(code==null||String(code).trim()==='')continue;const sp=S.especiales.find(e=>e.color&&key(e.code)===key(code));if(sp)return sp;}return null;}
@@ -1254,7 +1314,7 @@ function spLegend(mode){
 }
 function migrateEsp(){if(S.especiales&&!S.especiales.some(e=>e.kind==='prev')){const bi=S.especiales.findIndex(e=>e.kind==='baja');S.especiales.splice(bi>=0?bi+1:S.especiales.length,0,{name:'Vacaciones sin disfrutar años anteriores',code:'',kind:'prev',color:'#8ee0d4'});}
   (S.especiales||[]).forEach(e=>{if(e.color===undefined)e.color=({vac:'#fff2a8',pr1:'#bfe3ff',baja:'#ffc9de'})[e.kind]||'';if(e.kind==='zero'){e.kind='custom';e.horas=0}else if(e.kind==='per'){e.kind='custom';e.horas=+(num(S.horasConvenio)/(365-31)*(S.pctContrato==null?1:S.pctContrato)-0.00001).toFixed(5)}});}
-function printLand(){if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','cpm','cpa'].includes(ui.tab);}
+function printLand(){if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','canual'].includes(ui.tab);}
 function applyPageStyle(){let st=document.getElementById('pagestyle');if(!st){st=document.createElement('style');st.id='pagestyle';document.head.appendChild(st);}st.textContent=printLand()?'@page{size:297mm 210mm;margin:8mm}':'@page{size:210mm 297mm;margin:10mm}';}
 function doPrint(){applyPageStyle();setTimeout(()=>window.print(),60);}
 window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
@@ -1265,9 +1325,9 @@ function render(){
   migrateEsp();migrateNom();R=compute(S);
   const sx=window.scrollX,sy=window.scrollY;
   const sc=document.querySelector('.scroll');const sl=sc?sc.scrollLeft:0;
-  $('#nav').innerHTML=TABS.filter(t=>t[0]!=='ajustes').map(t=>`<button class="${ui.tab===t[0]?'on':''}${(t[0]==='datos'||t[0]==='turnos')?' alt':''}" data-act="tab" data-v="${t[0]}">${t[1]}</button>`).join('');
+  $('#nav').innerHTML=TABS.filter(t=>t[0]!=='ajustes').map(t=>`<button class="${ui.tab===t[0]?'on':''}${(t[0]==='datos'||t[0]==='turnos')?' alt':''}" data-act="tab" data-v="${t[0]}">${t[1]}${t[0]==='datos'&&anyMiss()?DOT:''}</button>`).join('');
   const gear=document.getElementById('gear');if(gear){gear.hidden=false;gear.classList.toggle('on',ui.tab==='ajustes');}
-  const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;document.getElementById('ctx').textContent=docLabel(S);}
+  const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;document.getElementById('ctx').textContent=S.year+' · '+(empName(S)||'Sin empresa');}
   const tab=TABS.find(t=>t[0]===ui.tab);
   $('#main').innerHTML=tab[2]();
   const sc2=document.querySelector('.scroll');if(sc2)sc2.scrollLeft=sl;
@@ -1284,6 +1344,7 @@ function conv(el){
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.p)lastFocus=e.target.dataset.p;});
 document.addEventListener('change',e=>{
   const el=e.target;
+  if(el.dataset&&el.dataset.dp){dpChange(el);return}
   if(el.dataset&&el.dataset.ui){const v=el.type==='radio'?el.value:(el.dataset.t==='num'?(el.value===''?null:+el.value):el.value);setP(ui,el.dataset.ui,v);return}
   if(el.id==='logoFile'){const fl=el.files&&el.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const hh=Math.min(200,im.height||200),ww=Math.max(1,Math.round((im.width||200)*hh/(im.height||200)));const c=document.createElement('canvas');c.width=ww;c.height=hh;c.getContext('2d').drawImage(im,0,0,ww,hh);S.empresa.logoData=c.toDataURL('image/png');S.empresa.logoUrl='';save();render();};im.onerror=()=>alert('No se pudo leer la imagen');im.src=fr.result;};fr.readAsDataURL(fl);return}
   if(el.dataset&&el.dataset.p==='empresa.logoUrl'){S.empresa.logoData='';}
@@ -1321,6 +1382,7 @@ document.addEventListener('click',e=>{
     case 'addesp':S.especiales.push({name:'Nuevo turno especial',code:'',kind:'custom',horas:8});ui.tedit='e'+(S.especiales.length-1);save();break;
     case 'delesp':{const e=S.especiales[+v];if(['vac','pr1','baja','prev'].includes(e.kind)){alert('Este turno es necesario para los cálculos de vacaciones, permisos y bajas y no se puede borrar.');return;}if(!confirm('¿Eliminar el turno especial «'+(e.name||e.code||'sin nombre')+'»?'))return;S.especiales.splice(+v,1);ui.tedit=null;save();break;}
     case 'fedit':ui.fedit=v||null;break;case 'fres':delete S.festivosOv[v];ui.fedit=null;save();break;case 'delfes':S.festivosLocales.splice(+v,1);ui.fedit=null;save();break;case 'addfes':S.festivosLocales.push({date:'',name:'Otro festivo'});ui.fedit='l'+(S.festivosLocales.length-1);save();break;
+    case 'csub':ui.csub=v;break;case 'cedit':ui.cedit=v||null;break;case 'resp':S.nomina.responsable=v==='1';save();break;
     case 'tema':setTema(v);break;
     case 'ddt':ui.ddOpen=!ui.ddOpen;break;
     case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
