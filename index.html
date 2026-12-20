@@ -198,7 +198,7 @@ table.big td.rf{color:#d00000!important}
 .fcard.on{border-color:var(--ac);background:var(--acbg);color:var(--tx)}
 .thumb{display:block;width:152px;height:214px;overflow:hidden;position:relative;background:#fff;border:1px solid var(--bd);border-radius:3px;pointer-events:none}
 .thumb .thin{display:block;width:820px;transform:scale(.1845);transform-origin:top left}
-.thumb .os,.thumb .nb,.thumb .nc,.thumb .nd,.thumb .ne,.thumb .nf{margin:0;max-width:none;width:820px}
+.thumb .os,.thumb .nb,.thumb .nc,.thumb .nd,.thumb .ne,.thumb .ng{margin:0;max-width:none;width:820px}
 @media(max-width:1000px){.nomwrap{grid-template-columns:1fr}.fmtside{order:-1;grid-template-columns:repeat(auto-fill,minmax(176px,1fr))}}
 /* formato 2 (tabular) */
 .nb{background:#fff;color:#000;font:11px Arial,Helvetica,sans-serif;max-width:820px;margin:10px 0;padding:8px 12px 12px;border:1px solid #bbb}
@@ -335,25 +335,28 @@ input.cell{font-weight:700}
 .ne-sign{display:flex;justify-content:space-between;margin-top:18px;padding:0 20px}
 .ne-b{display:grid;grid-template-columns:1fr 90px 70px 120px;gap:8px;padding:2px 0;font-weight:700}.ne-b i{font-style:normal;text-align:right;border-bottom:1px solid #5d8fae;min-height:15px}
 .ne-b.sub{font-weight:400;padding-left:20px}.ne-b.hd{font-weight:400;color:#555}.ne-b.hd i{border:0}
-.nf{background:#fff;color:#111;font:12px 'Segoe UI',Arial,sans-serif;max-width:820px;margin:10px 0;padding:20px 22px;border:1px solid #bbb}
-.nf-top{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #0c2d5a;padding-bottom:12px;margin-bottom:14px}
-.nf-emp{display:flex;gap:12px;align-items:center}.nf-logo{max-height:54px;max-width:110px;object-fit:contain}.nf-en{font:700 17px Arial,sans-serif;color:#0c2d5a}.nf-ad{color:#444;line-height:1.5}
-.nf-rt{text-align:right}.nf-h{font:800 24px Arial,sans-serif;color:#0c2d5a}.nf-sub{font-size:18px;color:#666;margin-bottom:6px}
-.nf-pb{background:#eef1f6;padding:8px 12px;display:inline-flex;flex-direction:column;gap:2px;text-align:right}.nf-pb b{color:#0c2d5a;font-size:15px}.nf-pb small{color:#444}
-.nf-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-.nf-card{border:1px solid #d6dbe4}.nf-ch{background:#3e5f8a;color:#fff;font-weight:700;padding:8px 12px}.nf-ch.lt{background:#a9bbd2}
-.nf-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:10px 12px}.nf-kv i{font-style:normal;color:#666}
-.nf-t{width:100%;border-collapse:collapse;margin-bottom:14px}
-.nf-t th{background:#3e5f8a;color:#fff;padding:8px;text-align:center}.nf-t th+th{border-left:1px solid #fff}
-.nf-t tr.s td{background:#eef1f6;color:#3e5f8a;padding:7px 10px}
-.nf-t td{padding:8px 10px;border-bottom:1px solid #e3e7ee}.nf-t td.r{text-align:right}.nf-t td.p{color:#666}.nf-t td.dl{border-left:1px solid #d6dbe4}
-.nf-t tr.tot td{background:#dfe6f1;color:#0c2d5a;font-weight:700;border-top:2px solid #3e5f8a;padding:10px}
-.nf-bs{display:grid;grid-template-columns:1fr 1fr 2fr;border:1px solid #d6dbe4;margin-bottom:14px}.nf-bs>div{padding:10px 14px;background:#f5f7fb}.nf-bs small{display:block;color:#3e5f8a;font-weight:700;margin-bottom:4px}.nf-bs b{font-size:20px;color:#0c2d5a}
-.nf-bs .liq{background:#0c2d5a;color:#fff}.nf-bs .liq small,.nf-bs .liq b{color:#fff}.nf-bs .liq em{font-style:normal;font-size:11px;float:right;margin-top:-18px}
-.nf-box{border:1px solid #d6dbe4;background:#f5f7fb;padding:10px 14px;min-height:60px}.nf-box b{color:#0c2d5a}.nf-box p{margin:6px 0 0}
-.nf-sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:20px}.nf-sg i{display:block;border-bottom:1px solid #0c2d5a;height:46px}.nf-sg small,.nf-sg b{display:block;text-align:center;margin-top:4px}.nf-sg b{color:#0c2d5a}
-.nf-ft{border-top:1px solid #d6dbe4;margin-top:14px;padding-top:6px;text-align:center;color:#555;font-size:11px}
-@media print{.ne,.nf{border:0;max-width:none;margin:0;padding:0}}
+@media print{.ne,.ng{border:0;max-width:none;margin:0;padding:0}.ng,.ng *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.ng{background:#f5f7fa;color:#0f172a;font:12px 'Segoe UI',Arial,sans-serif;max-width:820px;margin:10px 0;border:1px solid #bbb}
+.ng-hd{background:linear-gradient(#1e293b,#334155);color:#fff;padding:22px 22px 18px}
+.ng-t1{text-align:center;font:800 21px Arial,sans-serif;letter-spacing:.3px}.ng-t2{text-align:center;color:#cbd5e1;font-size:13px;margin:6px 0 14px}
+.ng-id{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #475569;padding-top:14px;margin-bottom:16px}
+.ng-co{display:flex;gap:12px;align-items:center}.ng-co img{max-height:46px;max-width:90px;object-fit:contain}.ng-co b{display:block;font-size:20px}.ng-co small{display:block;color:#cbd5e1;font-size:11px;line-height:1.5}
+.ng-em{text-align:right;color:#cbd5e1;line-height:1.6}.ng-em b{color:#fff}
+.ng-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:-52px;position:relative}
+.ng-kp>div{border-radius:10px;padding:14px 16px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}.ng-kp small{display:block;font-weight:700;font-size:11px;line-height:1.3;min-height:28px}
+.ng-kp b{display:block;font-size:26px;margin:4px 0 8px}.ng-kp span{display:inline-block;font-size:11px;background:rgba(255,255,255,.88);color:#334155;border-radius:10px;padding:2px 8px}.ng-kp .k3 span{background:none;color:#fff;padding:0}
+.k1{background:#4f46e5}.k2{background:#f97316}.k3{background:#10b981}
+.ng-bd{padding:68px 22px 20px}
+.ng-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.ng-card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(15,23,42,.1);padding:16px 18px}.ng-card h4{margin:0 0 12px;font-size:13px;letter-spacing:.2px}
+.ng-bar{margin-bottom:9px}.ng-bt{display:flex;justify-content:space-between}.ng-tr{height:8px;background:#e5e9ef;border-radius:5px;margin:3px 0;overflow:hidden}.ng-tr i{display:block;height:100%;background:#0f9b8e;border-radius:5px}.ng-pc{text-align:right;color:#0f9b8e;font-size:11px}.ng-mu{color:#64748b}
+.ng-ft{display:flex;justify-content:space-between;border-top:1px solid #e5e9ef;margin-top:10px;padding-top:10px;font-weight:700;font-size:13px}
+.ng-dn{display:flex;gap:12px;align-items:center}.ng-ring{flex:0 0 120px;height:120px;border-radius:50%;position:relative}.ng-ring span{position:absolute;inset:30px;background:#fff;border-radius:50%}
+.ng-dn ul{list-style:none;margin:0;padding:0;flex:1;font-size:11px}.ng-dn li{display:grid;grid-template-columns:10px 1fr auto;gap:2px 6px;margin-bottom:5px;align-items:center}.ng-dn li i{width:9px;height:9px;border-radius:50%}.ng-dn li em{grid-column:2/4;font-style:normal;color:#64748b}
+.ng-sp{display:flex;gap:2px;height:28px;border-radius:5px;overflow:hidden;margin:4px 0 8px}.ng-sp div{color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ng-sl{display:flex;gap:2px;text-align:center;font-size:11px;color:#475569}.ng-sl b{color:#0f172a}
+.ng-card h5{margin:16px 0 8px;font-size:13px}.ng-bs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ng-bs div{background:#f1f4f8;border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;gap:6px}
+.ng-sg{display:flex;justify-content:space-between;color:#64748b;font-size:11px;margin-top:16px;padding-top:10px;border-top:1px solid #e5e9ef}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -755,7 +758,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.13.0',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.14.0',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1292,7 +1295,7 @@ function thumbMonth(){const ok=k=>R.nomina[k].T_dev>0;if(ui.nmes<12&&ok(ui.nmes)
 function fmtSide(){
   const cur=[2,3,4,5,6].includes(S.nominaFormato)?S.nominaFormato:1,m=thumbMonth();
   const card=(n,t,sub,html)=>`<button class="fcard ${cur===n?'on':''}" data-act="fmt" data-v="${n}" aria-pressed="${cur===n}" title="Usar el ${t.toLowerCase()}"><span class="thumb"><span class="thin">${html}</span></span><b>${t}${cur===n?' ✓':''}</b><small>${sub}</small></button>`;
-  return `<aside class="fmtside noprint"><h3>Formato de nómina</h3>${card(1,'Formato 1','Modelo con barras azules',osSlip(slipMes(m),true))}${card(2,'Formato 2','Modelo tabular',fmtB(modelB(m),true))}${card(3,'Formato 3','Boletín con barras celestes',fmtC(gMes(m),true))}${card(4,'Formato 4','Recibo azul marino',fmtD(gMes(m),true))}${card(5,'Formato 5','Esquema azul claro',fmtE(gMes(m),true))}${card(6,'Formato 6','Recibo de salario moderno',fmtF(gMes(m),true))}</aside>`;
+  return `<aside class="fmtside noprint"><h3>Formato de nómina</h3>${card(1,'Formato 1','Modelo con barras azules',osSlip(slipMes(m),true))}${card(2,'Formato 2','Modelo tabular',fmtB(modelB(m),true))}${card(3,'Formato 3','Boletín con barras celestes',fmtC(gMes(m),true))}${card(4,'Formato 4','Recibo azul marino',fmtD(gMes(m),true))}${card(5,'Formato 5','Esquema azul claro',fmtE(gMes(m),true))}${card(6,'Formato 6','Panel de nómina con gráficos',fmtF(gMes(m),true))}</aside>`;
 }
 const nomLayout=html=>`<div class="nomwrap"><div class="nomslip">${html}</div>${fmtSide()}</div>`;
 function vPagaSlip(idx){
@@ -1421,25 +1424,36 @@ function fmtE(g,thumb){
   ${br('2. Conting. profesionales y conceptos recaudación conjunta',g.bat,cpTipo||null,cpImp||null)}${br('3. Cotización adicional horas extraord.',A(6).base,A(6).tipo,A(6).imp)}${br('4. Base sujeta retención IRPF',g.birpf,null,null)}</div></div>`;
 }
 function fmtF(g,thumb){
-  const e=esc;
-  const v=x=>x?e(x):'—';
-  const amt=a=>(a==null||Math.abs(a)<0.005)?'—,—':fmt0(a);
-  const n=Math.max(4,g.dev.length,g.ded.length);
-  let rows='';
-  for(let k=0;k<n;k++){const d=g.dev[k],c=g.ded[k];
-    rows+=`<tr><td>${d?e(d.n):'&nbsp;'}</td><td class="r">${d?fmt0(d.i):''}</td><td class="dl">${c?e(NSS[c.n]||(c.n==='Tributación I.R.P.F.'?'IRPF (retención)':c.n)):''}</td><td class="r p">${c&&c.t!=null?pc(c.t)+'%':''}</td><td class="r">${c?fmt0(c.i):''}</td></tr>`;}
-  return `<div class="nf"${thumb?'':' id="payslip"'}>
-  <div class="nf-top"><div class="nf-emp">${g.logo?`<img class="nf-logo" src="${e(g.logo)}" alt="">`:''}<div><div class="nf-en">${v(g.emp)}</div><div class="nf-ad">${e(g.dom)}<br>CIF: ${e(g.cif)}</div></div></div>
-  <div class="nf-rt"><div class="nf-h">RECIBO DE SALARIO</div><div class="nf-sub">NÓMINA</div><div class="nf-pb"><small>Periodo de liquidación:</small><b>${e(g.perT)}</b>${g.dias!==''?`<small>Total días: ${e(g.dias)}</small>`:''}</div></div></div>
-  <div class="nf-two"><div class="nf-card"><div class="nf-ch">DATOS DE LA EMPRESA</div><div class="nf-kv"><i>Empresa:</i><span>${v(g.emp)}</span><i>CIF:</i><span>${v(g.cif)}</span><i>Dirección:</i><span>${v(g.dom)}</span><i>CCC:</i><span>${v(g.ccc)}</span></div></div>
-  <div class="nf-card"><div class="nf-ch lt">DATOS DEL EMPLEADO</div><div class="nf-kv"><i>Nombre y apellidos:</i><span>${v(g.trab)}</span><i>DNI / NIE:</i><span>${v(g.nif)}</span><i>Nº Seguridad Social:</i><span>${v(g.afil)}</span><i>Categoría:</i><span>${v(g.cat)}</span><i>Grupo profesional:</i><span>${v(g.grupo)}</span><i>Antigüedad:</i><span>${v(g.antig)}</span><i>IBAN:</i><span>${v(g.iban)}</span></div></div></div>
-  <table class="nf-t"><colgroup><col><col style="width:14%"><col style="width:26%"><col style="width:9%"><col style="width:14%"></colgroup>
-  <tr class="g"><th colspan="2">DEVENGOS</th><th colspan="3">DEDUCCIONES</th></tr><tr class="s"><td>Concepto</td><td class="r">Importe (€)</td><td>Concepto</td><td class="r">%</td><td class="r">Importe (€)</td></tr>${rows}
-  <tr class="tot"><td>TOTAL DEVENGOS</td><td class="r">${amt(g.totDev)}</td><td colspan="2">TOTAL DEDUCCIONES</td><td class="r">${amt(g.totDed)}</td></tr></table>
-  <div class="nf-bs"><div><small>BASE DE COTIZACIÓN (CC)</small><b>${g.bcc?fmt0(g.bcc)+' €':'—,— €'}</b></div><div><small>BASE IRPF</small><b>${g.birpf?fmt0(g.birpf)+' €':'—,— €'}</b></div><div class="liq"><small>LÍQUIDO A PERCIBIR</small><b>${fmt0(g.liq)} €</b><em>(Total devengos - Total deducciones)</em></div></div>
-  <div class="nf-two"><div class="nf-box"><b>FORMA DE PAGO</b><p>Transferencia bancaria a la cuenta indicada en los datos del empleado.</p></div><div class="nf-box"><b>OBSERVACIONES</b><p>—</p></div></div>
-  <div class="nf-sg"><div><span>Recibí:</span><i></i><small>Firma del empleado</small></div><div><span>Por la empresa:</span><i></i><b>${e(g.emp)}</b><small>Firma y sello de la empresa</small></div></div>
-  <div class="nf-ft">${e(g.lugar)}</div></div>`;
+  const e=esc,tot=g.totDev||0;
+  const P=x=>tot>0?x/tot*100:0;
+  const pp=x=>f2(P(x),1)+'%';
+  const eur=a=>(a==null||a==='')?'—':fmt0(a)+' €';
+  const sum=a=>a.reduce((t,x)=>t+x.i,0);
+  const irpf=sum(g.ded.filter(x=>x.n==='Tributación I.R.P.F.'));
+  const cc=sum(g.ded.filter(x=>x.n==='Cotización contingencias comunes'));
+  const mei=sum(g.ded.filter(x=>x.n==='Cotización MEI'));
+  const df=sum(g.ded.filter(x=>x.n==='Cotización desempleo'||x.n==='Cotización formación'));
+  const ss=sum(g.ded.filter(x=>NSS[x.n]));
+  const otros=Math.max(0,(g.totDed||0)-irpf-cc-mei-df);
+  const seg=[['I.R.P.F.',irpf,'#f97316'],['Contingencias comunes',cc,'#3b82f6'],['Desempleo y formación',df,'#fbbf24'],['MEI',mei,'#a855f7'],['Otras deducciones',otros,'#94a3b8'],['Líquido',g.liq||0,'#10b981']].filter(x=>x[1]>0.005);
+  let acc=0;const stops=tot>0?seg.map(x=>{const f=acc,t=acc+P(x[1]);acc=t;return `${x[2]} ${f.toFixed(2)}% ${t.toFixed(2)}%`}).join(','):'#e2e8f0 0 100%';
+  const bars=g.dev.length?g.dev.map(x=>`<div class="ng-bar"><div class="ng-bt"><span>${e(x.n)}</span><b>${eur(x.i)}</b></div><div class="ng-tr"><i style="width:${Math.min(100,P(x.i)).toFixed(1)}%"></i></div><div class="ng-pc">${f2(P(x.i),0)}%</div></div>`).join(''):'<p class="ng-mu">Sin devengos.</p>';
+  const ib=String(g.iban||'').replace(/\s/g,'');
+  const abon=ib.length>8?`Abonado en cuenta<br>${e(ib.slice(0,4))} … ${e(ib.slice(-4))}`:'Abono por transferencia';
+  const neto=P(g.liq||0),pi=P(irpf),ps=P(ss);
+  const lg=seg.map(x=>`<li><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${eur(x[1])}</b><em>${pp(x[1])}</em></li>`).join('');
+  return `<div class="ng"${thumb?'':' id="payslip"'}>
+  <div class="ng-hd"><div class="ng-t1">PANEL DE NÓMINA &amp; RESUMEN DE SALARIOS</div><div class="ng-t2">PERIODO: ${e(String(g.perT).toUpperCase())}${g.dias!==''?' · '+e(g.dias)+' DÍAS':''}</div>
+  <div class="ng-id"><div class="ng-co">${g.logo?`<img src="${e(g.logo)}" alt="">`:''}<div><b>${e(g.emp)||'—'}</b><small>C.I.F. ${e(g.cif)||'—'} · C.C.C. ${e(g.ccc)||'—'}</small><small>${e(g.dom)}</small></div></div>
+  <div class="ng-em"><div>Empleado: <b>${e(g.trab)||'—'}</b></div><div>N.I.F.: <b>${e(g.nif)||'—'}</b></div><div>Categoría: <b>${e(g.cat)||'—'}</b></div><div>Nº Afiliación SS: <b>${e(g.afil)||'—'}</b></div></div></div>
+  <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b><span>${abon}</span></div></div></div>
+  <div class="ng-bd"><div class="ng-two"><div class="ng-card"><h4>DESGLOSE DE INGRESOS (DEVENGOS)</h4>${bars}<div class="ng-ft"><span>Total Devengado</span><b>${eur(g.totDev||0)}</b></div></div>
+  <div class="ng-card"><h4>DISTRIBUCIÓN DE DEDUCCIONES</h4><div class="ng-dn"><div class="ng-ring" style="background:conic-gradient(${stops})"><span></span></div><ul>${lg}</ul></div><div class="ng-ft"><span>Total Descuentos</span><b>${eur(g.totDed||0)}</b></div></div></div>
+  <div class="ng-card"><h4>DISTRIBUCIÓN PORCENTUAL DEL SALARIO BRUTO</h4>
+  <div class="ng-sp"><div style="flex:${Math.max(neto,0.0001)};background:#0f9b8e">${neto>=6?f2(neto,1)+'%':''}</div><div style="flex:${Math.max(pi,0.0001)};background:#f97316">${pi>=6?f2(pi,1)+'%':''}</div><div style="flex:${Math.max(ps,0.0001)};background:#4f46e5">${ps>=6?f2(ps,1)+'%':''}</div></div>
+  <div class="ng-sl"><span style="flex:${Math.max(neto,1)}">Neto Recibido<br><b>${eur(g.liq||0)}</b></span><span style="flex:${Math.max(pi,1)}">IRPF<br><b>${eur(irpf)}</b></span><span style="flex:${Math.max(ps,1)}">Seguridad Social<br><b>${eur(ss)}</b></span></div>
+  <h5>Bases de Cotización</h5><div class="ng-bs"><div>Base C. Comunes: <b>${eur(g.bcc||0)}</b></div><div>Base C. Profesionales: <b>${eur(g.bat||0)}</b></div><div>Base I.R.P.F.: <b>${eur(g.birpf||0)}</b></div></div></div>
+  <div class="ng-sg"><span>Firma del Trabajador</span><span>${e(g.lugar)}</span><span>Sello Electrónico Empresa</span></div></div></div>`;
 }
 function slipOf(i,thumb){const f=S.nominaFormato;if(f===2)return fmtB(modelB(i),thumb);if(f===3)return fmtC(gMes(i),thumb);if(f===4)return fmtD(gMes(i),thumb);if(f===5)return fmtE(gMes(i),thumb);if(f===6)return fmtF(gMes(i),thumb);return osSlip(slipMes(i),thumb);}
 function slipOfPaga(k,titulo){const f=S.nominaFormato;if(f===2)return fmtB(modelBPaga(k,titulo));if(f===3)return fmtC(gPaga(k,titulo));if(f===4)return fmtD(gPaga(k,titulo));if(f===5)return fmtE(gPaga(k,titulo));if(f===6)return fmtF(gPaga(k,titulo));return osSlip(slipPaga(k,titulo));}
