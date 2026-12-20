@@ -54,7 +54,7 @@ table.grid th,table.grid td{border-left:1px solid color-mix(in srgb,var(--tx) 22
 table.grid td.sticky,table.grid th.sticky{border-left:0;border-right:2px solid color-mix(in srgb,var(--tx) 35%,var(--bd))}
 table.grid tr:not(.tot) td:nth-child(even):not(.fe):not(.bad):not(.hv):not(.x):not(.sticky){background:color-mix(in srgb,var(--ac) 7%,transparent)}
 table.grid td.fe,table.grid th.fe{background:color-mix(in srgb,var(--fe) 100%,#e0524a 10%);font-weight:600}
-table.grid td.tt,table.grid th:nth-last-child(-n+4){border-left:2px solid color-mix(in srgb,var(--tx) 35%,var(--bd))}
+table.grid td.tt,table.grid th.xw{border-left:2px solid color-mix(in srgb,var(--tx) 35%,var(--bd))}
 table.grid th{border-bottom:2px solid color-mix(in srgb,var(--tx) 30%,var(--bd))}
 .cell{border:1px solid color-mix(in srgb,var(--tx) 30%,var(--bd))}
 table.big th,table.big td{font-size:14px;padding:8px 6px;min-width:46px}table.big td.l,table.big th.l{min-width:110px;font-weight:600}
@@ -264,6 +264,24 @@ body.nofoot footer{display:none}
 }
 body.is-home main{padding:20px clamp(16px,5vw,80px)}
 .cp-t .h2 th{border-bottom:2px solid #000}
+table.grid tr.tot td{border-top:2px solid color-mix(in srgb,var(--tx) 30%,var(--bd))}
+.pos{color:#1e8a3c}[data-theme=oscuro] .pos,[data-theme=pizarra] .pos{color:#6fdc98}
+.cdg{position:relative;height:34px;min-width:64px;background:linear-gradient(to top right,transparent calc(50% - 1px),var(--tx) calc(50% - 1px),var(--tx) calc(50% + 1px),transparent calc(50% + 1px))}
+.cdg span{position:absolute;font-size:11px;font-weight:600;line-height:1}.cdg .cdd{top:4px;right:5px}.cdg .cdm{bottom:4px;left:5px}
+table.grid th.corner{padding:0!important}
+.phead{display:none}
+@media print{
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.vc .phead .ptitle{text-align:left;margin:0 0 4px}
+.pwk{font-size:13px;display:flex;gap:24px}
+.plogo{max-height:15mm;max-width:60mm;object-fit:contain}
+table.big td.l{padding-left:7px!important}
+table.big th.corner{padding:0!important}
+table.dayfix th.l{width:90px!important}
+.nohp .hpcol{display:none!important}
+html[data-theme] .pos{color:#1e8a3c!important}
+table.big tr:not(.tot) td:nth-child(even):not(.sp):not(.x):not(.sticky){background:#fff!important}
+}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -653,7 +671,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.10.1',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.11.0',updated:'2026-12-20'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -871,6 +889,14 @@ function dpChange(el){
   }else{ui.dp[p]=parts;setP(S,p,clear);}
   save();render();
 }
+const hpNone=()=>R.cpm.every(c=>Math.abs(num(c.AK))<1e-9);
+const dcls=v=>v<-0.005?'neg':(v>0.005?'pos':'');
+const CORNER='<div class="cdg"><span class="cdd">Días</span><span class="cdm">Meses</span></div>';
+function pHead(){
+  const T=S.trabajador,E=S.empresa,lg=E.logoData||E.logoUrl;
+  const nm=String(T.nombre||'').trim(),tp=String(T.tip||'').trim();
+  return `<div class="phead"><div class="phl"><div class="ptitle">Cuadrante anual (${S.year})</div>${(nm||tp)?`<div class="pwk">${nm?`<span>VS: <b>${esc(nm)}</b></span>`:''}${tp?`<span>TIP: <b>${esc(tp)}</b></span>`:''}</div>`:''}</div>${lg?`<img class="plogo" src="${esc(lg)}" alt="">`:''}</div>`;
+}
 function vCanual(){
   const sub=ui.csub||'cpm';
   const subs=[['cpm','Cómputo mensual'],['cpa','Cómputo anual']];
@@ -966,16 +992,16 @@ function vCuadrante(){
   return h;
 }
 function vCpm(){
-  let h=`<h2>Cuadrante anual ${S.year}</h2><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Cómputo mensual</th><th class="xw">H. extra</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
+  let h=`<h2>Cuadrante anual ${S.year}</h2><div class="scroll"><table class="t grid big dayfix${hpNone()?' nohp':''}"><tr><th class="l sticky corner">${CORNER}</th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Cómputo mensual</th><th class="xw">H. extra</th><th class="xw hpcol">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
   R.mes.forEach((m,i)=>{const c=R.cpm[i];
-    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d],sp=dayMark(i,d);return `<td class="${v>0?'hv':''}${m.dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td>${f2(c.AK)}</td><td class="${c.AL<0?'neg':''}">${f2(c.AL)}</td></tr>`;});
-  const t=R.cpm;h+=`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(t.reduce((a,c)=>a+c.AH,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AJ,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AK,0))}</td><td>${f2(R.horasExtraAnual)}</td></tr></table></div>`;
+    h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;if(d>m.nd)return '<td class="x"></td>';const v=m.tot[d],sp=dayMark(i,d);return `<td class="${v>0?'hv':''}${m.dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(v)}</td>`}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td><td class="hpcol">${f2(c.AK)}</td><td class="${dcls(c.AL)}">${f2(c.AL)}</td></tr>`;});
+  const t=R.cpm;h+=`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(t.reduce((a,c)=>a+c.AH,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(t.reduce((a,c)=>a+c.AJ,0))}</td><td class="hpcol">${f2(t.reduce((a,c)=>a+c.AK,0))}</td><td class="${dcls(R.horasExtraAnual)}">${f2(R.horasExtraAnual)}</td></tr></table></div>`;
   return h;
 }
 function vCpa(){
-  let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix"><tr><th class="l sticky"></th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
-  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=c.row[d]>0?dayMark(i,d):null;return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td>${f2(c.AI)}</td><td class="${c.AJ<0?'neg':''}">${f2(c.AJ)}</td></tr>`});
-  return h+`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(R.cpaTotal)}</td><td>${f2(R.cpa.reduce((a,c)=>a+c.AI,0))}</td><td>${f2(R.cpaMax)}</td></tr></table></div>`;
+  let h=`<h2>Cómputo anual ${S.year}</h2><p class="muted">Horas a realizar en el año: <b>${f2(R.horasAnuales)}</b></p><div class="scroll"><table class="t grid big dayfix${hpNone()?' nohp':''}"><tr><th class="l sticky corner">${CORNER}</th>${Array.from({length:31},(_,k)=>`<th>${k+1}</th>`).join('')}<th class="xw">TOTAL</th><th class="xw hpcol">Horas pagadas</th><th class="xw">Diferencia</th></tr>`;
+  R.cpa.forEach((c,i)=>{const nd=R.mes[i].nd;h+=`<tr><td class="l sticky">${MESES[i]}</td>${Array.from({length:31},(_,k)=>{const d=k+1;return d>nd?'<td class="x"></td>':(()=>{const sp=c.row[d]>0?dayMark(i,d):null;return `<td class="${c.row[d]>0?'hv':''}${R.mes[i].dias[d-1].fest?' rf':''}${sp?' sp':''}"${sp?` style="--sp:${sp.color}"`:''}>${h1(c.row[d])}</td>`})()}).join('')}<td class="tt">${f2(c.AH)}</td><td class="hpcol">${f2(c.AI)}</td><td class="${dcls(c.AJ)}">${f2(c.AJ)}</td></tr>`});
+  return h+`<tr class="tot"><td class="l sticky">Horas anuales</td><td colspan="31"></td><td>${f2(R.cpaTotal)}</td><td class="hpcol">${f2(R.cpa.reduce((a,c)=>a+c.AI,0))}</td><td class="${dcls(R.cpaMax)}">${f2(R.cpaMax)}</td></tr></table></div>`;
 }
 function pin(p,o){
   const v=getP(S,p);let txt='';
@@ -1310,7 +1336,7 @@ function vAjustes(){
   <div class="info"><div><span>Aplicación</span><b>${BRAND}</b></div><div><span>Desarrollador</span><b>${esc(APP_INFO.dev)}</b></div>
   <div><span>Versión</span><b class="ver" data-act="ver" title="Pulsa 3 veces">${esc(APP_INFO.version)}</b>${ui.showUpd?`<em class="upd">Última actualización: ${upd}</em>`:''}</div></div></section>`;
 }
-const wrapLand=(t,h)=>`<div class="pl-land"><div class="vc"><div class="ptitle">Cuadrante anual (${S.year})</div>${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
+const wrapLand=(t,h)=>`<div class="pl-land"><div class="vc">${pHead()}${h}${spLegend(t==='Cómputo anual'?'cpa':'cpm')}</div></div>`;
 const TABS=[['cuadrante','C. Mensual',vCuadrante],['canual','C. Anual',vCanual],['hp','Horas pagadas',vHp],['nomina','Nómina',vNomina],['resumen','Resumen',vResumen],['datos','Datos',vDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 const SPCOL=[['','Sin color'],['#fff2a8','Amarillo'],['#ffd6a5','Naranja'],['#c8efc8','Verde'],['#bfe3ff','Azul'],['#ffc9de','Rosa'],['#e3d1ff','Violeta'],['#d9d9d9','Gris']];
 const spName=c=>{const f=SPCOL.concat([['#8ee0d4','Turquesa']]).find(x=>x[0]===c);return f?f[1]:c;};
