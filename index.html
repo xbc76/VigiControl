@@ -301,7 +301,7 @@ input.cell{font-weight:700}
 .nc-t tr.tot td{font-weight:700;border-top:1px solid #999;border-bottom:1px solid #999;padding:3px 6px}.nc-t tr.tot td.tt{background:#8fd0ee}
 .nc-t tr.liq td{font-weight:700;text-align:right;padding:4px 6px;border-bottom:2px solid #000}.nc-t tr.liq td.tt{background:#8fd0ee}
 .nc-foot{display:flex;justify-content:space-between;margin-top:26px;padding:0 24px}
-.nd{background:#fff;color:#1c1c1c;font:12px Georgia,"Times New Roman",serif;max-width:820px;margin:10px 0;padding:18px 20px 24px;border:1px solid #bbb}
+.nd{background:#fff;color:#1c1c1c;font:12px 'Segoe UI',Arial,sans-serif;font-variant-numeric:lining-nums tabular-nums;max-width:820px;margin:10px 0;padding:18px 20px 24px;border:1px solid #bbb}
 .nd-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .nd-title{font:700 20px Arial,Helvetica,sans-serif;color:#1a2b4c}.nd-logo{max-height:48px;max-width:180px;object-fit:contain}
 .nd-box{display:grid;grid-template-columns:1fr 1fr;border:1px solid #d4d8de;margin-bottom:14px}
@@ -325,7 +325,7 @@ input.cell{font-weight:700}
 
 .ne{background:#fff;color:#222;font:12px 'Segoe UI',Arial,sans-serif;max-width:820px;margin:10px 0;padding:14px;border:1px solid #bbb}
 .ne-title{text-align:center;font:700 18px Arial,sans-serif;color:#333;margin:6px 0 12px}
-.ne-panel{background:#a8d0e8;border:1px solid #5d8fae;margin-bottom:8px;padding:12px 18px}
+.ne-panel{background:#fff;border:2px solid #8fbfdc;border-radius:12px;margin-bottom:10px;padding:12px 18px}
 .ne-cab{display:grid;grid-template-columns:1fr 1fr;line-height:1.55;border-bottom:1px solid #7ea6bf;padding-bottom:8px;margin-bottom:6px}.ne-cab>div+div{border-left:2px solid #7ea6bf;padding-left:16px}
 .ne-per{display:flex;justify-content:space-between}
 .ne-panel h4{margin:0 0 6px;font-weight:400;font-size:15px;color:#333}.ne-panel h4.sm{font-size:12px;line-height:1.5}
@@ -340,7 +340,7 @@ input.cell{font-weight:700}
 .ng-hd{background:linear-gradient(#1e293b,#334155);color:#fff;padding:22px 22px 18px}
 .ng-t1{text-align:center;font:800 21px Arial,sans-serif;letter-spacing:.3px}.ng-t2{text-align:center;color:#cbd5e1;font-size:13px;margin:6px 0 14px}
 .ng-id{display:flex;justify-content:space-between;gap:16px;border-top:1px solid #475569;padding-top:14px;margin-bottom:16px}
-.ng-co{display:flex;gap:12px;align-items:center}.ng-co img{max-height:46px;max-width:90px;object-fit:contain}.ng-co b{display:block;font-size:26px;white-space:nowrap}.ng-co small{display:block;color:#cbd5e1;font-size:11px;line-height:1.5}
+.ng-co{display:flex;gap:12px;align-items:center}.ng-co img{max-height:54px;max-width:110px;object-fit:contain;background:#fff;border:2px solid #e2e8f0;border-radius:10px;padding:6px;box-sizing:content-box}.ng-co b{display:block;font-size:26px;white-space:nowrap}.ng-co small{display:block;color:#cbd5e1;font-size:11px;line-height:1.5}
 .ng-em{text-align:right;color:#cbd5e1;line-height:1.6}.ng-em b{color:#fff}
 .ng-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:-52px;position:relative}
 .ng-kp>div{border-radius:10px;padding:14px 16px;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}.ng-kp small{display:block;font-weight:700;font-size:11px;line-height:1.3;min-height:28px}
@@ -357,6 +357,8 @@ input.cell{font-weight:700}
 .ng-sl{display:flex;gap:2px;text-align:center;font-size:11px;color:#475569}.ng-sl b{color:#0f172a}
 .ng-card h5{margin:16px 0 8px;font-size:13px}.ng-bs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ng-bs div{background:#f1f4f8;border-radius:6px;padding:8px 10px;display:flex;justify-content:space-between;gap:6px}
 .ng-sg{display:flex;justify-content:space-between;color:#64748b;font-size:11px;margin-top:16px;padding-top:10px;border-top:1px solid #e5e9ef}
+.otg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}
+.otc{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px}.otc>b{font-size:13px}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -634,7 +636,9 @@ function compute(S){
     const AJ17=ant?Math.floor((new Date(Date.UTC(1899,11,30)+(serial(eom)-serial(ant))*MS).getUTCFullYear()-1900)/5):0;
     const AJ48=AJ35/10;
     const AJ19=ov.ayuda!=null&&ov.ayuda!==''?num(ov.ayuda):num(nm.ayuda);
-    const AJ20=ov.nochebuena!=null&&ov.nochebuena!==''?num(ov.nochebuena):num(nm.nochebuena);
+    const nightW=(mm,d)=>mm.svc.some(o=>o.ini[d]!=null&&o.fin[d]!=null&&o.fin[d]<=o.ini[d]);
+    const nbAuto=i===11?(nightW(R.mes[11],24)?1:0)+(nightW(R.mes[11],31)?1:0):0;
+    const AJ20=ov.nochebuena!=null&&ov.nochebuena!==''?num(ov.nochebuena):nbAuto;
     const AJ21=ov.km!=null&&ov.km!==''?num(ov.km):num(nm.km);
     const AJ16=['verano','navidad','beneficios'].filter(k=>S.pagas[k].prorrata!==false).length;
     const irpf=ov.irpf!=null&&ov.irpf!==''?num(ov.irpf):num(nm.irpf);
@@ -700,7 +704,7 @@ function compute(S){
     const G40=(eom<(V2||new Date(0)))?0:AJ40*(3-AJ16);
     const Q40=T_dev+G40, M40=Q40-AW12;
     const irpfImp=irpf*AW51/100;
-    R.nomina.push({m,gate,BD8,BD6,BE7,AJ17,AJ38,AJ40,AM32,AM33,AM34,AU12,
+    R.nomina.push({m,gate,BD8,BD6,BE7,AJ17,AJ20,AJ38,AJ40,AM32,AM33,AM34,AU12,
       dev:dv,ded,AW51,AW6,AW10,AW11,AW12,AW13,AW14,base,T_dev,T_ded,liquido:T_dev-T_ded,
       irpf,irpfImp,G40,Q40,M40,P59:AW12,tramos:trm,embargable:BU13,embargo:AX44,
       empresa:null});
@@ -737,9 +741,12 @@ function compute(S){
       {c:'Quinquenio',d:q,e:quinqPrice,f:r2(quinqPrice*q*frac)}
     ];
     const prorr=p.prorrata!==false;
-    const bruto=prorr?0:lines.reduce((a,x)=>a+x.f,0);
+    const ot=(p.otros||[]).map(o=>({nombre:o.nombre||'Otros importes',importe:num(o.importe)})).filter(o=>o.importe!==0);
+    const pos=ot.filter(o=>o.importe>0),neg=ot.filter(o=>o.importe<0).map(o=>({nombre:o.nombre,importe:-o.importe}));
+    const negSum=prorr?0:neg.reduce((a,o)=>a+o.importe,0);
+    const bruto=prorr?0:lines.reduce((a,x)=>a+x.f,0)+pos.reduce((a,o)=>a+o.importe,0);
     const irpf=bruto===0?0:num(p.irpf)*bruto/100;
-    return {name,lines,bruto,irpf,irpfPct:num(p.irpf),neto:bruto-irpf,prorr,A,Bd,frac,meses,quinq:q};
+    return {name,lines,bruto,irpf,irpfPct:num(p.irpf),neto:bruto-irpf-negSum,prorr,A,Bd,frac,meses,quinq:q,pos,neg,negSum};
   };
   R.pagas={navidad:pg('navidad','Paga de Navidad'),verano:pg('verano','Paga de Verano'),beneficios:pg('beneficios','Paga de Beneficios')};
 
@@ -758,7 +765,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.14.2',updated:'2026-12-20'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.15.0',updated:'2026-12-21'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1199,8 +1206,8 @@ function slipMes(i){
 function slipPaga(k,titulo){
   const x=R.pagas[k],E=S.empresa;
   const irpf=x.irpf>0?{cant:x.irpfPct,imp:x.irpf}:null;
-  return {v:{base:x.lines[0].f,peli:x.lines[1].f,antig:x.lines[2].f},otros:[],perTexto:titulo+' '+S.year,dias:'',totDev:x.bruto,
-    ded:{irpf},totAport:0,otras:0,totDed:x.irpf,liq:x.neto,lugar:`${E.municipio}, ${S.year}`,
+  return {v:{base:x.lines[0].f,peli:x.lines[1].f,antig:x.lines[2].f},otros:x.pos.map(o=>[o.nombre,o.importe]),perTexto:titulo+' '+S.year,dias:'',totDev:x.bruto,
+    ded:{irpf},totAport:0,otras:x.negSum,totDed:x.irpf+x.negSum,liq:x.neto,lugar:`${E.municipio}, ${S.year}`,
     bases:{rem:x.bruto,prorr:0,total:x.bruto,irpf:x.bruto},emp:[],empTot:0};
 }
 /* ===== Formato 2 de nómina (modelo tabular) + selector con miniaturas ===== */
@@ -1211,6 +1218,7 @@ function migrateNom(){
   if(!S.nomina)return;
   S.nomina.codigos=Object.assign({},COD_DEFAULT,S.nomina.codigos||{});
   if(![2,3,4,5,6].includes(S.nominaFormato))S.nominaFormato=1;
+  ['verano','navidad','beneficios'].forEach(k=>{const q=S.pagas&&S.pagas[k];if(q&&!Array.isArray(q.otros))q.otros=[0,1,2,3,4].map(()=>({nombre:'',importe:0}));});
   S.trabajador=S.trabajador||{};
   ['matricula','codct','seccion','nro','iban','swift'].forEach(k=>{if(S.trabajador[k]===undefined)S.trabajador[k]=''});
   ['direccion','cp','poblacion','provincia'].forEach(k=>{if(['1','2','3','4','5'].includes(S.trabajador[k]))S.trabajador[k]=''});
@@ -1260,13 +1268,15 @@ function modelBPaga(k,titulo){
     {cant:null,precio:null,code:cod.pel||'',text:'*Plus Peligrosidad',dev:x.lines[1].f,ded:0},
     {cant:null,precio:null,code:cod.ant||'',text:'*Antigüedad',dev:x.lines[2].f,ded:0}
   ].filter(l=>l.dev>0);
+  x.pos.forEach(o=>lines.push({cant:null,precio:null,code:'',text:'*'+String(o.nombre).toUpperCase(),dev:o.importe,ded:0}));
   if(x.irpf>0)lines.push({cant:null,precio:null,code:cod.irpf||'',text:' TRIBUTACION I.R.P.F.'+fmt0(x.irpfPct),dev:0,ded:x.irpf});
+  x.neg.forEach(o=>lines.push({cant:null,precio:null,code:'',text:' '+String(o.nombre).toUpperCase(),dev:0,ded:o.importe}));
   const ant=parseISO(S.antiguedad);
   return {addr:[T.nombre,T.direccion,((T.cp||'')+' '+(T.poblacion||'')).trim(),T.provincia].filter(Boolean),
     nif:E.nif,emp:E.nombre,dom:E.domicilio,ins:E.insSS,trab:T.nombre,cat:T.categoria,mat:T.matricula,
     antig:ant?`${ant.getUTCDate()} ${MS3[ant.getUTCMonth()].toUpperCase()} ${String(ant.getUTCFullYear()).slice(2)}`:'',dni:T.nif,
     afil:T.afiliacion,tarifa:T.grupo,codct:T.codct,seccion:T.seccion,nro:T.nro,periodo:String(titulo).toUpperCase()+' '+S.year,dias:'',
-    lines,tot:{rem:x.bruto,pp:0,ss:0,at:0,irpf:x.bruto,dev:x.bruto,ded:x.irpf},fecha:String(S.year),lugar:String(E.municipio||'').toUpperCase(),liq:x.neto,iban:T.iban,swift:T.swift,det:null,detTot:0};
+    lines,tot:{rem:x.bruto,pp:0,ss:0,at:0,irpf:x.bruto,dev:x.bruto,ded:x.irpf+x.negSum},fecha:String(S.year),lugar:String(E.municipio||'').toUpperCase(),liq:x.neto,iban:T.iban,swift:T.swift,det:null,detTot:0};
 }
 function fmtB(m,thumb){
   const e=esc;
@@ -1298,6 +1308,7 @@ function fmtSide(){
   return `<aside class="fmtside noprint"><h3>Formato de nómina</h3>${card(1,'Formato 1','Modelo con barras azules',osSlip(slipMes(m),true))}${card(2,'Formato 2','Modelo tabular',fmtB(modelB(m),true))}${card(3,'Formato 3','Boletín con barras celestes',fmtC(gMes(m),true))}${card(4,'Formato 4','Recibo azul marino',fmtD(gMes(m),true))}${card(5,'Formato 5','Esquema azul claro',fmtE(gMes(m),true))}${card(6,'Formato 6','Panel de nómina con gráficos',fmtF(gMes(m),true))}</aside>`;
 }
 const nomLayout=html=>`<div class="nomwrap"><div class="nomslip">${html}</div>${fmtSide()}</div>`;
+let PG;
 function vPagaSlip(idx){
   const k=PK[idx-12],x=R.pagas[k];
   const titulo={verano:'Paga extra de Verano',navidad:'Paga extra de Navidad',beneficios:'Paga de Beneficios'}[k];
@@ -1311,6 +1322,8 @@ function vPagaSlip(idx){
     <div class="stat"><span>Quinquenios</span><b>${x.quinq}</b></div>
     <label>IRPF %${inp(`pagas.${k}.irpf`)}</label></div>
     <p class="muted">El salario base, el plus de peligrosidad y la antigüedad se calculan según las fechas del contrato (Datos › Contrato): si has trabajado todo el periodo la paga es completa y, si no, se paga la parte proporcional.</p></details>`;
+  PG=S.pagas[k];if(!Array.isArray(PG.otros))PG.otros=[0,1,2,3,4].map(()=>({nombre:'',importe:0}));
+  h+=otrosPanel(`pagas.${k}.otros`,PG.otros);
   if(!(x.bruto>0))return h+nomLayout(`<p class="muted">Importe 0: no hay nómina que mostrar. Revisa los salarios y la fecha de antigüedad en Datos y las fechas del contrato.</p>`);
   return h+nomLayout(slipOfPaga(k,titulo));
 }
@@ -1333,9 +1346,9 @@ function gPaga(k,titulo){
   const x=R.pagas[k],E=S.empresa;
   const names=['Salario Base','Plus peligrosidad','Antigüedad (quinquenios)'];
   return Object.assign(gHead(),{perA:'',perB:'',perT:`${titulo} ${S.year}`,dias:'',
-    dev:x.lines.map((l,j)=>({n:names[j],i:l.f})).filter(l=>l.i>0),
-    ded:x.irpf>0?[{n:'Tributación I.R.P.F.',t:x.irpfPct,i:x.irpf}]:[],
-    totDev:x.bruto,totDed:x.irpf,liq:x.neto,lugar:`${E.municipio?E.municipio+', ':''}${S.year}`,bcc:0,bat:0,birpf:x.bruto,apo:null,rem:x.bruto,pp:0});
+    dev:x.lines.map((l,j)=>({n:names[j],i:l.f})).filter(l=>l.i>0).concat(x.pos.map(o=>({n:o.nombre,i:o.importe}))),
+    ded:(x.irpf>0?[{n:'Tributación I.R.P.F.',t:x.irpfPct,i:x.irpf}]:[]).concat(x.neg.map(o=>({n:o.nombre,t:null,i:o.importe}))),
+    totDev:x.bruto,totDed:x.irpf+x.negSum,liq:x.neto,lugar:`${E.municipio?E.municipio+', ':''}${S.year}`,bcc:0,bat:0,birpf:x.bruto,apo:null,rem:x.bruto,pp:0});
 }
 function fmtC(g,thumb){
   const e=esc;
@@ -1444,7 +1457,7 @@ function fmtF(g,thumb){
   const lg=seg.map(x=>`<li><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${eur(x[1])}</b><em>${pp(x[1])}</em></li>`).join('');
   return `<div class="ng"${thumb?'':' id="payslip"'}>
   <div class="ng-hd"><div class="ng-t1">NÓMINA</div><div class="ng-t2">PERIODO: ${e(String(g.perT).toUpperCase())}${g.dias!==''?' · '+e(g.dias)+' DÍAS':''}</div>
-  <div class="ng-id"><div class="ng-co"><div><b>${e(g.emp)}</b>${(g.cif||g.ccc)?`<small>${[g.cif?'C.I.F. '+e(g.cif):'',g.ccc?'C.C.C. '+e(g.ccc):''].filter(Boolean).join(' · ')}</small>`:''}${g.dom?`<small>${e(g.dom)}</small>`:''}</div></div>
+  <div class="ng-id"><div class="ng-co">${g.logo?`<img src="${e(g.logo)}" alt="">`:''}<div><b>${e(g.emp)}</b>${(g.cif||g.ccc)?`<small>${[g.cif?'C.I.F. '+e(g.cif):'',g.ccc?'C.C.C. '+e(g.ccc):''].filter(Boolean).join(' · ')}</small>`:''}${g.dom?`<small>${e(g.dom)}</small>`:''}</div></div>
   <div class="ng-em">${[['Empleado',g.trab],['N.I.F.',g.nif],['Categoría',g.cat],['Nº Afiliación SS',g.afil]].filter(x=>x[1]).map(x=>`<div>${x[0]}: <b>${e(x[1])}</b></div>`).join('')}</div></div>
   <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b>${abon?`<span>${abon}</span>`:''}</div></div></div>
   <div class="ng-bd"><div class="ng-two"><div class="ng-card"><h4>DESGLOSE DE INGRESOS (DEVENGOS)</h4>${bars}<div class="ng-ft"><span>Total Devengado</span><b>${eur(g.totDev||0)}</b></div></div>
@@ -1456,14 +1469,18 @@ function fmtF(g,thumb){
 }
 function slipOf(i,thumb){const f=S.nominaFormato;if(f===2)return fmtB(modelB(i),thumb);if(f===3)return fmtC(gMes(i),thumb);if(f===4)return fmtD(gMes(i),thumb);if(f===5)return fmtE(gMes(i),thumb);if(f===6)return fmtF(gMes(i),thumb);return osSlip(slipMes(i),thumb);}
 function slipOfPaga(k,titulo){const f=S.nominaFormato;if(f===2)return fmtB(modelBPaga(k,titulo));if(f===3)return fmtC(gPaga(k,titulo));if(f===4)return fmtD(gPaga(k,titulo));if(f===5)return fmtE(gPaga(k,titulo));if(f===6)return fmtF(gPaga(k,titulo));return osSlip(slipPaga(k,titulo));}
+function otrosPanel(path,arr){
+  arr=arr||[];
+  return `<details class="panel noprint"><summary>Otros importes</summary><p class="muted">Cada cuadro es un concepto con su importe. Positivo = devengo, negativo = deducción.</p><div class="otg">${[0,1,2,3,4].map(k=>{const o=arr[k]||{};return `<div class="otc"><b>Concepto ${k+1}</b><label>Nombre<input type="text" data-p="${path}.${k}.nombre" data-t="text" value="${esc(o.nombre||'')}" placeholder="Nombre del concepto"></label><label>Importe (€)<input type="number" step="any" data-p="${path}.${k}.importe" data-t="num" value="${esc(o.importe==null||o.importe===0?'':o.importe)}" placeholder="0,00"></label></div>`}).join('')}</div></details>`;
+}
 function vNomina(){
   if(ui.nmes>=12)return vPagaSlip(ui.nmes);
   const i=ui.nmes,n=R.nomina[i];
   const oi=(k,lab,ph)=>`<label>${lab}${inp(`nominaMes.${i}.${k}`,{ph:ph!=null?f2(ph,2):'',w:'100%'})}</label>`;
   let h=nomTabs(i)+`<details class="panel noprint"><summary>Ajustes de este mes (opcionales: déjalos vacíos para usar el valor calculado)</summary><div class="form">
   ${oi('extras','Horas extra',n.AM32)}${oi('noc','Horas nocturnas',n.AM33)}${oi('fes','Horas festivas',n.AM34)}${oi('radB','H. radioscopia básica',0)}${oi('radA','H. radioscopia aeroportuaria',0)}${oi('arma','H. plus arma',0)}
-  ${oi('ayuda','Ayuda hijo/cónyuge (nº)',S.nomina.ayuda)}${oi('nochebuena','Nochebuena/Fin de año (nº)',S.nomina.nochebuena)}${oi('km','Kilómetros',S.nomina.km)}${oi('irpf','IRPF %',S.nomina.irpf)}${oi('embargo','Embargo € solicitado',S.nomina.embargo)}</div>
-  <p class="muted">Otros importes (positivos = devengo, negativos = deducción):</p><div class="form">${[0,1,2,3,4].map(k=>`<label>Concepto ${k+1}<input type="text" data-p="nomina.otros.${k}.nombre" data-t="text" value="${esc(S.nomina.otros[k].nombre)}" placeholder="Nombre"></label><label>Importe<input type="number" step="any" data-p="nomina.otros.${k}.importe" data-t="num" value="${esc(S.nomina.otros[k].importe)}"></label>`).join('')}</div></details>`;
+  ${oi('ayuda','Ayuda hijo/cónyuge (nº)',S.nomina.ayuda)}${oi('nochebuena','Nochebuena/Fin de año (nº)',n.AJ20)}${oi('km','Kilómetros',S.nomina.km)}${oi('irpf','IRPF %',S.nomina.irpf)}${oi('embargo','Embargo € solicitado',S.nomina.embargo)}</div>
+</details>`+otrosPanel('nomina.otros',S.nomina.otros);
   if(!(n.T_dev>0))return h+nomLayout(`<p class="muted">Importe 0: no hay nómina en ${MESES[i]}.</p>`);
   return h+nomLayout(slipOf(i));
 }
@@ -1505,7 +1522,7 @@ function vDatos(){
   if(sub==='nomina'){
     h+=sec('Parámetros de la nómina','Valores generales; cada mes se puede ajustar en la pestaña Nómina.',
       `<label>IRPF %${inp('nomina.irpf')}</label><div class="tgrp"><span>Pagas extra prorrateadas en la nómina mensual</span><div class="row">${PK.map(k=>togBtn(k)).join('')}</div><em>Las prorrateadas se reparten en cada nómina mensual y no se pagan aparte.</em></div>
-      <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label><label>Nochebuena/Fin de año (nº)${inp('nomina.nochebuena')}</label>
+      <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label>
       <label>Kilómetros${inp('nomina.km')}</label><label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
       <div class="tgrp"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`);
     h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''));
