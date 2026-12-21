@@ -769,7 +769,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.15.4',updated:'2026-12-21'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.15.5',updated:'2026-12-21'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1624,7 +1624,7 @@ function fitPayslip(){
   const pw=mm(land?297-16:210-20),ph=mm(land?210-16:297-20);
   const old=el.style.width;el.style.width='820px';const h=el.offsetHeight;el.style.width=old;
   const z=Math.min(1,pw/820,(ph-6)/Math.max(h,1));
-  st.textContent=`@media print{#payslip{width:820px!important;max-width:none!important;zoom:${z.toFixed(4)};break-inside:avoid;page-break-inside:avoid}}`;
+  st.textContent=`@media print{.nomwrap,.nomslip{display:block!important;width:auto!important;max-width:none!important;margin:0!important}#payslip{width:820px!important;max-width:none!important;margin:0 auto!important;zoom:${z.toFixed(4)};break-inside:avoid;page-break-inside:avoid}}`;
 }
 function doPrint(){applyPageStyle();setTimeout(()=>window.print(),60);}
 window.addEventListener('beforeprint',()=>{if(S)applyPageStyle();});
@@ -1640,6 +1640,7 @@ function render(){
   const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;document.getElementById('ctx').textContent=S.year+' · '+(empName(S)||'Sin empresa');}
   const tab=TABS.find(t=>t[0]===ui.tab);
   $('#main').innerHTML=tab[2]();
+  if(ui.dopen)document.querySelectorAll('#main details').forEach(d=>{const sm=d.querySelector('summary');const k=sm&&sm.textContent.trim().slice(0,40);if(k&&k in ui.dopen)d.open=ui.dopen[k];});
   const sc2=document.querySelector('.scroll');if(sc2)sc2.scrollLeft=sl;
   window.scrollTo(sx,sy);if(typeof updAcct==='function')updAcct();
   if(lastFocus){const el=document.querySelector(`[data-p="${lastFocus}"]`);if(el&&document.activeElement!==el)el.focus({preventScroll:true});}
@@ -1652,6 +1653,7 @@ function conv(el){
   return v;
 }
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.p)lastFocus=e.target.dataset.p;});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||d.tagName!=='DETAILS')return;const sm=d.querySelector('summary');const k=sm&&sm.textContent.trim().slice(0,40);if(!k)return;ui.dopen=ui.dopen||{};ui.dopen[k]=d.open;},true);
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset&&el.dataset.dp){dpChange(el);return}
