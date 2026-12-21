@@ -769,7 +769,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.16.0',updated:'2026-12-21'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.16.1',updated:'2026-12-21'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1225,7 +1225,7 @@ function migrateNom(){
   ['verano','navidad','beneficios'].forEach(k=>{const q=S.pagas&&S.pagas[k];if(q&&!Array.isArray(q.otros))q.otros=[0,1,2,3,4].map(()=>({nombre:'',importe:0}));});
   S.trabajador=S.trabajador||{};
   if(S.trabajador.iban&&!S.trabajador.ccc)S.trabajador.ccc=S.trabajador.iban;
-  ['matricula','codct','seccion','nro','iban','swift'].forEach(k=>{if(S.trabajador[k]===undefined)S.trabajador[k]=''});
+  ['matricula','codct','seccion','nro','iban','swift'].forEach(k=>{S.trabajador[k]=''});
   ['direccion','cp','poblacion','provincia'].forEach(k=>{if(['1','2','3','4','5'].includes(S.trabajador[k]))S.trabajador[k]=''});
 }
 const DEVID={'Salario Base':['sb','Salario Base'],'Quinquenio':['ant','Antigüedad'],'Horas extras':['he','Horas extras'],'Horas festivas':['fest','Plus festivos y domingos'],'Plus vestuario':['vest','Plus vestuario'],'Horas nocturnas':['noct','Plus Nocturnidad'],'Plus peligrosidad':['pel','Plus Peligrosidad'],'Plus Transporte':['tr','Plus Transporte'],'Plus arma por hora':['arma','Plus arma'],'Horas radioscopia básica':['rb','Radioscopia básica'],'Horas radioscopia aeroportuaria':['ra','Radioscopia aeroportuaria'],'Noche buena/Fin de año':['nb','Nochebuena / Fin de año'],'Plus responsable equipo':['resp','Plus responsable de equipo'],'Ayuda hijo/cónyuge minusvalía':['ayuda','Ayuda hijo/cónyuge'],'Kilometraje':['km','Kilometraje']};
@@ -1537,7 +1537,6 @@ function vDatos(){
     h+=sec('Empresa','Aparecen en la cabecera de la nómina.',f('Nombre','empresa.nombre')+f('CIF','empresa.nif')+f('Domicilio','empresa.domicilio')+f('Municipio','empresa.municipio')+f('Cód. cta. cotización a la Seg. Soc.','empresa.insSS')+logoSec());
     h+=sec('Trabajador/a','',f('Nombre y apellidos','trabajador.nombre')+f('NIF','trabajador.nif')+f('Nº de afiliación a la Seg. Social','trabajador.afiliacion')+f('Categoría o grupo profesional','trabajador.categoria')+f('TIP (cuadrantes)','trabajador.tip')+f('Grupo de cotización','trabajador.grupo')+f('Dirección','trabajador.direccion')+f('Código postal','trabajador.cp')+f('Población','trabajador.poblacion')+f('Provincia','trabajador.provincia'));
     h+=sec('Pago','',f('Banco','trabajador.banco')+f('C.C.C. / IBAN','trabajador.ccc'));
-    h+=sec('Datos del formato 2','Se usan en el segundo formato de nómina.',f('Nº matrícula','trabajador.matricula')+f('Código CT','trabajador.codct')+f('Sección','trabajador.seccion')+f('Nº (NRO.)','trabajador.nro')+f('SWIFT/BIC','trabajador.swift'));
     h+=logoCard();
   }
   if(sub==='horas'){
