@@ -359,6 +359,7 @@ input.cell{font-weight:700}
 .ng-sg{display:flex;justify-content:space-between;color:#64748b;font-size:11px;margin-top:16px;padding-top:10px;border-top:1px solid #e5e9ef}
 .otg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:8px}
 .otc{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px}.otc>b{font-size:13px}
+.ng-lt{width:100%;border-collapse:collapse}.ng-lt td{padding:7px 4px;border-bottom:1px solid #e5e9ef;color:#0f172a}.ng-lt td.r{text-align:right;font-weight:700;white-space:nowrap}.ng-lt td.p{font-weight:400;color:#64748b}
 </style></head><body>
 <header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
@@ -769,7 +770,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.16.1',updated:'2026-12-21'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.17.0',updated:'2026-12-21'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1221,7 +1222,7 @@ const fm3=n=>(n==null||n===''||Math.abs(n)<0.0005)?'':Number(n).toLocaleString('
 function migrateNom(){
   if(!S.nomina)return;
   S.nomina.codigos=Object.assign({},COD_DEFAULT,S.nomina.codigos||{});
-  if(![2,3,4,5,6].includes(S.nominaFormato))S.nominaFormato=1;
+  if(![2,3,4,5,6,7].includes(S.nominaFormato))S.nominaFormato=1;
   ['verano','navidad','beneficios'].forEach(k=>{const q=S.pagas&&S.pagas[k];if(q&&!Array.isArray(q.otros))q.otros=[0,1,2,3,4].map(()=>({nombre:'',importe:0}));});
   S.trabajador=S.trabajador||{};
   if(S.trabajador.iban&&!S.trabajador.ccc)S.trabajador.ccc=S.trabajador.iban;
@@ -1308,9 +1309,9 @@ function fmtB(m,thumb){
 }
 function thumbMonth(){const ok=k=>R.nomina[k].T_dev>0;if(ui.nmes<12&&ok(ui.nmes))return ui.nmes;const f=R.nomina.findIndex((n,k)=>ok(k));return f>=0?f:0;}
 function fmtSide(){
-  const cur=[2,3,4,5,6].includes(S.nominaFormato)?S.nominaFormato:1,m=thumbMonth();
+  const cur=[2,3,4,5,6,7].includes(S.nominaFormato)?S.nominaFormato:1,m=thumbMonth();
   const card=(n,t,sub,html)=>`<button class="fcard ${cur===n?'on':''}" data-act="fmt" data-v="${n}" aria-pressed="${cur===n}" title="Usar el ${t.toLowerCase()}"><span class="thumb"><span class="thin">${html}</span></span><b>${t}${cur===n?' ✓':''}</b><small>${sub}</small></button>`;
-  return `<aside class="fmtside noprint"><h3>Formato de nómina</h3>${card(1,'Formato 1','Modelo con barras azules',osSlip(slipMes(m),true))}${card(2,'Formato 2','Modelo tabular',fmtB(modelB(m),true))}${card(3,'Formato 3','Boletín con barras celestes',fmtC(gMes(m),true))}${card(4,'Formato 4','Recibo azul marino',fmtD(gMes(m),true))}${card(5,'Formato 5','Esquema azul claro',fmtE(gMes(m),true))}${card(6,'Formato 6','Panel de nómina con gráficos',fmtF(gMes(m),true))}</aside>`;
+  return `<aside class="fmtside noprint"><h3>Formato de nómina</h3>${card(1,'Formato 1','Modelo con barras azules',osSlip(slipMes(m),true))}${card(2,'Formato 2','Modelo tabular',fmtB(modelB(m),true))}${card(3,'Formato 3','Boletín con barras celestes',fmtC(gMes(m),true))}${card(4,'Formato 4','Recibo azul marino',fmtD(gMes(m),true))}${card(5,'Formato 5','Esquema azul claro',fmtE(gMes(m),true))}${card(6,'Formato 6','Panel de nómina con gráficos',fmtF(gMes(m),true))}${card(7,'Formato 7','Panel de nómina sin gráficos',fmtG(gMes(m),true))}</aside>`;
 }
 const nomLayout=html=>`<div class="nomwrap"><div class="nomslip">${html}</div>${fmtSide()}</div>`;
 let PG;
@@ -1441,6 +1442,17 @@ function fmtE(g,thumb){
   ${br('1. Contingencias comunes',g.bcc,A(0).tipo,A(0).imp)}${br('Importe remun. mensual',g.rem,null,null,1)}${br('Importe prorrata pagas extraord.',g.pp,null,null,1)}
   ${br('2. Conting. profesionales y conceptos recaudación conjunta',g.bat,cpTipo||null,cpImp||null)}${br('3. Cotización adicional horas extraord.',A(6).base,A(6).tipo,A(6).imp)}${br('4. Base sujeta retención IRPF',g.birpf,null,null)}</div></div>`;
 }
+function ngHead(g){
+  const e=esc,tot=g.totDev||0;
+  const pp=x=>f2(tot>0?x/tot*100:0,1)+'%';
+  const eur=a=>(a==null||a==='')?'—':fmt0(a)+' €';
+  const ib=String(g.iban||'').replace(/\s/g,'');
+  const abon=ib.length>8?`Abonado en cuenta<br>${e(ib.slice(0,4))} … ${e(ib.slice(-4))}`:'';
+  return `<div class="ng-hd"><div class="ng-t1">NÓMINA</div><div class="ng-t2">PERIODO: ${e(String(g.perT).toUpperCase())}${g.dias!==''?' · '+e(g.dias)+' DÍAS':''}</div>
+  <div class="ng-id"><div class="ng-co">${g.logo?`<img src="${e(g.logo)}" alt="">`:''}<div>${g.logo?'':`<b>${e(g.emp)}</b>`}${(g.cif||g.ccc)?`<small>${[g.cif?'C.I.F. '+e(g.cif):'',g.ccc?'C.C.C. '+e(g.ccc):''].filter(Boolean).join(' · ')}</small>`:''}${g.dom?`<small>${e(g.dom)}</small>`:''}</div></div>
+  <div class="ng-em">${[['Empleado',g.trab],['N.I.F.',g.nif],['Categoría',g.cat],['Nº Afiliación SS',g.afil]].filter(x=>x[1]).map(x=>`<div>${x[0]}: <b>${e(x[1])}</b></div>`).join('')}</div></div>
+  <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b>${abon?`<span>${abon}</span>`:''}</div></div></div>`;
+}
 function fmtF(g,thumb){
   const e=esc,tot=g.totDev||0;
   const P=x=>tot>0?x/tot*100:0;
@@ -1461,10 +1473,7 @@ function fmtF(g,thumb){
   const neto=P(g.liq||0),pi=P(irpf),ps=P(ss);
   const lg=seg.map(x=>`<li><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${eur(x[1])}</b><em>${pp(x[1])}</em></li>`).join('');
   return `<div class="ng"${thumb?'':' id="payslip"'}>
-  <div class="ng-hd"><div class="ng-t1">NÓMINA</div><div class="ng-t2">PERIODO: ${e(String(g.perT).toUpperCase())}${g.dias!==''?' · '+e(g.dias)+' DÍAS':''}</div>
-  <div class="ng-id"><div class="ng-co">${g.logo?`<img src="${e(g.logo)}" alt="">`:''}<div>${g.logo?'':`<b>${e(g.emp)}</b>`}${(g.cif||g.ccc)?`<small>${[g.cif?'C.I.F. '+e(g.cif):'',g.ccc?'C.C.C. '+e(g.ccc):''].filter(Boolean).join(' · ')}</small>`:''}${g.dom?`<small>${e(g.dom)}</small>`:''}</div></div>
-  <div class="ng-em">${[['Empleado',g.trab],['N.I.F.',g.nif],['Categoría',g.cat],['Nº Afiliación SS',g.afil]].filter(x=>x[1]).map(x=>`<div>${x[0]}: <b>${e(x[1])}</b></div>`).join('')}</div></div>
-  <div class="ng-kp"><div class="k1"><small>TOTAL DEVENGADO (BRUTO)</small><b>${eur(g.totDev||0)}</b></div><div class="k2"><small>TOTAL DEDUCCIONES / RETENCIONES</small><b>${eur(g.totDed||0)}</b><span>${pp(g.totDed||0)} del total</span></div><div class="k3"><small>LÍQUIDO NETO A PERCIBIR</small><b>${eur(g.liq||0)}</b>${abon?`<span>${abon}</span>`:''}</div></div></div>
+  ${ngHead(g)}
   <div class="ng-bd"><div class="ng-two"><div class="ng-card"><h4>DESGLOSE DE INGRESOS (DEVENGOS)</h4>${bars}<div class="ng-ft"><span>Total Devengado</span><b>${eur(g.totDev||0)}</b></div></div>
   <div class="ng-card"><h4>DISTRIBUCIÓN DE DEDUCCIONES</h4><div class="ng-dn"><div class="ng-ring" style="background:conic-gradient(${stops})"><span></span></div><ul>${lg}</ul></div><div class="ng-ft"><span>Total Descuentos</span><b>${eur(g.totDed||0)}</b></div></div></div>
   <div class="ng-card"><h4>DISTRIBUCIÓN PORCENTUAL DEL SALARIO BRUTO</h4>
@@ -1472,8 +1481,20 @@ function fmtF(g,thumb){
   <div class="ng-sl"><span style="flex:${Math.max(neto,1)}">Neto Recibido<br><b>${eur(g.liq||0)}</b></span><span style="flex:${Math.max(pi,1)}">IRPF<br><b>${eur(irpf)}</b></span><span style="flex:${Math.max(ps,1)}">Seguridad Social<br><b>${eur(ss)}</b></span></div>
   <h5>Bases de Cotización</h5><div class="ng-bs"><div>Base C. Comunes: <b>${eur(g.bcc||0)}</b></div><div>Base C. Profesionales: <b>${eur(g.bat||0)}</b></div><div>Base I.R.P.F.: <b>${eur(g.birpf||0)}</b></div></div></div></div></div>`;
 }
-function slipOf(i,thumb){const f=S.nominaFormato;if(f===2)return fmtB(modelB(i),thumb);if(f===3)return fmtC(gMes(i),thumb);if(f===4)return fmtD(gMes(i),thumb);if(f===5)return fmtE(gMes(i),thumb);if(f===6)return fmtF(gMes(i),thumb);return osSlip(slipMes(i),thumb);}
-function slipOfPaga(k,titulo){const f=S.nominaFormato;if(f===2)return fmtB(modelBPaga(k,titulo));if(f===3)return fmtC(gPaga(k,titulo));if(f===4)return fmtD(gPaga(k,titulo));if(f===5)return fmtE(gPaga(k,titulo));if(f===6)return fmtF(gPaga(k,titulo));return osSlip(slipPaga(k,titulo));}
+function fmtG(g,thumb){
+  const e=esc;
+  const eur=a=>(a==null||a==='')?'—':fmt0(a)+' €';
+  const dn=x=>x.n==='Tributación I.R.P.F.'?'I.R.P.F.':(NSS[x.n]||x.n);
+  const dev=g.dev.length?g.dev.map(x=>`<tr><td>${e(x.n)}</td><td class="r">${eur(x.i)}</td></tr>`).join(''):'<tr><td colspan="2" class="ng-mu">Sin devengos.</td></tr>';
+  const ded=g.ded.length?g.ded.map(x=>`<tr><td>${e(dn(x))}</td><td class="r p">${x.t!=null?pc(x.t)+' %':''}</td><td class="r">${eur(x.i)}</td></tr>`).join(''):'<tr><td colspan="3" class="ng-mu">Sin deducciones.</td></tr>';
+  return `<div class="ng"${thumb?'':' id="payslip"'}>
+  ${ngHead(g)}
+  <div class="ng-bd"><div class="ng-two"><div class="ng-card"><h4>DEVENGOS</h4><table class="ng-lt">${dev}</table><div class="ng-ft"><span>Total Devengado</span><b>${eur(g.totDev||0)}</b></div></div>
+  <div class="ng-card"><h4>DEDUCCIONES</h4><table class="ng-lt">${ded}</table><div class="ng-ft"><span>Total Deducciones</span><b>${eur(g.totDed||0)}</b></div></div></div>
+  <div class="ng-card"><h4>BASES DE COTIZACIÓN</h4><div class="ng-bs"><div>Base C. Comunes: <b>${eur(g.bcc||0)}</b></div><div>Base C. Profesionales: <b>${eur(g.bat||0)}</b></div><div>Base I.R.P.F.: <b>${eur(g.birpf||0)}</b></div></div></div></div></div>`;
+}
+function slipOf(i,thumb){const f=S.nominaFormato;if(f===2)return fmtB(modelB(i),thumb);if(f===3)return fmtC(gMes(i),thumb);if(f===4)return fmtD(gMes(i),thumb);if(f===5)return fmtE(gMes(i),thumb);if(f===6)return fmtF(gMes(i),thumb);if(f===7)return fmtG(gMes(i),thumb);return osSlip(slipMes(i),thumb);}
+function slipOfPaga(k,titulo){const f=S.nominaFormato;if(f===2)return fmtB(modelBPaga(k,titulo));if(f===3)return fmtC(gPaga(k,titulo));if(f===4)return fmtD(gPaga(k,titulo));if(f===5)return fmtE(gPaga(k,titulo));if(f===6)return fmtF(gPaga(k,titulo));if(f===7)return fmtG(gPaga(k,titulo));return osSlip(slipPaga(k,titulo));}
 function otrosPanel(path,arr){
   arr=arr||[];
   return `<details class="panel noprint"><summary>Otros importes</summary><p class="muted">Cada cuadro es un concepto con su importe. Positivo = devengo, negativo = deducción.</p><div class="otg">${[0,1,2,3,4].map(k=>{const o=arr[k]||{};return `<div class="otc"><b>Concepto ${k+1}</b><label>Nombre<input type="text" data-p="${path}.${k}.nombre" data-t="text" value="${esc(o.nombre||'')}" placeholder="Nombre del concepto"></label><label>Importe (€)<input type="number" step="any" data-p="${path}.${k}.importe" data-t="num" value="${esc(o.importe==null||o.importe===0?'':o.importe)}" placeholder="0,00"></label></div>`}).join('')}</div></details>`;
@@ -1687,7 +1708,7 @@ document.addEventListener('click',e=>{
     case 'print':doPrint();return;
     case 'prorr':S.pagas[v].prorrata=S.pagas[v].prorrata===false;save();break;
     case 'tedit':ui.tedit=v||null;break;
-    case 'fmt':S.nominaFormato=[1,2,3,4,5,6].includes(+v)?+v:1;save();break;
+    case 'fmt':S.nominaFormato=[1,2,3,4,5,6,7].includes(+v)?+v:1;save();break;
     case 'spcol':{const p=v.split('|');S.especiales[+p[0]].color=p[1];save();break;}
     case 'addtur':S.turnos.push({code:'',ini:'08:00',fin:'20:00'});ui.tedit='t'+(S.turnos.length-1);save();break;
     case 'deltur':{const t=S.turnos[+v];if(!confirm('¿Eliminar el turno «'+(t.code||'sin letra')+'»?\n\nLos días del cuadrante que usen esa letra dejarán de contar horas.'))return;S.turnos.splice(+v,1);ui.tedit=null;save();break;}
