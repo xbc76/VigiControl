@@ -164,6 +164,14 @@ button.alt:hover{border-color:#e08a00}button.alt.on{background:#e08a00;color:#ff
 .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cards3 .card{display:flex;flex-direction:column;justify-content:space-between;min-height:84px}.cards3 .card b{font-size:19px}.cards3 .card small{font-size:11px}
 @media(max-width:900px){.rsm{grid-template-columns:1fr}.rsm-c{order:-1}.cards3 .card b{font-size:15px}.cards3 .card{padding:9px;min-height:78px}.cards3 .card span{font-size:11px}}
 .stat.hi{background:var(--ac);border-color:var(--ac);color:var(--acfg)}.stat.sm{align-self:start;padding:5px 10px;max-width:190px}.stat.sm b{font-size:15px}.stat.hi span,.stat.hi em{color:var(--acfg);opacity:.9}
+.form .stat{background:none;border:0;border-radius:0;padding:0;gap:2px;justify-content:flex-start;align-self:start;max-width:none;color:inherit}
+.form .stat span{font-size:12px;color:var(--mu)}
+.form .stat b{display:block;box-sizing:border-box;width:100%;background:var(--bd);color:var(--tx);border:1px solid transparent;border-radius:8px;padding:4px 10px;font:inherit;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.form .stat em{font-size:11px;color:var(--mu);opacity:.85}
+.form .stat.hi{background:none;color:inherit}
+.form .stat.hi span,.form .stat.hi em{color:var(--mu);opacity:.85}
+.form .stat.hi b{background:var(--ac);color:var(--acfg)}
+.form .stat.sm{max-width:none;padding:0}.form .stat.sm b{font-size:inherit}
 td.act{white-space:nowrap}td.act .ic+.ic{margin-left:4px}
 .brush select{max-width:340px}
 .rsm-sp{visibility:hidden}@media(max-width:900px){.rsm-sp{display:none}}
@@ -378,27 +386,51 @@ const addDays=(dt,n)=>new Date(dt.getTime()+n*MS);
 const key=c=>String(c==null?'':c).trim().toLowerCase();
 const num=v=>(v===null||v===undefined||v===''||isNaN(+v))?0:+v;
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return utc(y,mo,da);}
-function festivosAuto(y){
-  const E=easter(y);
-  return [
-    {date:iso(utc(y,1,1)),name:'Año Nuevo'},
-    {date:iso(utc(y,1,6)),name:'Día de Reyes'},
-    {date:iso(utc(y,2,28)),name:'Día de Andalucía'},
-    {date:iso(addDays(E,-3)),name:'Jueves Santo'},
-    {date:iso(addDays(E,-2)),name:'Viernes Santo'},
-    {date:iso(utc(y,5,1)),name:'Día del Trabajo'},
-    {date:iso(utc(y,8,15)),name:'Asunción de la Virgen'},
-    {date:iso(utc(y,10,12)),name:'Día de la Hispanidad'},
-    {date:iso(utc(y,11,1)),name:'Todos los Santos'},
-    {date:iso(utc(y,12,6)),name:'Día de la Constitución'},
-    {date:iso(utc(y,12,8)),name:'Día de la Inmaculada'},
-    {date:iso(utc(y,12,25)),name:'Navidad'},
-    {date:iso(utc(y+1,1,1)),name:'Año Nuevo (siguiente)'}
-  ];
+const CCAA=[['AN','Andalucía'],['AR','Aragón'],['AS','Asturias'],['IB','Illes Balears'],['CN','Canarias'],['CB','Cantabria'],['CM','Castilla-La Mancha'],['CL','Castilla y León'],['CT','Cataluña'],['VC','Comunitat Valenciana'],['EX','Extremadura'],['GA','Galicia'],['MD','Comunidad de Madrid'],['MC','Región de Murcia'],['NC','Navarra'],['PV','País Vasco'],['RI','La Rioja'],['CE','Ceuta'],['ML','Melilla']];
+function festivosAuto(y,cc){
+  cc=cc||'AN';
+  const E=easter(y),d=(m,dd)=>iso(utc(y,m,dd)),L=[];
+  const add=(date,name)=>L.push({date,name});
+  add(d(1,1),'Año Nuevo');add(d(1,6),'Día de Reyes');
+  if(cc==='AN')add(d(2,28),'Día de Andalucía');
+  if(cc==='IB')add(d(3,1),'Día de las Illes Balears');
+  if(cc==='VC')add(d(3,19),'San José');
+  if(cc!=='CT')add(iso(addDays(E,-3)),'Jueves Santo');
+  add(iso(addDays(E,-2)),'Viernes Santo');
+  if(['IB','CT','VC','NC','PV'].includes(cc))add(iso(addDays(E,1)),'Lunes de Pascua');
+  if(cc==='AR'||cc==='CL')add(d(4,23),cc==='AR'?'San Jorge':'Día de Castilla y León');
+  add(d(5,1),'Día del Trabajo');
+  if(cc==='MD')add(d(5,2),'Día de la Comunidad de Madrid');
+  if(cc==='CN')add(d(5,30),'Día de Canarias');
+  if(cc==='CM')add(d(5,31),'Día de Castilla-La Mancha');
+  if(cc==='CM')add(iso(addDays(E,60)),'Corpus Christi');
+  if(cc==='GA')add(d(5,17),'Día de las Letras Gallegas');
+  if(cc==='MC'||cc==='RI')add(d(6,9),cc==='MC'?'Día de la Región de Murcia':'Día de La Rioja');
+  if(cc==='CT'||cc==='VC')add(d(6,24),'San Juan');
+  if(cc==='GA')add(d(7,25),'Día de Galicia');
+  if(cc==='CB')add(d(7,28),'Día de las Instituciones de Cantabria');
+  if(cc==='CE')add(d(8,5),'Nuestra Señora de África');
+  add(d(8,15),'Asunción de la Virgen');
+  if(cc==='AS'||cc==='EX')add(d(9,8),cc==='AS'?'Día de Asturias':'Día de Extremadura');
+  if(cc==='CE')add(d(9,2),'Día de Ceuta');
+  if(cc==='CT')add(d(9,11),'Diada de Cataluña');
+  if(cc==='ML')add(d(9,17),'Día de Melilla');
+  if(cc==='CB')add(d(9,15),'La Bien Aparecida');
+  if(cc==='VC')add(d(10,9),'Día de la Comunitat Valenciana');
+  add(d(10,12),'Día de la Hispanidad');
+  add(d(11,1),'Todos los Santos');
+  add(d(12,6),'Día de la Constitución');
+  add(d(12,8),'Día de la Inmaculada');
+  if(cc==='NC')add(d(12,3),'San Francisco Javier');
+  add(d(12,25),'Navidad');
+  if(cc==='CT')add(d(12,26),'San Esteban');
+  L.sort((x,z)=>x.date<z.date?-1:x.date>z.date?1:0);
+  L.push({date:iso(utc(y+1,1,1)),name:'Año Nuevo (siguiente)'});
+  return L;
 }
 function festivosLista(S){
   const ov=S.festivosOv||{};
-  const a=festivosAuto(S.year).map((f,i)=>({date:ov[i]||f.date,name:f.name,auto:i,orig:f.date}));
+  const a=festivosAuto(S.year,S.comunidad).map((f,i)=>({date:ov[i]||f.date,name:f.name,auto:i,orig:f.date}));
   const l=(S.festivosLocales||[]).filter(f=>f.date).map(f=>({date:f.date,name:f.name||'Otro festivo'}));
   return a.concat(l);
 }
@@ -764,13 +796,13 @@ function compute(S){
 }
 
 
-const INITIAL={"version": 1, "year": 2026, "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": null, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": null}, {"k": "Plus peligrosidad", "v": null}, {"k": "Plus vestuario", "v": null}, {"k": "Plus Transporte", "v": null}, {"k": "Antigüedad", "v": null}, {"k": "Horas Nocturnas", "v": null}, {"k": "Horas festivas", "v": null}, {"k": "Plus arma por hora", "v": null}, {"k": "Horas radioscopia Basica", "v": null}, {"k": "Horas radioscopia aeroportuaria", "v": null}, {"k": "Noche buena/Fin de año", "v": null}, {"k": "Ayuda hijo/conyuje minusvalia", "v": null}, {"k": "Kilometraje", "v": null}], "mei": null, "smi": 1184, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": "", "matricula": "", "codct": "", "seccion": "", "nro": "", "iban": "", "swift": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac", "color": "#fff2a8"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1", "color": "#bfe3ff"}, {"name": "Días de baja", "code": "BJ", "kind": "baja", "color": "#ffc9de"}, {"name": "Vacaciones sin disfrutar años anteriores", "code": "", "kind": "prev", "color": "#8ee0d4"}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": null, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": null, "form": null, "desempleo": null, "he": null}, "empresa": {"cc": null, "mei": null, "at": null, "des": null, "fp": null, "fogasa": null, "he": null}, "codigos": {"sb": "1", "ant": "4", "he": "", "fest": "12", "vest": "23", "noct": "53", "pel": "75", "pv": "", "pn": "", "pb": "103", "tr": "398", "arma": "", "rb": "", "ra": "", "nb": "", "resp": "", "ayuda": "", "km": "", "dif": "602", "cc": "995", "mei": "994", "form": "996", "des": "997", "hex": "", "irpf": "999"}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "precioSobre": null, "nominaFormato": 1, "festivosOv": {}};
+const INITIAL={"version": 1, "year": 2026, "pctContrato": null, "inicioContrato": "", "finContrato": null, "antiguedad": "", "horasConvenio": null, "vacPendientesAnt": 0, "salarial": [{"k": "Salario Base", "v": null}, {"k": "Plus peligrosidad", "v": null}, {"k": "Plus vestuario", "v": null}, {"k": "Plus Transporte", "v": null}, {"k": "Antigüedad", "v": null}, {"k": "Horas Nocturnas", "v": null}, {"k": "Horas festivas", "v": null}, {"k": "Plus arma por hora", "v": null}, {"k": "Horas radioscopia Basica", "v": null}, {"k": "Horas radioscopia aeroportuaria", "v": null}, {"k": "Noche buena/Fin de año", "v": null}, {"k": "Ayuda hijo/conyuje minusvalia", "v": null}, {"k": "Kilometraje", "v": null}], "mei": null, "smi": null, "trabajador": {"nombre": "", "nif": "", "afiliacion": "", "direccion": "", "cp": "", "poblacion": "", "provincia": "", "tip": "", "categoria": "", "grupo": "", "codigo": "", "banco": "", "ccc": "", "matricula": "", "codct": "", "seccion": "", "nro": "", "iban": "", "swift": ""}, "empresa": {"nombre": "", "nif": "", "domicilio": "", "municipio": "", "insSS": "", "codigo": ""}, "turnos": [], "especiales": [{"name": "Vacaciones", "code": "V", "kind": "vac", "color": "#fff2a8"}, {"name": "Permiso retribuido día de trabajo", "code": "PR1", "kind": "pr1", "color": "#bfe3ff"}, {"name": "Días de baja", "code": "BJ", "kind": "baja", "color": "#ffc9de"}, {"name": "Vacaciones sin disfrutar años anteriores", "code": "", "kind": "prev", "color": "#8ee0d4"}], "festivosLocales": [], "meses": [{"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}, {"servicios": [{"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}, {"nombre": "", "turnos": {}}], "obs": ""}], "horasPagadas": [{"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}, {"extra": null, "sobre": null, "sobreFecha": "", "noc": null, "nocAnt": null, "fes": null, "fesAnt": null}], "vacPagadas": [null, null, null, null, null, null, null, null, null, null, null, null], "nomina": {"irpf": null, "pagasProrr": 3, "ayuda": 0, "nochebuena": 0, "km": 0, "embargo": 0, "responsable": false, "otros": [{"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}, {"nombre": "", "importe": 0}], "tipos": {"cc": null, "form": null, "desempleo": null, "he": null}, "empresa": {"cc": null, "mei": null, "at": null, "des": null, "fp": null, "fogasa": null, "he": null}, "codigos": {"sb": "1", "ant": "4", "he": "", "fest": "12", "vest": "23", "noct": "53", "pel": "75", "pv": "", "pn": "", "pb": "103", "tr": "398", "arma": "", "rb": "", "ra": "", "nb": "", "resp": "", "ayuda": "", "km": "", "dif": "602", "cc": "995", "mei": "994", "form": "996", "des": "997", "hex": "", "irpf": "999"}}, "nominaMes": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}], "pagas": {"navidad": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "verano": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "prorrata": true}, "beneficios": {"dSal": 0, "dPlus": 0, "quinq": 0, "irpf": null, "modo": "manual", "prorrata": true}}, "calc": {"nocCobrado": 0, "fesCobrado": 0, "extraCobrado": 0, "extraPrecioAlt": 9}, "precioSobre": null, "nominaFormato": 1, "festivosOv": {}};
 const BLANK=INITIAL;
 const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.18.1',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.20.0',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -947,18 +979,18 @@ const isMiss=p=>emptyV(getP(S,p));
 const subMiss=sb=>(reqPaths()[sb]||[]).some(isMiss);
 const anyMiss=()=>Object.keys(reqPaths()).some(subMiss);
 const DOT='<i class="rdot" aria-hidden="true"></i>';
-function dsecE(t,d,body){
-  const key='d:'+t,ed=ui.cedit===key;
-  return `<section class="dsec ${ed?'':'lock'}"><div class="dh dhe"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><button class="ic" data-act="cedit" data-v="${ed?'':esc(key)}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}</button></div><fieldset class="fs" ${ed?'':'disabled'}><div class="form">${body}</div></fieldset></section>`;
+function dsecE(t,d,body,req){
+  const key='d:'+t,ed=ui.cedit===key,dot=req&&req.some(isMiss)?DOT:'';
+  return `<section class="dsec ${ed?'':'lock'}"><div class="dh dhe"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><button class="ic" data-act="cedit" data-v="${ed?'':esc(key)}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}${dot}</button></div><fieldset class="fs" ${ed?'':'disabled'}><div class="form">${body}</div></fieldset></section>`;
 }
 function pctF(lab,p,ed){
   const v=getP(S,p),miss=emptyV(v);
   if(ed)return `<label>${lab}<span class="pw2">${inp(p)}<b>%</b></span></label>`;
   return `<label>${lab}<div class="ro ${miss?'miss':''}">${miss?'—':esc(pc(v))+' %'}</div></label>`;
 }
-function secE(key,t,body){
-  const ed=ui.cedit===key;
-  return `<section class="dsec"><div class="dh dhe"><h3>${t} (%)</h3><button class="ic" data-act="cedit" data-v="${ed?'':key}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}</button></div><div class="form">${body}</div></section>`;
+function secE(key,t,body,req){
+  const ed=ui.cedit===key,dot=req&&req.some(isMiss)?DOT:'';
+  return `<section class="dsec"><div class="dh dhe"><h3>${t} (%)</h3><button class="ic" data-act="cedit" data-v="${ed?'':key}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}${dot}</button></div><div class="form">${body}</div></section>`;
 }
 function dsel(p){
   const v=getP(S,p),dt=parseISO(v);
@@ -1513,9 +1545,8 @@ function vNomina(){
 function logoSec(){return ''}
 function logoCard(){
   const E=S.empresa,lg=E.logoData||E.logoUrl;
-  return dsecE('Logo de la empresa','Aparece en el cuadrante impreso. Sube un archivo o indica la dirección web de la imagen.',`
-  <label>Subir archivo<input type="file" id="logoFile" accept="image/*"></label>
-  <label>o dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(E.logoUrl||'')}" placeholder="https://…/logo.png"></label>
+  return dsecE('Logo de la empresa','Aparece en el cuadrante impreso. Indica la dirección web de la imagen.',`
+  <label>Dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(E.logoUrl||'')}" placeholder="https://…/logo.png"></label>
   <div class="stat"><span>Vista previa</span>${lg?`<img src="${esc(lg)}" alt="logo" style="max-height:48px;max-width:100%;object-fit:contain;align-self:flex-start">`:'<b>Sin logo</b>'}${lg?`<button data-act="nologo" style="margin-top:6px;align-self:flex-start">Quitar logo</button>`:''}</div>`);
 }
 function vDatos(){
@@ -1530,16 +1561,16 @@ function vDatos(){
     h+=sec('Año y jornada','Datos base del ejercicio.',
       `<label>Año${inp('year')}</label>
       <label>% jornada del contrato<input class="${emptyV(S.pctContrato)?'miss':''}" type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Obligatorio · 100 = jornada completa</em></label>
-      <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>`);
+      <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>`,['year','pctContrato','horasConvenio']);
     h+=sec('Fechas del contrato','Determinan los días trabajados por mes y las vacaciones.',
       `<label class="dl">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl">Fin del contrato${dsel('finContrato')}</label>
-      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria.</em></label>`);
+      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria.</em></label>`,['antiguedad']);
     h+=sec('Vacaciones','',`<label>Días pendientes del año anterior${inp('vacPendientesAnt')}</label>
       <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div><div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`);
   }
   if(sub==='salario'){
     const names={'Salario Base':'€ / mes','Plus peligrosidad':'€ / mes','Plus vestuario':'€ / mes','Plus Transporte':'€ / mes','Antigüedad':'€ por quinquenio','Horas Nocturnas':'€ / hora','Horas festivas':'€ / hora','Plus arma por hora':'€ / hora','Horas radioscopia Basica':'€ / hora','Horas radioscopia aeroportuaria':'€ / hora','Noche buena/Fin de año':'€ por día','Ayuda hijo/conyuje minusvalia':'€ / mes','Kilometraje':'€ / km'};
-    const grp=(t,ks)=>sec(t,'',ks.map(k=>{const i=S.salarial.findIndex(x=>x.k===k);return `<label>${esc(k)}${inp(`salarial.${i}.v`)}<em>${names[k]||''}</em></label>`}).join(''));
+    const grp=(t,ks)=>sec(t,'',ks.map(k=>{const i=S.salarial.findIndex(x=>x.k===k);return `<label>${esc(k)}${inp(`salarial.${i}.v`)}<em>${names[k]||''}</em></label>`}).join(''),ks.map(k=>`salarial.${S.salarial.findIndex(x=>x.k===k)}.v`));
     h+=grp('Retribución mensual',['Salario Base','Plus peligrosidad','Plus vestuario','Plus Transporte','Antigüedad']);
     h+=grp('Precio por hora',['Horas Nocturnas','Horas festivas','Plus arma por hora','Horas radioscopia Basica','Horas radioscopia aeroportuaria']).replace('</div></fieldset></section>',`<div class="stat sm"><span>Hora extra</span><b>${isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38):'—'} €/h</b><em>Calculada con ${R.nomina[11].AJ17} ${R.nomina[11].AJ17===1?'quinquenio':'quinquenios'}</em></div></div></fieldset></section>`);
     h+=grp('Otros conceptos',['Noche buena/Fin de año','Ayuda hijo/conyuje minusvalia','Kilometraje']);
@@ -1547,16 +1578,16 @@ function vDatos(){
   }
   if(sub==='nomina'){
     h+=sec('Parámetros de la nómina','Valores generales; cada mes se puede ajustar en la pestaña Nómina.',
-      `<label>IRPF %${inp('nomina.irpf')}</label><div class="tgrp"><span>Pagas extra prorrateadas en la nómina mensual</span><div class="row">${PK.map(k=>togBtn(k)).join('')}</div><em>Las prorrateadas se reparten en cada nómina mensual y no se pagan aparte.</em></div>
+      `<label>IRPF %${inp('nomina.irpf')}</label><div class="stat"><span>Pagas extras</span><b>${PK.length}</b><em>El prorrateo de las pagas se elige en la pestaña Nómina.</em></div>
       <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label>
       <label>Kilómetros${inp('nomina.km')}</label><label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
-      <div class="tgrp"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`);
-    h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''));
-    h+=secE('emp','Aportación de la empresa',[['Contingencias comunes','nomina.empresa.cc'],['MEI','nomina.empresa.mei'],['AT y EP','nomina.empresa.at'],['Desempleo','nomina.empresa.des'],['Formación profesional','nomina.empresa.fp'],['FOGASA','nomina.empresa.fogasa'],['Horas extras','nomina.empresa.he']].map(x=>pctF(x[0],x[1],ui.cedit==='emp')).join(''));
+      <div class="tgrp"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`,['nomina.irpf']);
+    h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''),['mei','nomina.tipos.cc','nomina.tipos.form','nomina.tipos.desempleo','nomina.tipos.he']);
+    h+=secE('emp','Aportación de la empresa',[['Contingencias comunes','nomina.empresa.cc'],['MEI','nomina.empresa.mei'],['AT y EP','nomina.empresa.at'],['Desempleo','nomina.empresa.des'],['Formación profesional','nomina.empresa.fp'],['FOGASA','nomina.empresa.fogasa'],['Horas extras','nomina.empresa.he']].map(x=>pctF(x[0],x[1],ui.cedit==='emp')).join(''),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k));
   }
   if(sub==='personas'){
     h+=sec('Empresa','Aparecen en la cabecera de la nómina.',f('Nombre','empresa.nombre')+f('CIF','empresa.nif')+f('Domicilio','empresa.domicilio')+f('Municipio','empresa.municipio')+f('Cód. cta. cotización a la Seg. Soc.','empresa.insSS')+logoSec());
-    h+=sec('Trabajador/a','',f('Nombre y apellidos','trabajador.nombre')+f('NIF','trabajador.nif')+f('Nº de afiliación a la Seg. Social','trabajador.afiliacion')+f('Categoría o grupo profesional','trabajador.categoria')+f('TIP (cuadrantes)','trabajador.tip')+f('Grupo de cotización','trabajador.grupo')+f('Dirección','trabajador.direccion')+f('Código postal','trabajador.cp')+f('Población','trabajador.poblacion')+f('Provincia','trabajador.provincia'));
+    h+=sec('Trabajador/a','',f('Nombre y apellidos','trabajador.nombre')+f('NIF','trabajador.nif')+f('Nº de afiliación a la Seg. Social','trabajador.afiliacion')+f('Categoría o grupo profesional','trabajador.categoria')+f('TIP (cuadrantes)','trabajador.tip')+f('Grupo de cotización','trabajador.grupo')+f('Dirección','trabajador.direccion')+f('Código postal','trabajador.cp')+f('Población','trabajador.poblacion')+f('Provincia','trabajador.provincia'),['trabajador.nombre']);
     h+=sec('Pago','',f('Banco','trabajador.banco')+f('C.C.C. / IBAN','trabajador.ccc'));
     h+=logoCard();
   }
@@ -1590,7 +1621,14 @@ function vTurnos(){
   `<div class="scroll fit"><table class="t auto"><tr><th>Fecha</th><th></th><th class="l">Festividad</th><th></th></tr>${mkrows(items.filter(x=>x.auto))}</table></div>`);
   const otros=sec('Otros festivos','Festivos locales o de empresa que quieras añadir.',
   `<div class="scroll fit"><table class="t auto"><tr><th>Fecha</th><th></th><th class="l">Festividad</th><th></th></tr>${mkrows(items.filter(x=>!x.auto))||'<tr><td colspan="4" class="muted">Sin festivos añadidos.</td></tr>'}</table></div><div class="row"><button data-act="addfes">+ otro festivo</button></div>`);
-  return `<div class="grid2 top">${turnos}${esp}</div><div class="grid2 top">${fest}${otros}</div>`;
+  const ts=ui.tsub||'turnos';
+  const nav=`<div class="subnav noprint"><button class="${ts==='turnos'?'on':''}" data-act="tsub" data-v="turnos">Turnos</button><button class="${ts==='festivos'?'on':''}" data-act="tsub" data-v="festivos">Festivos</button></div>`;
+  if(ts==='festivos'){
+    const cc=S.comunidad||'AN';
+    const sel=`<section class="dsec"><div class="dh"><h3>Comunidad autónoma</h3><p>Los festivos de ${S.year} se calculan automáticamente según la comunidad elegida (festivos nacionales + autonómicos). Los calendarios oficiales pueden variar cada año (traslados de domingo a lunes, festivos locales): revisa la lista y ajusta con ✎ si hace falta.</p></div><div class="form"><label>Comunidad autónoma<select data-act="ccaa">${CCAA.map(c=>`<option value="${c[0]}" ${c[0]===cc?'selected':''}>${c[1]}</option>`).join('')}</select></label></div></section>`;
+    return nav+sel+`<div class="grid2 top">${fest}${otros}</div>`;
+  }
+  return nav+`<div class="grid2 top">${turnos}${esp}</div>`;
 }
 function acc(key,title,body){
   const o=ui.ajOpen===key;
@@ -1681,6 +1719,7 @@ document.addEventListener('change',e=>{
   if(el.dataset&&el.dataset.ui){const v=el.type==='radio'?el.value:(el.dataset.t==='num'?(el.value===''?null:+el.value):el.value);setP(ui,el.dataset.ui,v);return}
   if(el.id==='logoFile'){const fl=el.files&&el.files[0];if(!fl)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const hh=Math.min(200,im.height||200),ww=Math.max(1,Math.round((im.width||200)*hh/(im.height||200)));const c=document.createElement('canvas');c.width=ww;c.height=hh;c.getContext('2d').drawImage(im,0,0,ww,hh);S.empresa.logoData=c.toDataURL('image/png');S.empresa.logoUrl='';save();render();};im.onerror=()=>alert('No se pudo leer la imagen');im.src=fr.result;};fr.readAsDataURL(fl);return}
   if(el.dataset&&el.dataset.p==='empresa.logoUrl'){S.empresa.logoData='';}
+  if(el.dataset&&el.dataset.act==='ccaa'){S.comunidad=el.value;S.festivosOv={};ui.fedit=null;save();render();return}
   if(el.dataset&&el.dataset.act==='det'){ui.showDet=el.checked;render();return}
   if(el.dataset&&el.dataset.act==='brushsel'){const v=el.value;ui.brush=v==='__none'?null:(v==='__del'?'':v);render();return}
   if(el.dataset&&el.dataset.act==='hpsel'){ui.hpSel[el.dataset.v]=el.checked;render();return}
@@ -1715,7 +1754,7 @@ document.addEventListener('click',e=>{
     case 'addesp':S.especiales.push({name:'Nuevo turno especial',code:'',kind:'custom',horas:8});ui.tedit='e'+(S.especiales.length-1);save();break;
     case 'delesp':{const e=S.especiales[+v];if(['vac','pr1','baja','prev'].includes(e.kind)){alert('Este turno es necesario para los cálculos de vacaciones, permisos y bajas y no se puede borrar.');return;}if(!confirm('¿Eliminar el turno especial «'+(e.name||e.code||'sin nombre')+'»?'))return;S.especiales.splice(+v,1);ui.tedit=null;save();break;}
     case 'fedit':ui.fedit=v||null;break;case 'fres':delete S.festivosOv[v];ui.fedit=null;save();break;case 'delfes':S.festivosLocales.splice(+v,1);ui.fedit=null;save();break;case 'addfes':S.festivosLocales.push({date:'',name:'Otro festivo'});ui.fedit='l'+(S.festivosLocales.length-1);save();break;
-    case 'csub':ui.csub=v;break;case 'cedit':ui.cedit=v||null;break;case 'resp':S.nomina.responsable=v==='1';save();break;
+    case 'csub':ui.csub=v;break;case 'tsub':ui.tsub=v;ui.tedit=null;ui.fedit=null;break;case 'cedit':ui.cedit=v||null;break;case 'resp':S.nomina.responsable=v==='1';save();break;
     case 'tema':setTema(v);break;
     case 'ddt':ui.ddOpen=!ui.ddOpen;break;
     case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
@@ -1928,7 +1967,7 @@ function showAuth(msg,err){
   a.innerHTML=`<div class="authbox"><h1>${BRAND}</h1><p class="muted">Accede con tu cuenta de Google. Tus datos se guardan en tu propio Google Drive, en una carpeta privada de la aplicación, y podrás verlos desde cualquier dispositivo.</p>
   <button class="gbtn" data-auth="google">${GLOGO}<span>Continuar con Google</span></button>
   <div id="au_msg" class="amsg ${err?'err':''}" ${msg?'':'hidden'}>${esc(msg||'')}</div>
-  <p class="muted" style="margin-top:16px"><button class="linkb" data-auth="local" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Usar sin cuenta (los datos solo se guardan en este navegador)</button></p></div>`;
+  <p class="muted" style="margin-top:16px">Es necesario identificarse con Google para usar la aplicación.</p></div>`;
   const nav=document.getElementById('nav'),mn=document.getElementById('main');if(nav)nav.innerHTML='';if(mn)mn.innerHTML='';const g=document.getElementById('gear');if(g)g.hidden=true;updAcct();
 }
 function amsg(t,err){const m=document.getElementById('au_msg');if(!m)return;m.hidden=!t;m.className='amsg'+(err?' err':'');m.textContent=t;}
@@ -1949,7 +1988,7 @@ function useLocal(){
   try{localStorage.setItem(LOCK,'1')}catch(e){}
   adoptLegacy();loadLocal();document.getElementById('auth').hidden=true;ui.view='home';ui.homeAj=false;render();updAcct();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b)return;e.preventDefault();if(b.dataset.auth==='google')doGoogle();else if(b.dataset.auth==='local')useLocal();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b)return;e.preventDefault();if(b.dataset.auth==='google')doGoogle();});
 
 /* ---- datos de versiones anteriores (cuenta de Supabase o modo sin cuenta) ---- */
 function adoptLegacy(){
@@ -1995,8 +2034,6 @@ async function cloudBoot(){
   loadGsi().catch(()=>{});
   loadSession();
   if(!session){
-    let lm=false;try{lm=!!localStorage.getItem(LOCK)}catch(e){}
-    if(lm){adoptLegacy();loadLocal();render();updAcct();return;}
     showAuth('');return;
   }
   await startApp();
