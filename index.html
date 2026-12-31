@@ -770,7 +770,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.17.0',updated:'2026-12-21'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.18.1',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1719,7 +1719,7 @@ document.addEventListener('click',e=>{
     case 'tema':setTema(v);break;
     case 'ddt':ui.ddOpen=!ui.ddOpen;break;
     case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
-    case 'syncicon':if(ui.view==='home')ui.homeAj=true;else ui.tab='ajustes';ui.ajOpen='cuenta';break;
+    case 'syncicon':if(cloud.st==='auth'&&typeof reconnect==='function'){reconnect();break}if(ui.view==='home')ui.homeAj=true;else ui.tab='ajustes';ui.ajOpen='cuenta';break;
     case 'home':ui.view='home';ui.homeAj=false;ui.docId=null;ui.hnew=false;S=null;window.scrollTo(0,0);break;
     case 'homeback':ui.homeAj=false;break;
     case 'open':openDoc(v);break;
@@ -1751,51 +1751,105 @@ document.addEventListener('keydown',e=>{
   if(el.value!==(getP(S,el.dataset.p)||'')){el.blur();}
   if(nx)setTimeout(()=>{const n2=document.querySelector(`[data-p="${m[1]}${nk}${m[3]}${m[4]}"]`);if(n2)n2.focus();lastFocus=n2?n2.dataset.p:null;},10);
 });
-/* ===== NUBE: cuentas y sincronización con Supabase ===================================
-   1) Crea tu proyecto en supabase.com y ejecuta el archivo supabase_setup.sql.
-   2) Copia aquí la "Project URL" y la clave "anon public" (Project Settings › API).
-      Son datos públicos: la seguridad la dan las reglas RLS del archivo SQL.
-      NUNCA pongas aquí la clave "service_role".
-   (Si las dejas vacías, la aplicación te pedirá estos datos en Ajustes.)
+/* ===== NUBE: cuenta de Google y sincronización con Google Drive =====================
+   Los datos se guardan en la carpeta privada de la aplicación de tu Google Drive
+   (appDataFolder): solo esta aplicación puede verla. No hay ningún servidor propio.
+   1) En console.cloud.google.com crea un proyecto y activa la «Google Drive API».
+   2) Pantalla de consentimiento de OAuth: tipo Externo; luego pulsa «Publicar aplicación».
+   3) Credenciales › Crear credenciales › ID de cliente de OAuth › Aplicación web.
+      En «Orígenes de JavaScript autorizados» añade la dirección de esta web
+      (por ejemplo https://xbc76.github.io, sin barra final).
+   4) Copia aquí el ID de cliente (acaba en .apps.googleusercontent.com), o pégalo en
+      Ajustes › Cuenta y sincronización. Es un dato público.
+   (Si lo dejas vacío, la aplicación funciona sin cuenta, guardando en este navegador.)
 =================================================================================== */
-const CLOUD={url:'https://bkpihgllrlmfsuddnwzp.supabase.co',key:'sb_publishable_jn8J0cazWUuEAUMJRq1SCA_5DtNkDji'};
+const CLOUD={clientId:'790314741604-iied929ffnmnri299507jhj7t1vt4eu6.apps.googleusercontent.com'};
+const SCOPE='openid email https://www.googleapis.com/auth/drive.appdata';
+const DRIVE_FILE='vigicontrol.json';
 let cfg=null,session=null;
-const cloud={st:'local',msg:'',ver:0,synced:0,last:null,timer:null,busy:false,poll:null};
-const CFGK=KEY+'_cloudcfg',SESK=KEY+'_session';
-function cloudCfg(){let u=CLOUD.url,k=CLOUD.key;if(!u||!k){try{const c=JSON.parse(localStorage.getItem(CFGK)||'null');if(c){u=c.url;k=c.key}}catch(e){}}return(u&&k)?{url:String(u).trim().replace(/\/+$/,''),key:String(k).trim(),fromCode:!!(CLOUD.url&&CLOUD.key)}:null;}
-function loadSession(){try{session=JSON.parse(localStorage.getItem(SESK)||'null')}catch(e){session=null}if(session&&!session.user)session=null;}
-function saveSession(s){session=s;try{s?localStorage.setItem(SESK,JSON.stringify(s)):localStorage.removeItem(SESK)}catch(e){}}
-const mkSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}});
+const cloud={st:'local',msg:'',ver:0,synced:0,last:null,timer:null,busy:false,poll:null,fileId:null};
+const CFGK=KEY+'_cloudcfg',SESK=KEY+'_session',LOCK=KEY+'_localmode',NOADK=KEY+'_noadopt';
+function cloudCfg(){let id=CLOUD.clientId;if(!id){try{const c=JSON.parse(localStorage.getItem(CFGK)||'null');if(c&&c.clientId)id=c.clientId}catch(e){}}id=String(id||'').trim();return /\.apps\.googleusercontent\.com$/.test(id)?{clientId:id,fromCode:!!CLOUD.clientId}:null;}
+function loadSession(){let x=null;try{x=JSON.parse(localStorage.getItem(SESK)||'null')}catch(e){}if(!x||x.provider!=='google'||!x.user||!x.user.id)x=null;session=x;}
+function saveSession(x){session=x;try{x?localStorage.setItem(SESK,JSON.stringify(x)):localStorage.removeItem(SESK)}catch(e){}}
+const expSec=j=>Math.floor(Date.now()/1000)+(+j.expires_in||3600);
 
 /* ---- guardado: la biblioteca (LIB) vive en app.js; aquí solo se avisa a la sincronización ---- */
-function afterSave(){cloud.ver++;if(session){setSt('pend');schedulePush(1200);}}
+function afterSave(){cloud.ver++;if(session){setSt(cloud.st==='auth'?'auth':'pend');schedulePush(1200);}}
 
-/* ---- llamadas a Supabase ---- */
-async function api(path,{method='GET',body,auth=true,headers={}}={}){
-  const h=Object.assign({apikey:cfg.key,'Content-Type':'application/json'},headers);
-  if(auth&&session)h.Authorization='Bearer '+session.access_token;
-  else if(/^eyJ/.test(cfg.key))h.Authorization='Bearer '+cfg.key;   // clave anon clásica (JWT); la nueva «publishable» solo va en apikey
-  const r=await fetch(cfg.url+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
-  const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
-  if(!r.ok){const e=new Error((j&&(j.error_description||j.msg||j.message||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code||j.error);throw e;}
-  return j;
+/* ---- inicio de sesión con Google (Google Identity Services) ---- */
+let gsiP=null;
+function loadGsi(){
+  if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
+  if(gsiP)return gsiP;
+  gsiP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=ok;sc.onerror=()=>{gsiP=null;ko(new TypeError('gsi'))};document.head.appendChild(sc);});
+  return gsiP;
+}
+function gToken(prompt,hint){
+  return loadGsi().then(()=>new Promise((ok,ko)=>{
+    const tc=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope:SCOPE,prompt:prompt,hint:hint||undefined,
+      callback:r=>{if(r&&r.error){const e=new Error(r.error_description||r.error);e.code=r.error;ko(e);}else ok(r);},
+      error_callback:e=>{const x=new Error((e&&(e.message||e.type))||'popup');x.code=(e&&e.type)||'popup';ko(x);}});
+    tc.requestAccessToken();
+  }));
+}
+function gErr(e){
+  if(e instanceof TypeError)return 'No se pudo conectar con Google. Comprueba tu internet.';
+  const c=String(e.code||''),m=String(e.message||'');
+  if(c==='popup_closed'||c==='access_denied')return 'Has cancelado el acceso con Google. Inténtalo de nuevo cuando quieras.';
+  if(c==='popup_failed_to_open')return 'El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes para esta web e inténtalo de nuevo.';
+  if(/redirect_uri|origin/i.test(m+c))return 'La dirección de esta web no está autorizada en tu proyecto de Google Cloud (Orígenes de JavaScript autorizados). '+m;
+  return 'No se pudo entrar con Google: '+(m||c||'error desconocido');
 }
 async function ensureToken(){
   if(!session)throw new Error('sin sesión');
   if(session.expires_at*1000-Date.now()>60000)return;
-  const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:session.refresh_token}});
-  saveSession(mkSession(j));
+  const e=new Error('La sesión de Google ha caducado.');e.status=401;throw e;   // un navegador no deja abrir la ventana de Google sin un clic: se pide reconectar
+}
+async function reconnect(){
+  if(!session)return;
+  try{
+    const r=await gToken('',session.user.email);
+    session.access_token=r.access_token;session.expires_at=expSec(r);saveSession(session);
+    setSt('pend');cloud.ver!==cloud.synced?cloudPush():cloudPull();
+  }catch(e){alert(gErr(e));}
+}
+
+/* ---- Google Drive: un único archivo en la carpeta privada de la aplicación ---- */
+async function drive(url,{method='GET',body,headers={},raw=false}={}){
+  const r=await fetch(url,{method,headers:Object.assign({Authorization:'Bearer '+session.access_token},headers),body});
+  if(!r.ok){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||''}catch(e){}const e=new Error(typeof m==='string'?m:('HTTP '+r.status));e.status=r.status;throw e;}
+  return raw?r:(r.status===204?null:r.json());
+}
+async function findFile(){
+  const q=encodeURIComponent(`name='${DRIVE_FILE}' and trashed=false`);
+  const j=await drive(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=${encodeURIComponent('files(id,modifiedTime)')}&orderBy=${encodeURIComponent('modifiedTime desc')}&pageSize=5`);
+  cloud.fileId=(j.files&&j.files[0])?j.files[0].id:null;return cloud.fileId;
+}
+async function driveRead(){
+  if(!cloud.fileId&&!await findFile())return null;
+  try{const r=await drive(`https://www.googleapis.com/drive/v3/files/${cloud.fileId}?alt=media`,{raw:true});return await r.json();}
+  catch(e){if(e.status===404){cloud.fileId=null;return await driveRead();}throw e;}
+}
+async function driveWrite(data){
+  const json=JSON.stringify(data);
+  if(!cloud.fileId)await findFile();
+  if(cloud.fileId){
+    try{await drive(`https://www.googleapis.com/upload/drive/v3/files/${cloud.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:json});return;}
+    catch(e){if(e.status!==404)throw e;cloud.fileId=null;}
+  }
+  const bd='vgc'+Date.now();
+  const body=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:DRIVE_FILE,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${bd}--`;
+  const j=await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});
+  cloud.fileId=j.id;
 }
 function trErr(e){
-  if(e instanceof TypeError)return 'No hay conexión con el servidor. Comprueba tu internet.';
+  if(e instanceof TypeError)return 'No hay conexión con Google. Comprueba tu internet.';
   const m=String(e.message||'');
-  if(/invalid login credentials/i.test(m))return 'Correo o contraseña incorrectos.';
-  if(/already registered|already been registered|user_already_exists/i.test(m+(e.code||'')))return 'Ya existe una cuenta con ese correo. Prueba a iniciar sesión.';
-  if(/email not confirmed/i.test(m))return 'Debes confirmar tu correo antes de entrar (revisa tu bandeja de entrada).';
-  if(/at least \d+ char|weak_password|password should/i.test(m+(e.code||'')))return 'La contraseña es demasiado corta (mínimo 6 caracteres).';
-  if(/valid email|invalid format|email_address_invalid/i.test(m+(e.code||'')))return 'El correo no es válido.';
-  if(/rate limit|too many|over_.*_rate/i.test(m+(e.code||'')))return 'Demasiados intentos. Espera un momento e inténtalo de nuevo.';
-  if(/signups? (not allowed|are disabled)|signup_disabled/i.test(m+(e.code||'')))return 'El registro de nuevas cuentas está desactivado.';
+  if(e.status===403&&/has not been used|is disabled|accessNotConfigured/i.test(m))return 'La API de Google Drive no está activada en tu proyecto de Google Cloud.';
+  if(e.status===403&&/quota|storage/i.test(m))return 'Tu Google Drive está lleno.';
+  if(e.status===403)return 'Google ha rechazado el acceso a Drive. Cierra sesión y vuelve a entrar aceptando todos los permisos.';
+  if(e.status===429)return 'Demasiadas peticiones a Google. Espera un momento.';
   return m||'Error desconocido.';
 }
 
@@ -1820,37 +1874,37 @@ function updAcct(){
   }
   const c2=document.getElementById('cst');if(c2){const [t]=ST[cloud.st]||ST.local;c2.textContent=t+(hm?' · última vez '+hm:'')+(cloud.msg?' · '+cloud.msg:'');}
 }
+ST.auth=['⚠ Reconecta con Google','err'];ICON.auth=ICON.err;
 function schedulePush(ms){clearTimeout(cloud.timer);cloud.timer=setTimeout(cloudPush,ms);}
 const editing=()=>{const a=document.activeElement;if(!a||!a.dataset||!a.dataset.p||!(a.tagName==='INPUT'||a.tagName==='TEXTAREA')||a.type==='checkbox')return false;const v=getP(S,a.dataset.p);return a.value!==String(v==null?'':v);};
 async function cloudErr(e){
   if(e instanceof TypeError){setSt('off','');return;}
-  if(e.status===401||(e.status===400&&/refresh_token|invalid_grant/i.test(e.message+(e.code||'')))){await doLogout(true,'La sesión ha caducado. Inicia sesión de nuevo.');return;}
+  if(e.status===401){setSt('auth','pulsa la nube para reconectar');return;}
   setSt('err',trErr(e));
 }
 async function cloudPush(){
-  if(!session||cloud.busy)return;
+  if(!session||cloud.busy||cloud.st==='auth')return;
   cloud.busy=true;const v=cloud.ver;setSt('sync');
   try{
     await ensureToken();
     if(!LIB.__modified){LIB.__modified=Date.now();persist();}
-    await api('/rest/v1/app_data?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:session.user.id,data:LIB,updated_at:new Date().toISOString()}});
+    await driveWrite(LIB);
     cloud.synced=v;cloud.last=new Date();setSt(cloud.ver===v?'ok':'pend');
   }catch(e){await cloudErr(e);}
   finally{cloud.busy=false;if(session&&cloud.ver!==cloud.synced&&cloud.st==='pend')schedulePush(800);}
 }
 async function cloudPull(){
-  if(!session||cloud.busy)return;
+  if(!session||cloud.busy||cloud.st==='auth')return;
   cloud.busy=true;setSt('sync');let doPush=false,reload=false;
   try{
     await ensureToken();
-    const rows=await api(`/rest/v1/app_data?select=data&user_id=eq.${session.user.id}`);
-    const row=rows&&rows[0];
-    if(!row){doPush=true;}
+    const data=await driveRead();
+    if(!data){doPush=true;}
     else{
-      const rm=(row.data&&row.data.__modified)||0,lm=LIB.__modified||0;
+      const rm=data.__modified||0,lm=LIB.__modified||0;
       if(rm>lm){
         if(editing()){setSt('pend','hay datos nuevos en la nube');}
-        else{const nl=libConvert(row.data);if(nl){LIB=nl;normalizeAll();persist();reselect();}cloud.synced=cloud.ver;cloud.last=new Date();reload=true;setSt('ok');}
+        else{const nl=libConvert(data);if(nl){LIB=nl;normalizeAll();persist();reselect();}cloud.synced=cloud.ver;cloud.last=new Date();reload=true;setSt('ok');}
       }else if(lm>rm){doPush=true;}
       else{cloud.synced=cloud.ver;cloud.last=new Date();setSt('ok');}
     }
@@ -1861,40 +1915,63 @@ async function cloudPull(){
 }
 function startPoll(){
   clearInterval(cloud.poll);
-  cloud.poll=setInterval(()=>{if(!session||document.hidden)return;cloud.ver!==cloud.synced?cloudPush():cloudPull();},45000);
+  cloud.poll=setInterval(()=>{if(!session||document.hidden||cloud.st==='auth')return;cloud.ver!==cloud.synced?cloudPush():cloudPull();},45000);
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&S)(cloud.ver!==cloud.synced?cloudPush():cloudPull());});
-window.addEventListener('online',()=>{if(session&&S)(cloud.ver!==cloud.synced?cloudPush():cloudPull());});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session&&S&&cloud.st!=='auth')(cloud.ver!==cloud.synced?cloudPush():cloudPull());});
+window.addEventListener('online',()=>{if(session&&S&&cloud.st!=='auth')(cloud.ver!==cloud.synced?cloudPush():cloudPull());});
 window.addEventListener('offline',()=>{if(session)setSt('off','');});
 
-/* ---- pantalla de acceso (solo Google) ---- */
+/* ---- pantalla de acceso ---- */
 const GLOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function showAuth(msg,err){
   const a=document.getElementById('auth');a.hidden=false;
-  a.innerHTML=`<div class="authbox"><h1>${BRAND}</h1><p class="muted">Accede con tu cuenta de Google para ver tus datos desde cualquier dispositivo. Cada cuenta tiene sus propios datos.</p>
+  a.innerHTML=`<div class="authbox"><h1>${BRAND}</h1><p class="muted">Accede con tu cuenta de Google. Tus datos se guardan en tu propio Google Drive, en una carpeta privada de la aplicación, y podrás verlos desde cualquier dispositivo.</p>
   <button class="gbtn" data-auth="google">${GLOGO}<span>Continuar con Google</span></button>
-  <div id="au_msg" class="amsg ${err?'err':''}" ${msg?'':'hidden'}>${esc(msg||'')}</div></div>`;
+  <div id="au_msg" class="amsg ${err?'err':''}" ${msg?'':'hidden'}>${esc(msg||'')}</div>
+  <p class="muted" style="margin-top:16px"><button class="linkb" data-auth="local" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">Usar sin cuenta (los datos solo se guardan en este navegador)</button></p></div>`;
   const nav=document.getElementById('nav'),mn=document.getElementById('main');if(nav)nav.innerHTML='';if(mn)mn.innerHTML='';const g=document.getElementById('gear');if(g)g.hidden=true;updAcct();
 }
 function amsg(t,err){const m=document.getElementById('au_msg');if(!m)return;m.hidden=!t;m.className='amsg'+(err?' err':'');m.textContent=t;}
-function doGoogle(){
-  if(location.protocol==='file:'){amsg('Para entrar con Google la aplicación debe estar publicada en una dirección web (https://…), por ejemplo en GitHub Pages. Abierta desde un archivo del equipo no es posible.',true);return;}
-  amsg('Redirigiendo a Google…');
-  location.href=cfg.url+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(location.origin+location.pathname);
+async function doGoogle(fromSettings){
+  if(location.protocol==='file:'){const t='Para entrar con Google la aplicación debe estar publicada en una dirección web (https://…), por ejemplo en GitHub Pages. Abierta desde un archivo del equipo no es posible.';fromSettings?alert(t):amsg(t,true);return;}
+  amsg('Abriendo Google…');
+  try{
+    const r=await gToken('select_account');
+    const u=await (await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}})).json();
+    if(!u||!u.sub)throw new Error('No se pudo leer tu cuenta de Google.');
+    saveSession({provider:'google',access_token:r.access_token,expires_at:expSec(r),user:{id:u.sub,email:u.email||''}});
+    try{localStorage.removeItem(LOCK)}catch(e){}
+    cloud.fileId=null;
+    await startApp();
+  }catch(e){const t=gErr(e);fromSettings?alert(t):amsg(t,true);}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b)return;e.preventDefault();if(b.dataset.auth==='google')doGoogle();});
-function oauthErr(t){
-  t=String(t||'');
-  if(/access_denied/i.test(t))return 'Has cancelado el acceso con Google. Inténtalo de nuevo cuando quieras.';
-  if(/signups? (not allowed|are disabled)|signup_disabled/i.test(t))return 'El registro de nuevas cuentas está desactivado.';
-  if(/provider is not enabled|unsupported provider/i.test(t))return 'El acceso con Google no está activado en Supabase (Authentication › Sign In / Providers › Google).';
-  if(/redirect/i.test(t))return 'La dirección de esta web no está permitida en Supabase (Authentication › URL Configuration). '+t;
-  return 'No se pudo entrar con Google: '+t;
+function useLocal(){
+  try{localStorage.setItem(LOCK,'1')}catch(e){}
+  adoptLegacy();loadLocal();document.getElementById('auth').hidden=true;ui.view='home';ui.homeAj=false;render();updAcct();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b)return;e.preventDefault();if(b.dataset.auth==='google')doGoogle();else if(b.dataset.auth==='local')useLocal();});
+
+/* ---- datos de versiones anteriores (cuenta de Supabase o modo sin cuenta) ---- */
+function adoptLegacy(){
+  try{
+    if(localStorage.getItem(dkey())||localStorage.getItem(NOADK))return;
+    const pre=KEY+'_u_';let best=null,bm=-1;
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);if(!k||k.indexOf(pre)!==0||k===dkey())continue;
+      const t=localStorage.getItem(k);let m=0;try{m=(JSON.parse(t).__modified)||0}catch(e){continue}
+      if(m>=bm){bm=m;best=t;}
+    }
+    if(!best&&session){const t=localStorage.getItem(KEY);if(t){try{JSON.parse(t);best=t}catch(e){}}}
+    if(!best)return;
+    if(confirm('Se han encontrado datos guardados en este navegador (de la versión anterior de la aplicación o del modo sin cuenta). ¿Quieres usarlos ahora?'))localStorage.setItem(dkey(),best);
+    else localStorage.setItem(NOADK,'1');
+  }catch(e){}
 }
 
 /* ---- arranque / salida ---- */
 async function startApp(){
   document.getElementById('auth').hidden=true;
+  adoptLegacy();
   const had=loadLocal();ui.view='home';ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
   startPoll();
   if(had){render();updAcct();cloudPull();return;}      // hay copia local: se muestra al instante y se sincroniza por detrás
@@ -1904,49 +1981,47 @@ async function startApp(){
   render();updAcct();
 }
 async function doLogout(force,msg){
-  if(!force&&session&&cloud.ver!==cloud.synced){
+  if(!force&&session&&cloud.st!=='auth'&&cloud.ver!==cloud.synced){
     await cloudPush();
-    if(cloud.ver!==cloud.synced&&!confirm('Hay cambios que no se han podido subir a la nube. Si sales ahora se perderán en este dispositivo. ¿Salir igualmente?'))return;
-  }
-  try{if(session&&!force)await api('/auth/v1/logout',{method:'POST'});}catch(e){}
+    if(cloud.ver!==cloud.synced&&!confirm('Hay cambios que no se han podido subir a Google Drive. Si sales ahora se perderán en este dispositivo. ¿Salir igualmente?'))return;
+  }else if(!force&&session&&cloud.st==='auth'&&cloud.ver!==cloud.synced&&!confirm('Hay cambios sin subir a Google Drive (la sesión ha caducado). Si sales ahora se perderán en este dispositivo. ¿Salir igualmente?'))return;
   try{if(session)localStorage.removeItem(dkey());}catch(e){}
-  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);S=null;R=null;LIB={__v:2,docs:[],last:null};ui.view='home';ui.homeAj=false;ui.docId=null;
+  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);cloud.fileId=null;S=null;R=null;LIB={__v:2,docs:[],last:null};ui.view='home';ui.homeAj=false;ui.docId=null;
   showAuth(msg||'',!!force);
 }
 async function cloudBoot(){
   cfg=cloudCfg();
-  if(!cfg){loadLocal();render();return;}
+  if(!cfg){adoptLegacy();loadLocal();render();return;}
+  loadGsi().catch(()=>{});
   loadSession();
-  const hp=new URLSearchParams(location.hash.replace(/^#/,'')),qp=new URLSearchParams(location.search);
-  const err=[hp.get('error'),qp.get('error'),hp.get('error_code'),qp.get('error_code'),hp.get('error_description'),qp.get('error_description')].filter(Boolean).join(' ');
-  if(err){history.replaceState(null,'',location.pathname);showAuth(oauthErr(err),true);return;}
-  if(hp.get('access_token')){
-    history.replaceState(null,'',location.pathname+location.search);
-    try{
-      session={access_token:hp.get('access_token'),refresh_token:hp.get('refresh_token'),expires_at:Math.floor(Date.now()/1000)+(+hp.get('expires_in')||3600),user:{id:'?',email:'?'}};
-      const u=await api('/auth/v1/user');session.user={id:u.id,email:u.email};saveSession(session);
-    }catch(e){saveSession(null);showAuth(oauthErr(e.message),true);return;}
+  if(!session){
+    let lm=false;try{lm=!!localStorage.getItem(LOCK)}catch(e){}
+    if(lm){adoptLegacy();loadLocal();render();updAcct();return;}
+    showAuth('');return;
   }
-  if(!session){showAuth('');return;}
   await startApp();
 }
 /* ---- sección de Ajustes ---- */
 function cuentaBody(){
-  if(!cfg)return `<p class="muted" style="margin:0 0 10px">Ahora mismo los datos solo se guardan en este navegador. Para usar cuentas y sincronizar entre dispositivos conecta tu proyecto de Supabase.</p>
-  <div class="form"><label>Project URL<input type="text" id="cfgUrl" placeholder="https://xxxx.supabase.co"></label><label>Clave publishable / anon<input type="text" id="cfgKey" placeholder="sb_publishable_…"></label></div>
-  <div class="row"><button data-act="cfgsave">Conectar</button></div><p class="muted">Usa solo la clave pública (publishable o anon), nunca la «secret» ni la «service_role».</p>`;
-  return `<p class="muted" style="margin:0 0 10px">Tus datos se guardan en la nube asociados a tu cuenta y se sincronizan entre tus dispositivos.</p>
-  <div class="info"><div><span>Cuenta</span><b>${esc(session?session.user.email:'—')}</b></div><div><span>Estado</span><b id="cst"></b></div></div>
-  <div class="row" style="margin-top:10px"><button data-act="syncnow">⟳ Sincronizar ahora</button><button data-act="logout">Cerrar sesión</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div>`;
+  if(!cfg)return `<p class="muted" style="margin:0 0 10px">Ahora mismo los datos solo se guardan en este navegador. Para entrar con Google y guardarlos en tu Google Drive (visibles desde cualquier dispositivo) pega aquí el ID de cliente de tu proyecto de Google Cloud.</p>
+  <div class="form"><label>ID de cliente de Google<input type="text" id="cfgId" placeholder="123456789-abc….apps.googleusercontent.com"></label></div>
+  <div class="row"><button data-act="cfgsave">Conectar</button></div><p class="muted">En Google Cloud: activa la «Google Drive API», crea un «ID de cliente de OAuth» de tipo Aplicación web y añade ${esc(location.origin)} en «Orígenes de JavaScript autorizados».</p>`;
+  if(!session)return `<p class="muted" style="margin:0 0 10px">Estás usando la aplicación sin cuenta: los datos solo se guardan en este navegador.</p>
+  <div class="row"><button data-act="gconnect">Entrar con Google</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div>`;
+  return `<p class="muted" style="margin:0 0 10px">Tus datos se guardan en tu Google Drive (carpeta privada de la aplicación) y se sincronizan entre tus dispositivos.</p>
+  <div class="info"><div><span>Cuenta</span><b>${esc(session.user.email||'—')}</b></div><div><span>Estado</span><b id="cst"></b></div></div>
+  <div class="row" style="margin-top:10px"><button data-act="syncnow">⟳ Sincronizar ahora</button>${cloud.st==='auth'?'<button data-act="reconnect">Reconectar con Google</button>':''}<button data-act="logout">Cerrar sesión</button>${cfg.fromCode?'':'<button data-act="cfgclear">Quitar conexión</button>'}</div>`;
 }
 
 /* ---- acciones de la interfaz relacionadas con la nube ---- */
 function cloudAction(a,v){
   switch(a){
     case 'logout':doLogout();return true;
-    case 'syncnow':(async()=>{if(!session)return;if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return true;
-    case 'cfgsave':{const u=$('#cfgUrl').value.trim(),k=$('#cfgKey').value.trim();if(!/^https?:\/\//.test(u)||k.length<20){alert('Revisa la URL y la clave.');return true}localStorage.setItem(CFGK,JSON.stringify({url:u,key:k}));location.reload();return true}
-    case 'cfgclear':if(confirm('¿Quitar la conexión con la nube?')){localStorage.removeItem(CFGK);location.reload();}return true;
+    case 'syncnow':(async()=>{if(!session)return;if(cloud.st==='auth'){await reconnect();return;}if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return true;
+    case 'reconnect':reconnect();return true;
+    case 'gconnect':doGoogle(true);return true;
+    case 'cfgsave':{const id=($('#cfgId').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(id)){alert('Revisa el ID de cliente: debe acabar en .apps.googleusercontent.com');return true}localStorage.setItem(CFGK,JSON.stringify({clientId:id}));location.reload();return true}
+    case 'cfgclear':if(confirm('¿Quitar la conexión con Google?')){localStorage.removeItem(CFGK);saveSession(null);location.reload();}return true;
   }
   return false;
 }
