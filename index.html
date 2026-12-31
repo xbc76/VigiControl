@@ -263,6 +263,12 @@ input.miss,select.miss,.ro.miss{border-color:var(--neg)!important;background:col
 @media(max-width:640px){.form label.dl{grid-column:auto;margin-right:0}}
 .fs{border:0;padding:0;margin:0;min-width:0}
 .lock input:disabled,.lock select:disabled,.lock textarea:disabled{background:var(--bg);color:var(--tx);-webkit-text-fill-color:var(--tx);opacity:1;cursor:default}
+
+.form label.dl.dl1{grid-column:1 / span 2}
+.lock input:disabled,.lock select:disabled,.lock textarea:disabled,.lock button:disabled{pointer-events:none}
+#hint{position:absolute;z-index:60;max-width:300px;background:var(--tx);color:var(--bg);padding:8px 11px;border-radius:8px;font-size:12.5px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#hint:before{content:'';position:absolute;top:-6px;left:var(--ax,18px);border:6px solid transparent;border-top:0;border-bottom-color:var(--tx)}
+@media print{#hint{display:none!important}}
 .lock button:disabled{opacity:.65;cursor:default}
 @media screen{
 .pl-land .scroll{overflow-y:hidden}
@@ -802,7 +808,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.20.0',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.21.0',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -983,10 +989,11 @@ function dsecE(t,d,body,req){
   const key='d:'+t,ed=ui.cedit===key,dot=req&&req.some(isMiss)?DOT:'';
   return `<section class="dsec ${ed?'':'lock'}"><div class="dh dhe"><div><h3>${t}</h3>${d?`<p>${d}</p>`:''}</div><button class="ic" data-act="cedit" data-v="${ed?'':esc(key)}" title="${ed?'Terminar edición':'Editar'}" aria-label="${ed?'Terminar edición':'Editar'}">${ed?'✔':'✎'}${dot}</button></div><fieldset class="fs" ${ed?'':'disabled'}><div class="form">${body}</div></fieldset></section>`;
 }
+const quinqN=()=>{const v=R&&R.nomina&&R.nomina[11]?R.nomina[11].AJ17:0;return isFinite(v)?v:0};
 function pctF(lab,p,ed){
   const v=getP(S,p),miss=emptyV(v);
   if(ed)return `<label>${lab}<span class="pw2">${inp(p)}<b>%</b></span></label>`;
-  return `<label>${lab}<div class="ro ${miss?'miss':''}">${miss?'—':esc(pc(v))+' %'}</div></label>`;
+  return `<label data-hp="${p}">${lab}<div class="ro ${miss?'miss':''}">${miss?'—':esc(pc(v))+' %'}</div></label>`;
 }
 function secE(key,t,body,req){
   const ed=ui.cedit===key,dot=req&&req.some(isMiss)?DOT:'';
@@ -1154,14 +1161,14 @@ function vHp(){
     ['Realizadas','Pagadas en nómina','Pagadas en sobre','Diferencia acumulada'],
     (r,i)=>[f2(r.D),pin(`horasPagadas.${i}.extra`,w),f2(r.F),`<span class="${r.G<-0.005?'neg':''}">${f2(r.G)}</span>`],
     [f2(sum('D')),'',f2(sum('F')),`<b>${f2(R.hp[11].G)}</b>`]);
-  h+=tab('noc','Horas nocturnas '+S.year,'Pagadas este mes y pagadas en meses anteriores.',
-    ['Realizadas','Pagadas','Pag. meses ant.','Diferencia acumulada'],
-    (r,i)=>[f2(r.H,0),pin(`horasPagadas.${i}.noc`,w),pin(`horasPagadas.${i}.nocAnt`,w),f2(r.K)],
-    [f2(sum('H'),0),'','',`<b>${f2(R.hp[11].K)}</b>`]);
-  h+=tab('fes','Horas festivas '+S.year,'Pagadas este mes y pagadas en meses anteriores.',
-    ['Realizadas','Pagadas','Pag. meses ant.','Diferencia acumulada'],
-    (r,i)=>[f2(r.L,0),pin(`horasPagadas.${i}.fes`,w),pin(`horasPagadas.${i}.fesAnt`,w),f2(r.O)],
-    [f2(sum('L'),0),'','',`<b>${f2(R.hp[11].O)}</b>`]);
+  h+=tab('noc','Horas nocturnas '+S.year,'Horas pagadas cada mes y diferencia acumulada con las realizadas.',
+    ['Realizadas','Pagadas','Diferencia acumulada'],
+    (r,i)=>[f2(r.H,0),pin(`horasPagadas.${i}.noc`,w),f2(r.K)],
+    [f2(sum('H'),0),'',`<b>${f2(R.hp[11].K)}</b>`]);
+  h+=tab('fes','Horas festivas '+S.year,'Horas pagadas cada mes y diferencia acumulada con las realizadas.',
+    ['Realizadas','Pagadas','Diferencia acumulada'],
+    (r,i)=>[f2(r.L,0),pin(`horasPagadas.${i}.fes`,w),f2(r.O)],
+    [f2(sum('L'),0),'',`<b>${f2(R.hp[11].O)}</b>`]);
   const sT=R.hp.reduce((x,r)=>x+r.F,0),eT=S.horasPagadas.reduce((x,y)=>x+num(y.sobre),0);
   h+=`<div class="hpsec ${sub==='sobres'?'act':''} ${ui.hpSel.sobres?'psel':''}"><section class="dsec"><div class="dh"><h3>Sobres</h3><p>Importe pagado fuera de nómina; se convierte en horas extra dividiéndolo entre el precio de la hora.</p></div>
   <div class="row noprint" style="margin:6px 0 10px"><label class="chk">Precio de la hora por defecto (€)&nbsp;${inp('precioSobre',{w:'6em',ph:'9'})}</label><span class="muted">Puedes poner otro precio en un sobre concreto (columna «€/hora»).</span></div>
@@ -1216,7 +1223,7 @@ function osSlip(d,thumb){
   <div class="os-tot"><b>B. TOTAL A DEDUCIR (1+2+3+4+5)</b><span class="box">${fm(d.totDed)}</span></div>
   <div class="os-tot"><b>LIQUIDO TOTAL A PERCIBIR ( A - B )</b><span class="box">${fm(d.liq)}</span></div>
   <div class="os-sign"><div class="fs">Firma y sello de la empresa</div><div class="fc">${esc(d.lugar)}<br><span>RECIBI,</span></div></div>
-  <div class="os-bank"><span>Banco: ${esc(T.banco)}</span><span>C.C.C.: ${esc(T.ccc)}</span></div>
+  <div class="os-bank"><span>Banco: </span><span>C.C.C.: </span></div>
   <div class="os-bar sm"><b>BASES COTIZACIÓN, CONCEPTOS RECAUDACIÓN CONJUNTA, BASE IRPF Y APORTACIÓN EMPRESA</b></div>
   <div class="os-bases"><div class="bl"><div class="ln"><span class="lb">Remuneración mensual</span><span class="am">${fm(bs.rem)}</span></div><div class="ln"><span class="lb">Prorrata pagas extraordinarias</span><span class="am">${fm(bs.prorr)}</span></div><div class="ln"><span class="lb">Base incapacidad temporal</span><span class="am"></span></div><div class="ln tt"><span class="lb">TOTAL</span><span class="am">${fm(bs.total)}</span></div></div>
   <table class="eb"><tr><th class="l">CONCEPTO</th><th>BASE</th><th>TIPO</th><th>APORTACIÓN</th></tr>
@@ -1542,6 +1549,69 @@ function vNomina(){
   if(!(n.T_dev>0))return h+nomLayout(`<p class="muted">Importe 0: no hay nómina en ${MESES[i]}.</p>`);
   return h+nomLayout(slipOf(i));
 }
+
+/* ---- globos explicativos de los campos (Datos y Nómina) ---- */
+function helpOf(k,lab){
+  let m;
+  const T={
+   year:'Año del ejercicio al que corresponde todo el cuadrante y las nóminas.',
+   pctContrato:'Porcentaje de jornada del contrato. 100 = jornada completa; para media jornada escribe 50.',
+   horasConvenio:'Horas anuales de trabajo que fija el convenio para jornada completa. Se reparten por meses según las fechas del contrato.',
+   antiguedad:'Fecha de antigüedad del trabajador en la empresa. Sirve para calcular los quinquenios (uno cada 5 años) y el plus de antigüedad.',
+   inicioContrato:'Fecha de inicio del contrato. Si empieza dentro del año, los meses anteriores no cuentan. Déjala vacía si empezó antes del año.',
+   finContrato:'Fecha de fin del contrato. Déjala vacía si es indefinido o termina después de este año.',
+   vacPendientesAnt:'Días de vacaciones del año anterior que quedaron sin disfrutar y se suman a los de este año.',
+   smi:'Salario Mínimo Interprofesional mensual. Se usa para calcular la parte inembargable en los embargos de salario.',
+   'nomina.irpf':'Porcentaje de retención de IRPF que se aplica por defecto a todas las nóminas. Cada mes puede ajustarse en la pestaña Nómina.',
+   'nomina.ayuda':'Número de hijos o cónyuges con discapacidad por los que se cobra la ayuda. Se multiplica por el importe de la ayuda del apartado Salario.',
+   'nomina.km':'Kilómetros recorridos a pagar cada mes; se multiplican por el precio del kilometraje del apartado Salario.',
+   'nomina.embargo':'Importe del embargo solicitado por el juzgado. La aplicación descuenta solo lo embargable según el SMI.',
+   responsable:'Indica si el trabajador cobra el plus de responsable de equipo en sus nóminas.',
+   mei:'Tipo (%) del Mecanismo de Equidad Intergeneracional que paga el trabajador.',
+   'trabajador.nombre':'Nombre y apellidos del trabajador. Aparece en el cuadrante, las horas pagadas y las nóminas. Es obligatorio.',
+   'trabajador.nif':'NIF o DNI del trabajador. Aparece en la nómina.',
+   'trabajador.afiliacion':'Número de afiliación a la Seguridad Social del trabajador. Aparece en la nómina.',
+   'trabajador.categoria':'Categoría o grupo profesional según el convenio, por ejemplo «Vigilante de seguridad».',
+   'trabajador.tip':'Número de TIP (tarjeta de identidad profesional) del vigilante. Se imprime en los cuadrantes.',
+   'trabajador.grupo':'Grupo de cotización a la Seguridad Social del trabajador.',
+   'trabajador.direccion':'Dirección del domicilio del trabajador. Aparece en la nómina.',
+   'trabajador.cp':'Código postal del domicilio del trabajador.',
+   'trabajador.poblacion':'Población del domicilio del trabajador.',
+   'trabajador.provincia':'Provincia del domicilio del trabajador.',
+   'empresa.nombre':'Nombre o razón social de la empresa. Aparece en la cabecera de las nóminas.',
+   'empresa.nif':'CIF de la empresa.',
+   'empresa.domicilio':'Domicilio de la empresa. Aparece en la cabecera de la nómina.',
+   'empresa.municipio':'Municipio de la empresa.',
+   'empresa.insSS':'Código de cuenta de cotización de la empresa en la Seguridad Social.',
+   'empresa.logoUrl':'Dirección web (https://…) de la imagen del logo. Aparece en el cuadrante impreso y en las nóminas.'
+  };
+  if(T[k])return T[k];
+  if(m=k.match(/^salarial\.(\d+)\.v$/)){const it=S.salarial[+m[1]];return 'Importe de «'+(it?it.k:'este concepto')+'» según el convenio'+(lab?' ('+lab+')':'')+'. Es obligatorio para calcular las nóminas.';}
+  if(m=k.match(/^nomina\.tipos\.(\w+)$/))return 'Porcentaje que se descuenta al trabajador por «'+({cc:'contingencias comunes',form:'formación',desempleo:'desempleo',he:'horas extras'}[m[1]]||m[1])+'». Pulsa ✎ para editarlo.';
+  if(m=k.match(/^nomina\.empresa\.(\w+)$/))return 'Porcentaje que paga la empresa por «'+({cc:'contingencias comunes',mei:'MEI',at:'accidentes de trabajo y enfermedad profesional',des:'desempleo',fp:'formación profesional',fogasa:'FOGASA',he:'horas extras'}[m[1]]||m[1])+'». No se descuenta al trabajador. Pulsa ✎ para editarlo.';
+  if(m=k.match(/^nominaMes\.\d+\.(\w+)$/)){const t={extras:'Horas extra de este mes. Vacío = las calculadas con el cuadrante.',noc:'Horas nocturnas de este mes. Vacío = las calculadas con el cuadrante.',fes:'Horas festivas de este mes. Vacío = las calculadas con el cuadrante.',radB:'Horas de radioscopia básica de este mes.',radA:'Horas de radioscopia aeroportuaria de este mes.',arma:'Horas con plus de arma de este mes.',ayuda:'Número de ayudas hijo/cónyuge de este mes. Vacío = el valor de Datos.',nochebuena:'Número de noches (Nochebuena / Fin de año) trabajadas este mes. Vacío = las calculadas con el cuadrante.',km:'Kilómetros de este mes. Vacío = el valor de Datos.',irpf:'IRPF % solo para este mes. Vacío = el general de Datos.',embargo:'Embargo solicitado este mes. Vacío = el valor de Datos.'}[m[1]];if(t)return t;}
+  return '';
+}
+function hideHint(){const h=document.getElementById('hint');if(h)h.remove();}
+document.addEventListener('click',e=>{
+  const old=document.getElementById('hint');
+  if(!S||ui.view==='home'||(ui.tab!=='datos'&&ui.tab!=='nomina')){hideHint();return;}
+  const box=e.target.closest('#main label, #main .tgrp');
+  if(!box||e.target.closest('button,a')){if(!(old&&old.contains(e.target)))hideHint();return;}
+  const ctl=box.querySelector('[data-p],[data-dp]');
+  const k=box.dataset.hp||(ctl&&(ctl.dataset.p||ctl.dataset.dp));
+  const lab=(box.firstChild&&box.firstChild.nodeType===3?box.firstChild.textContent:'').trim();
+  const txt=k&&helpOf(k,lab);
+  hideHint();
+  if(!txt)return;
+  const r=box.getBoundingClientRect(),h=document.createElement('div');
+  h.id='hint';h.textContent=txt;h.setAttribute('role','tooltip');document.body.appendChild(h);
+  const w=h.offsetWidth,left=Math.max(8,Math.min(window.scrollX+r.left,window.scrollX+document.documentElement.clientWidth-w-8));
+  h.style.left=left+'px';h.style.top=(window.scrollY+r.bottom+8)+'px';h.style.setProperty('--ax',Math.max(10,Math.min(w-24,window.scrollX+r.left+20-left))+'px');
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideHint();});
+window.addEventListener('scroll',hideHint,{passive:true});
+
 function logoSec(){return ''}
 function logoCard(){
   const E=S.empresa,lg=E.logoData||E.logoUrl;
@@ -1561,10 +1631,11 @@ function vDatos(){
     h+=sec('Año y jornada','Datos base del ejercicio.',
       `<label>Año${inp('year')}</label>
       <label>% jornada del contrato<input class="${emptyV(S.pctContrato)?'miss':''}" type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Obligatorio · 100 = jornada completa</em></label>
-      <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>`,['year','pctContrato','horasConvenio']);
+      <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>
+      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}</label>
+      <div class="stat"><span>Quinquenios</span><b>${quinqN()}</b></div>`,['year','pctContrato','horasConvenio','antiguedad']);
     h+=sec('Fechas del contrato','Determinan los días trabajados por mes y las vacaciones.',
-      `<label class="dl">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl">Fin del contrato${dsel('finContrato')}</label>
-      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}<em>Obligatoria.</em></label>`,['antiguedad']);
+      `<label class="dl dl1">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl dl1">Fin del contrato${dsel('finContrato')}</label>`);
     h+=sec('Vacaciones','',`<label>Días pendientes del año anterior${inp('vacPendientesAnt')}</label>
       <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div><div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`);
   }
@@ -1581,14 +1652,13 @@ function vDatos(){
       `<label>IRPF %${inp('nomina.irpf')}</label><div class="stat"><span>Pagas extras</span><b>${PK.length}</b><em>El prorrateo de las pagas se elige en la pestaña Nómina.</em></div>
       <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label>
       <label>Kilómetros${inp('nomina.km')}</label><label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
-      <div class="tgrp"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`,['nomina.irpf']);
+      <div class="tgrp" data-hp="responsable"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`,['nomina.irpf']);
     h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''),['mei','nomina.tipos.cc','nomina.tipos.form','nomina.tipos.desempleo','nomina.tipos.he']);
     h+=secE('emp','Aportación de la empresa',[['Contingencias comunes','nomina.empresa.cc'],['MEI','nomina.empresa.mei'],['AT y EP','nomina.empresa.at'],['Desempleo','nomina.empresa.des'],['Formación profesional','nomina.empresa.fp'],['FOGASA','nomina.empresa.fogasa'],['Horas extras','nomina.empresa.he']].map(x=>pctF(x[0],x[1],ui.cedit==='emp')).join(''),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k));
   }
   if(sub==='personas'){
     h+=sec('Empresa','Aparecen en la cabecera de la nómina.',f('Nombre','empresa.nombre')+f('CIF','empresa.nif')+f('Domicilio','empresa.domicilio')+f('Municipio','empresa.municipio')+f('Cód. cta. cotización a la Seg. Soc.','empresa.insSS')+logoSec());
     h+=sec('Trabajador/a','',f('Nombre y apellidos','trabajador.nombre')+f('NIF','trabajador.nif')+f('Nº de afiliación a la Seg. Social','trabajador.afiliacion')+f('Categoría o grupo profesional','trabajador.categoria')+f('TIP (cuadrantes)','trabajador.tip')+f('Grupo de cotización','trabajador.grupo')+f('Dirección','trabajador.direccion')+f('Código postal','trabajador.cp')+f('Población','trabajador.poblacion')+f('Provincia','trabajador.provincia'),['trabajador.nombre']);
-    h+=sec('Pago','',f('Banco','trabajador.banco')+f('C.C.C. / IBAN','trabajador.ccc'));
     h+=logoCard();
   }
   if(sub==='horas'){
