@@ -808,7 +808,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.21.0',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.21.1',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1632,12 +1632,12 @@ function vDatos(){
       `<label>Año${inp('year')}</label>
       <label>% jornada del contrato<input class="${emptyV(S.pctContrato)?'miss':''}" type="number" step="any" data-p="pctContrato" data-t="pct" value="${S.pctContrato==null?'':S.pctContrato*100}" placeholder="100"><em>Obligatorio · 100 = jornada completa</em></label>
       <label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales</em></label>
-      <label class="dl">Fecha de antigüedad${dsel('antiguedad')}</label>
-      <div class="stat"><span>Quinquenios</span><b>${quinqN()}</b></div>`,['year','pctContrato','horasConvenio','antiguedad']);
+      <div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`,['year','pctContrato','horasConvenio']);
     h+=sec('Fechas del contrato','Determinan los días trabajados por mes y las vacaciones.',
-      `<label class="dl dl1">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl dl1">Fin del contrato${dsel('finContrato')}</label>`);
+      `<label class="dl dl1">Inicio del contrato${dsel('inicioContrato')}</label><label class="dl dl1">Fin del contrato${dsel('finContrato')}</label>
+      <label class="dl dl1">Fecha de antigüedad${dsel('antiguedad')}</label><div class="stat"><span>Quinquenios</span><b>${quinqN()}</b></div>`,['antiguedad']);
     h+=sec('Vacaciones','',`<label>Días pendientes del año anterior${inp('vacPendientesAnt')}</label>
-      <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div><div class="stat"><span>Horas a realizar en ${S.year}</span><b>${f2(R.horasAnuales)} h</b></div>`);
+      <div class="stat"><span>Días que corresponden en ${S.year}</span><b>${R.O4}</b></div><div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div>`);
   }
   if(sub==='salario'){
     const names={'Salario Base':'€ / mes','Plus peligrosidad':'€ / mes','Plus vestuario':'€ / mes','Plus Transporte':'€ / mes','Antigüedad':'€ por quinquenio','Horas Nocturnas':'€ / hora','Horas festivas':'€ / hora','Plus arma por hora':'€ / hora','Horas radioscopia Basica':'€ / hora','Horas radioscopia aeroportuaria':'€ / hora','Noche buena/Fin de año':'€ por día','Ayuda hijo/conyuje minusvalia':'€ / mes','Kilometraje':'€ / km'};
@@ -1651,7 +1651,7 @@ function vDatos(){
     h+=sec('Parámetros de la nómina','Valores generales; cada mes se puede ajustar en la pestaña Nómina.',
       `<label>IRPF %${inp('nomina.irpf')}</label><div class="stat"><span>Pagas extras</span><b>${PK.length}</b><em>El prorrateo de las pagas se elige en la pestaña Nómina.</em></div>
       <label>Ayuda hijo/cónyuge (nº)${inp('nomina.ayuda')}</label>
-      <label>Kilómetros${inp('nomina.km')}</label><label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
+      <label>Embargo solicitado (€)${inp('nomina.embargo')}</label>
       <div class="tgrp" data-hp="responsable"><span>Plus responsable de equipo</span><div class="row"><button class="tog ${nm.responsable?'on':''}" data-act="resp" data-v="1">Sí</button><button class="tog ${!nm.responsable?'on':''}" data-act="resp" data-v="0">No</button></div></div>`,['nomina.irpf']);
     h+=secE('trab','Cotización del trabajador',[['Contingencias comunes','nomina.tipos.cc'],['MEI','mei'],['Formación','nomina.tipos.form'],['Desempleo','nomina.tipos.desempleo'],['Horas extras','nomina.tipos.he']].map(x=>pctF(x[0],x[1],ui.cedit==='trab')).join(''),['mei','nomina.tipos.cc','nomina.tipos.form','nomina.tipos.desempleo','nomina.tipos.he']);
     h+=secE('emp','Aportación de la empresa',[['Contingencias comunes','nomina.empresa.cc'],['MEI','nomina.empresa.mei'],['AT y EP','nomina.empresa.at'],['Desempleo','nomina.empresa.des'],['Formación profesional','nomina.empresa.fp'],['FOGASA','nomina.empresa.fogasa'],['Horas extras','nomina.empresa.he']].map(x=>pctF(x[0],x[1],ui.cedit==='emp')).join(''),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k));
