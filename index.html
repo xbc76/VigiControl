@@ -235,6 +235,11 @@ table.big td.rf{color:#d00000!important}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px;margin-bottom:24px}
 .hcard{display:flex;min-height:162px;background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:18px;overflow:hidden;cursor:pointer;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
 .hcard:hover,.hcard:focus{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(-2px);outline:0}.hcard.last{border-color:var(--ac);border-width:2px}
+.portada{max-width:900px;margin:48px auto 0;text-align:center}.ptit{margin:0 0 6px;font-size:54px;font-weight:800;letter-spacing:-1px}
+.pbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:36px}
+.pbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:28px;background:var(--card);border:2px solid color-mix(in srgb,var(--ac) 30%,var(--bd));border-radius:22px;color:var(--tx);cursor:pointer;transition:.15s}
+.pbig:hover,.pbig:focus{border-color:var(--ac);box-shadow:0 8px 26px rgba(0,0,0,.15);transform:translateY(-3px);outline:0}
+.pbig .pico{font-size:54px;line-height:1}.pbig b{font-size:26px}.pbig small{white-space:normal;text-align:center;line-height:1.35;font-size:14px;color:var(--mu);font-weight:400;max-width:260px}
 .hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
 .hl1 .hy{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.5px}.hl1 .hline{display:block;width:76px;height:1px;background:color-mix(in srgb,var(--tx) 30%,transparent)}.hl1 .hy2{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--mu)}
 .hl2{position:relative;flex:1;min-width:0;padding:16px 62px 16px 18px;display:flex;flex-direction:column;gap:6px}
@@ -375,7 +380,7 @@ input.cell{font-weight:700}
 .otc{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:8px}.otc>b{font-size:13px}
 .ng-lt{width:100%;border-collapse:collapse}.ng-lt td{padding:7px 4px;border-bottom:1px solid #e5e9ef;color:#0f172a}.ng-lt td.r{text-align:right;font-weight:700;white-space:nowrap}.ng-lt td.p{font-weight:400;color:#64748b}
 </style></head><body>
-<header><h1 class="brandh"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
+<header><h1 class="brandh" data-act="portada" title="Ir a la portada" style="cursor:pointer"><span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span></h1><div class="hright"><div id="acct"></div><button id="homebtn" data-act="home" hidden title="Volver al inicio (años y empresas)" aria-label="Volver al inicio"><span id="ctx"></span></button><button id="gear" data-act="tab" data-v="ajustes" title="Ajustes de la aplicación" aria-label="Ajustes de la aplicación" hidden>⚙<span class="gt"> Ajustes</span></button></div></header><input type="file" id="file" accept=".json" hidden>
 <div id="auth" hidden></div><nav id="nav"></nav><main id="main"></main>
 <footer>Los cálculos son orientativos; contrasta las nóminas con las oficiales.</footer>
 <script>
@@ -808,7 +813,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'1.21.1',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.00.0',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -843,7 +848,7 @@ function normalizeDoc(s){
     migrateEsp();migrateNom();
   }finally{S=prev;}
 }
-function normalizeAll(){LIB.docs.forEach(d=>normalizeDoc(d.S));}
+function normalizeAll(){LIB.docs.forEach(d=>normalizeDoc(d.S));if(!Array.isArray(LIB.serv))LIB.serv=[];}
 function loadLocal(){
   let t=null,o=null,had=false;try{t=localStorage.getItem(dkey())}catch(e){}
   if(t){try{o=libConvert(JSON.parse(t))}catch(e){o=null}}
@@ -933,10 +938,68 @@ function vHome(){
   <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="edoc.year" data-t="num" value="${esc(ed.year)}"></label>
   <label>Empresa<input type="text" data-ui="edoc.empresa" data-t="text" value="${esc(ed.empresa)}"></label></div>
   <div class="row"><button class="on" data-act="edsave">Guardar</button><button data-act="edcancel">Cancelar</button><button class="danger" data-act="edel">🗑 Eliminar</button></div></div></div>`:'';
-  return `<div class="hhead"><div><h2 class="ajt">${docs.length?'Cuadrantes':'Bienvenido a VigiControl'}</h2>
+  return `<div class="row" style="margin-bottom:6px"><button data-act="portada">← Portada</button></div><div class="hhead"><div><h2 class="ajt">${docs.length?'Cuadrante individual':'Cuadrante individual'}</h2>
   ${docs.length?'':'<p class="hsub">Empieza creando tu primer año y empresa.</p>'}</div>
   ${docs.length?`<button class="hbtn" data-act="newtoggle">${ui.hnew?'Cerrar':'+ Crear año'}</button>`:''}</div>
   ${form}${docs.length?`<div class="hgrid">${cards}</div>`:''}${modal}`;
+}
+
+/* ---------- Portada y Cuadrante de servicio (v2) ---------- */
+function vPortada(){
+  return `<div class="portada"><h2 class="ptit">${BRAND}</h2><p class="hsub" style="text-align:center">Elige el tipo de cuadrante</p>
+  <div class="pbtns"><button class="pbig" data-act="mode" data-v="ind"><span class="pico">👤</span><b>Cuadrante individual</b><small>Cuadrante, horas pagadas y nómina de un trabajador</small></button>
+  <button class="pbig" data-act="mode" data-v="serv"><span class="pico">🛡️</span><b>Cuadrante de servicio</b><small>Cuadrante de un servicio completo</small></button></div></div>`;
+}
+const servLabel=v=>(v.nombre||'Sin nombre')+' · '+v.year;
+function vServ(){
+  const L=LIB.serv.slice().sort((a,b)=>(b.year-a.year)||String(a.nombre).localeCompare(String(b.nombre)));
+  const back=`<div class="row" style="margin-bottom:6px"><button data-act="portada">← Portada</button></div>`;
+  if(ui.sid){
+    const v=LIB.serv.find(x=>x.id===ui.sid);
+    if(v)return `<div class="row" style="margin-bottom:6px"><button data-act="sback">← Cuadrantes de servicio</button></div><div class="hhead"><div><h2 class="ajt">${esc(servLabel(v))}</h2><p class="hsub">Este apartado está en preparación.</p></div></div>`;
+    ui.sid=null;
+  }
+  const cards=L.map(v=>`<div class="hcard ${v.id===LIB.lastServ?'last':''}" role="button" tabindex="0" data-act="sopen" data-v="${v.id}" aria-label="Abrir ${esc(servLabel(v))}">
+    <div class="hl1"><span class="hy">${esc(v.year)}</span><span class="hline"></span><span class="hy2">AÑO</span></div>
+    <div class="hl2"><small>SERVICIO</small><b class="he">${esc(v.nombre||'Sin nombre')}</b>
+    <button class="pen" data-act="seditdoc" data-v="${v.id}" title="Editar o eliminar" aria-label="Editar o eliminar">${PENCIL}</button></div></div>`).join('');
+  const showForm=ui.snew||!L.length;
+  if(showForm&&!ui.sn)ui.sn={year:new Date().getFullYear(),nombre:''};
+  const sn=ui.sn||{};
+  const names=[...new Set(L.map(v=>v.nombre).filter(Boolean))];
+  const form=showForm?`<section class="dsec hnew"><div class="dh"><h3>Nuevo año / servicio</h3><p>Cada combinación de año y servicio tiene su propio cuadrante.</p></div>
+  <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="sn.year" data-t="num" value="${esc(sn.year)}"></label>
+  <label>Servicio<input type="text" list="servs" data-ui="sn.nombre" data-t="text" value="${esc(sn.nombre)}" placeholder="Nombre del servicio"></label></div>
+  <datalist id="servs">${names.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  <div class="row"><button class="on" data-act="screate">Crear</button>${L.length?'<button data-act="snewtoggle">Cancelar</button>':''}</div></section>`:'';
+  const ed=ui.esv;
+  const modal=ed?`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Editar año y servicio"><h3>Editar ficha</h3>
+  <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="esv.year" data-t="num" value="${esc(ed.year)}"></label>
+  <label>Servicio<input type="text" data-ui="esv.nombre" data-t="text" value="${esc(ed.nombre)}"></label></div>
+  <div class="row"><button class="on" data-act="sesave">Guardar</button><button data-act="secancel">Cancelar</button><button class="danger" data-act="sedel">🗑 Eliminar</button></div></div></div>`:'';
+  return `${back}<div class="hhead"><div><h2 class="ajt">Cuadrante de servicio</h2>${L.length?'':'<p class="hsub">Empieza creando tu primer año y servicio.</p>'}</div>
+  ${L.length?`<button class="hbtn" data-act="snewtoggle">${ui.snew?'Cerrar':'+ Crear año'}</button>`:''}</div>
+  ${form}${L.length?`<div class="hgrid">${cards}</div>`:''}${modal}`;
+}
+function servCreate(){
+  const sn=ui.sn||{},year=Math.round(+sn.year),nom=String(sn.nombre||'').trim();
+  if(!(year>=2000&&year<=2100)){alert('Escribe un año válido (por ejemplo 2027).');return;}
+  if(!nom){alert('Escribe el nombre del servicio.');return;}
+  if(LIB.serv.some(v=>v.year===year&&String(v.nombre).toLowerCase()===nom.toLowerCase())){alert('Ya existe «'+nom+' · '+year+'». Ábrelo desde la lista.');return;}
+  const id=newId();LIB.serv.push({id,year,nombre:nom});LIB.lastServ=id;ui.snew=false;ui.sn=null;ui.sid=id;save();render();
+}
+function servSaveEdit(){
+  const ed=ui.esv;if(!ed)return;const v=LIB.serv.find(x=>x.id===ed.id);if(!v){ui.esv=null;return;}
+  const year=Math.round(+ed.year),nom=String(ed.nombre||'').trim();
+  if(!(year>=2000&&year<=2100)){alert('Escribe un año válido (por ejemplo 2027).');return;}
+  if(!nom){alert('Escribe el nombre del servicio.');return;}
+  if(LIB.serv.some(x=>x!==v&&x.year===year&&String(x.nombre).toLowerCase()===nom.toLowerCase())){alert('Ya existe «'+nom+' · '+year+'».');return;}
+  v.year=year;v.nombre=nom;ui.esv=null;save();render();
+}
+function servDelete(id){
+  const v=LIB.serv.find(x=>x.id===id);if(!v)return false;
+  if(!confirm('¿Eliminar «'+servLabel(v)+'»?\n\nSe perderá todo su contenido. No se puede deshacer (haz antes una copia en Ajustes › Respaldo).'))return false;
+  LIB.serv=LIB.serv.filter(x=>x.id!==id);if(LIB.lastServ===id)LIB.lastServ=null;save();return true;
 }
 function saveEditDoc(){
   const ed=ui.edoc;if(!ed)return;const d=LIB.docs.find(x=>x.id===ed.id);if(!d){ui.edoc=null;return;}
@@ -956,7 +1019,8 @@ function renderHome(){
   const nav=document.getElementById('nav');if(nav)nav.innerHTML='';
   const g=document.getElementById('gear');if(g){g.hidden=false;g.classList.toggle('on',!!ui.homeAj);}
   const hb=document.getElementById('homebtn');if(hb)hb.hidden=true;
-  document.getElementById('main').innerHTML=ui.homeAj?`<div class="row"><button data-act="homeback">← Volver al inicio</button></div>`+vAjustes():vHome();
+  if(!Array.isArray(LIB.serv))LIB.serv=[];
+  document.getElementById('main').innerHTML=ui.homeAj?`<div class="row"><button data-act="homeback">← Volver al inicio</button></div>`+vAjustes():(ui.mode==='ind'?vHome():ui.mode==='serv'?vServ():vPortada());
   window.scrollTo(0,0);
   if(typeof updAcct==='function')updAcct();
 }
@@ -1829,7 +1893,17 @@ document.addEventListener('click',e=>{
     case 'ddt':ui.ddOpen=!ui.ddOpen;break;
     case 'ddp':ui.brush=v==='__none'?null:(v==='__del'?'':v);ui.ddOpen=false;break;
     case 'syncicon':if(cloud.st==='auth'&&typeof reconnect==='function'){reconnect();break}if(ui.view==='home')ui.homeAj=true;else ui.tab='ajustes';ui.ajOpen='cuenta';break;
-    case 'home':ui.view='home';ui.homeAj=false;ui.docId=null;ui.hnew=false;S=null;window.scrollTo(0,0);break;
+    case 'portada':ui.mode=null;ui.view='home';ui.homeAj=false;ui.docId=null;ui.hnew=false;ui.snew=false;ui.sid=null;S=null;window.scrollTo(0,0);break;
+    case 'mode':ui.mode=v;ui.hnew=false;ui.snew=false;ui.sid=null;window.scrollTo(0,0);break;
+    case 'sopen':ui.sid=v;LIB.lastServ=v;save();break;
+    case 'sback':ui.sid=null;break;
+    case 'snewtoggle':ui.snew=!ui.snew;if(ui.snew)ui.sn={year:new Date().getFullYear(),nombre:''};break;
+    case 'screate':servCreate();return;
+    case 'seditdoc':{const x=LIB.serv.find(q=>q.id===v);if(!x)return;ui.esv={id:v,year:x.year,nombre:x.nombre};break;}
+    case 'secancel':ui.esv=null;break;
+    case 'sesave':servSaveEdit();return;
+    case 'sedel':{const id=ui.esv&&ui.esv.id;if(id&&servDelete(id))ui.esv=null;else return;break;}
+    case 'home':ui.view='home';ui.mode='ind';ui.homeAj=false;ui.docId=null;ui.hnew=false;S=null;window.scrollTo(0,0);break;
     case 'homeback':ui.homeAj=false;break;
     case 'open':openDoc(v);break;
     case 'newtoggle':ui.hnew=!ui.hnew;if(ui.hnew)ui.nd=ndDefaults();break;
@@ -2056,7 +2130,7 @@ async function doGoogle(fromSettings){
 }
 function useLocal(){
   try{localStorage.setItem(LOCK,'1')}catch(e){}
-  adoptLegacy();loadLocal();document.getElementById('auth').hidden=true;ui.view='home';ui.homeAj=false;render();updAcct();
+  adoptLegacy();loadLocal();document.getElementById('auth').hidden=true;ui.view='home';ui.mode=null;ui.homeAj=false;render();updAcct();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-auth]');if(!b)return;e.preventDefault();if(b.dataset.auth==='google')doGoogle();});
 
@@ -2081,7 +2155,7 @@ function adoptLegacy(){
 async function startApp(){
   document.getElementById('auth').hidden=true;
   adoptLegacy();
-  const had=loadLocal();ui.view='home';ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
+  const had=loadLocal();ui.view='home';ui.mode=null;ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
   startPoll();
   if(had){render();updAcct();cloudPull();return;}      // hay copia local: se muestra al instante y se sincroniza por detrás
   document.getElementById('main').innerHTML='<p class="muted">Cargando tus datos…</p>';
@@ -2095,7 +2169,7 @@ async function doLogout(force,msg){
     if(cloud.ver!==cloud.synced&&!confirm('Hay cambios que no se han podido subir a Google Drive. Si sales ahora se perderán en este dispositivo. ¿Salir igualmente?'))return;
   }else if(!force&&session&&cloud.st==='auth'&&cloud.ver!==cloud.synced&&!confirm('Hay cambios sin subir a Google Drive (la sesión ha caducado). Si sales ahora se perderán en este dispositivo. ¿Salir igualmente?'))return;
   try{if(session)localStorage.removeItem(dkey());}catch(e){}
-  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);cloud.fileId=null;S=null;R=null;LIB={__v:2,docs:[],last:null};ui.view='home';ui.homeAj=false;ui.docId=null;
+  clearTimeout(cloud.timer);clearInterval(cloud.poll);saveSession(null);cloud.fileId=null;S=null;R=null;LIB={__v:2,docs:[],last:null,serv:[]};ui.mode=null;ui.view='home';ui.homeAj=false;ui.docId=null;
   showAuth(msg||'',!!force);
 }
 async function cloudBoot(){
