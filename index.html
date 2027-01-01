@@ -235,6 +235,7 @@ table.big td.rf{color:#d00000!important}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px;margin-bottom:24px}
 .hcard{display:flex;min-height:162px;background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:18px;overflow:hidden;cursor:pointer;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
 .hcard:hover,.hcard:focus{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(-2px);outline:0}.hcard.last{border-color:var(--ac);border-width:2px}
+.vhead{display:flex;align-items:center;gap:6px;padding-right:10px}.vhead .accb{flex:1}.vscard.acc.lock .form{opacity:.95}
 .accinfo{font-size:15px;line-height:1.75;margin:6px 16px 10px}.cp-low.solo{grid-template-columns:1fr}
 .vscard{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--card)}.vsh{margin-bottom:6px}
 .vsx{float:right;border:0;background:none;color:var(--mu);cursor:pointer;padding:0 2px}.vsx:hover{color:#c0392b}
@@ -820,7 +821,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.02.1',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.02.2',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1149,21 +1150,22 @@ function vSDatos(){
     <label>Horas de cómputo anual${inp('horasConvenio')}<em>Horas anuales del convenio (jornada completa)</em></label>
     <label>Logo · dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(S.empresa.logoUrl||'')}" placeholder="https://…/logo.png"></label>`,['year','horasConvenio']);
   let cards='';
-  for(let k=0;k<S.nvig;k++){const g=S.vigs[k],open=ui.vopen===k,nm=String(g.nombre||'').trim();
-    cards+=`<div class="vscard acc"><div class="accb ${open?'on':''}" role="button" tabindex="0" data-act="vacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> <b>VS ${k+1}</b> · ${nm?esc(nm):'<i class="muted">sin nombre</i>'}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}</div>`;
-    if(open)cards+=`<div class="form" style="padding:6px 16px 14px">
+  for(let k=0;k<S.nvig;k++){const g=S.vigs[k],open=ui.vopen===k,ed=open&&ui.vedit===k,nm=String(g.nombre||'').trim();
+    cards+=`<div class="vscard acc ${open&&!ed?'lock':''}"><div class="vhead"><div class="accb ${open?'on':''}" role="button" tabindex="0" data-act="vacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> <b>VS ${k+1}</b> · ${nm?esc(nm):'<i class="muted">sin nombre</i>'}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}</div>
+      <button class="ic" data-act="vedit" data-v="${k}" title="${ed?'Terminar edición':'Editar vigilante'}" aria-label="${ed?'Terminar edición':'Editar vigilante'}">${ed?'✔':'✎'}</button>
+      <button class="ic" data-act="vdel" data-v="${k}" title="Eliminar vigilante" aria-label="Eliminar vigilante">🗑</button></div>`;
+    if(open)cards+=`<fieldset class="fs" ${ed?'':'disabled'}><div class="form" style="padding:6px 16px 14px">
       <label>Nombre y apellidos${inp(`vigs.${k}.nombre`,{t:'text'})}</label>
       <label>TIP${inp(`vigs.${k}.tip`,{t:'text'})}</label>
       <label>% jornada<input type="number" step="any" data-p="vigs.${k}.pct" data-t="pct" value="${emptyV(g.pct)?'':g.pct*100}" placeholder="100"><em>Vacío = 100</em></label>
       <label class="dl" style="grid-column:1 / span 2">Inicio de contrato${dsel(`vigs.${k}.inicio`)}</label>
       <label class="dl" style="grid-column:3 / span 2">Fin de contrato${dsel(`vigs.${k}.fin`)}</label>
       <label>Vacaciones pendientes ${S.year-1}${inp(`vigs.${k}.vacPend`)}<em>Días</em></label>
-      <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label></div>`;
+      <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label></div></fieldset>`;
     cards+='</div>';
   }
-  const last=S.nvig-1,canDel=S.nvig>1&&!String(S.vigs[last].nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[last].turnos).length);
-  return nav+sec('Vigilantes',`Añade los vigilantes del servicio (hasta ${NVS}). El % de jornada vacío equivale a jornada completa.`,`<div style="grid-column:1/-1">${cards}</div>`,[])+
-   `<div class="row noprint" style="margin:8px 0">${S.nvig<NVS?'<button class="on" data-act="vsnew">+ Añadir vigilante</button>':''}${canDel?'<button data-act="vsdel">Quitar el último vacío</button>':''}</div>`;
+  return nav+`<section class="dsec"><div class="dh"><h3>Vigilantes</h3><p>Añade los vigilantes del servicio (hasta ${NVS}). Abre uno y pulsa ✎ para editarlo o 🗑 para eliminarlo. El % de jornada vacío equivale a jornada completa.</p></div>${cards||'<p class="muted" style="padding:0 16px 14px">Todavía no hay vigilantes.</p>'}</section>`+
+   `<div class="row noprint" style="margin:8px 0">${S.nvig<NVS?'<button class="on" data-act="vsnew">+ Añadir vigilante</button>':''}</div>`;
 }
 const TABS_S=[['cuadrante','C. Mensual',vSCuad],['cvs','Cómputo vigilante',vSVs],['sanual','Cómputo anual',vSAnual],['datos','Datos',vSDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 function saveEditDoc(){
@@ -2064,10 +2066,17 @@ document.addEventListener('click',e=>{
     case 'vsaddm':{const M=S.meses[ui.mes];if(!Array.isArray(M.vs))M.vs=[];if(!M.vs.includes(+v))M.vs.push(+v);save();break;}
     case 'vscopy':{const M=S.meses[ui.mes];const cur=monthVS(ui.mes);M.vs=cur.concat(monthVS(ui.mes-1).filter(k=>!cur.includes(k)));save();break;}
     case 'vsrm':{const k=+v,M=S.meses[ui.mes],has=Object.keys(M.servicios[k].turnos).length;if(has&&!confirm('Se borrarán los turnos de «'+S.vigs[k].nombre+'» en '+MESES[ui.mes]+'. ¿Continuar?'))return;M.servicios[k].turnos={};M.vs=(Array.isArray(M.vs)?M.vs:[]).filter(x=>x!==k);save();break;}
-    case 'vsnew':if(S.nvig<NVS){S.nvig++;ui.vopen=S.nvig-1;ui.cedit='d:Vigilantes';save();}break;
-    case 'vacc':ui.vopen=(ui.vopen===+v?null:+v);break;
-    case 'vsdel':{const k=S.nvig-1,g=S.vigs[k];if(S.nvig>1&&!String(g.nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[k].turnos).length)){S.nvig--;if(ui.vopen===k)ui.vopen=null;save();}break;}
-    case 'dssub':ui.dssub=v;ui.cedit=null;break;
+    case 'vsnew':if(S.nvig<NVS){S.nvig++;ui.vopen=S.nvig-1;ui.vedit=S.nvig-1;save();}break;
+    case 'vacc':ui.vopen=(ui.vopen===+v?null:+v);ui.vedit=null;break;
+    case 'vedit':ui.vopen=+v;ui.vedit=(ui.vedit===+v?null:+v);break;
+    case 'vdel':{const k=+v,g=S.vigs[k];if(!g)return;
+      const has=String(g.nombre||'').trim()||S.meses.some(m=>Object.keys(m.servicios[k].turnos).length);
+      if(has&&!confirm('¿Eliminar a «'+(String(g.nombre||'').trim()||'VS '+(k+1))+'»?\n\nSe borrarán sus datos y sus turnos de todos los meses. No se puede deshacer.'))return;
+      if(S.nvig<=1){S.vigs[k]=newVig();S.meses.forEach(m=>{m.servicios[k]={nombre:'',turnos:{}};m.vs=[];});}
+      else{S.vigs.splice(k,1);S.vigs.push(newVig());S.nvig--;
+        S.meses.forEach(m=>{m.servicios.splice(k,1);m.servicios.push({nombre:'',turnos:{}});if(Array.isArray(m.vs))m.vs=m.vs.filter(x=>x!==k).map(x=>x>k?x-1:x);});}
+      ui.vopen=null;ui.vedit=null;ui.vs=null;ui.sopen=null;save();break;}
+    case 'dssub':ui.dssub=v;ui.cedit=null;ui.vedit=null;break;
     case 'sacc':ui.sopen=(ui.sopen===+v?null:+v);break;
     case 'vsel':ui.vs=+v;break;case 'vsub':ui.vsub=v;break;
     case 'snewtoggle':ui.snew=!ui.snew;if(ui.snew)ui.sn={year:new Date().getFullYear(),nombre:''};break;
