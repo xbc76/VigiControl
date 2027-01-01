@@ -235,9 +235,10 @@ table.big td.rf{color:#d00000!important}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px;margin-bottom:24px}
 .hcard{display:flex;min-height:162px;background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:18px;overflow:hidden;cursor:pointer;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
 .hcard:hover,.hcard:focus{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(-2px);outline:0}.hcard.last{border-color:var(--ac);border-width:2px}
+.accinfo{font-size:15px;line-height:1.75;margin:6px 16px 10px}.cp-low.solo{grid-template-columns:1fr}
 .vscard{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--card)}.vsh{margin-bottom:6px}
 .vsx{float:right;border:0;background:none;color:var(--mu);cursor:pointer;padding:0 2px}.vsx:hover{color:#c0392b}
-.acc{padding:0}.accb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:16px;font-weight:700;padding:12px 16px;border:0;background:none;color:var(--tx);cursor:pointer;border-radius:12px}.accb.on{background:color-mix(in srgb,var(--ac) 12%,transparent)}.accb small{font-weight:400;color:var(--mu)}
+.acc{padding:0}.accb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:16px;font-weight:700;padding:12px 16px;border:0;background:none;color:var(--tx);cursor:pointer;border-radius:12px}.accb.on{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--tx)!important}.accb small{font-weight:400;color:var(--mu)}
 .acc .dh,.acc .scroll{margin:6px 16px 14px}
 .portada{max-width:900px;margin:48px auto 0;text-align:center}.ptit{margin:0 0 6px;font-size:54px;font-weight:800;letter-spacing:-1px}
 .pbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:36px}
@@ -819,7 +820,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.02.0',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.02.1',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1071,7 +1072,7 @@ function scuadPrint(i,ks){
     <tr class="g4">${cells(d=>o.tot[d]>0.005?fh(o.tot[d]):'')}</tr>`;
   });
   h+=`<tr class="tr"><td>Total</td>${days.map(d=>{const x=dd(d);return x?`<td class="${x.fest?'fe':''}">${fh(mm.tot[d])}</td>`:'<td class="na"></td>'}).join('')}<td>${fh(mm.AJ)}</td><td>${fh(mm.AK)}</td><td>${fh(mm.AL)}</td></tr></table>
-  <div class="cp-low"><div class="cp-obs"><span>Observaciones:</span><div>${esc(M.obs).replace(/\n/g,'<br>')}</div></div></div></div></div>`;
+  ${String(M.obs||'').trim()?`<div class="cp-low solo"><div class="cp-obs"><span>Observaciones:</span><div>${esc(M.obs).replace(/\n/g,'<br>')}</div></div></div>`:''}</div></div>`;
   return h;
 }
 function vSCuad(){
@@ -1122,7 +1123,11 @@ function vSAnual(){
       const Rv=compute(vsDoc(k)),c=Rv.cpm;
       const sum=f=>c.reduce((a,x,i)=>a+f(x,i),0);
       const row=(lab,cell,tot,cls)=>`<tr class="${cls||''}"><td class="l">${lab}</td>${c.map((x,i)=>`<td>${cell(x,i)}</td>`).join('')}<td class="tt">${tot}</td></tr>`;
-      h+=`<div class="dh"><p>${emptyV(g.pct)?'Jornada completa':'Jornada '+f2(g.pct*100,0)+'%'}${g.inicio?' · inicio '+fdateN(g.inicio):''}${g.fin?' · fin '+fdateN(g.fin):''} · Vacaciones: ${Rv.O4} días anuales, ${f2(num(g.vacPend),0)} pendientes del año anterior, ${Rv.vac.reduce((a,x)=>a+x.M,0)} disfrutadas, ${f2(Rv.vacFaltan,0)} por disfrutar${num(g.horasPend)?' · Horas pendientes '+(S.year-1)+': '+f2(num(g.horasPend)):''}</p></div>
+      h+=`<div class="accinfo"><div><b>Jornada:</b> ${emptyV(g.pct)?'completa':f2(g.pct*100,0)+'%'}</div>
+      ${g.inicio||g.fin?`<div><b>Contrato:</b> ${g.inicio?'desde el '+fdateN(g.inicio):''}${g.inicio&&g.fin?' · ':''}${g.fin?'hasta el '+fdateN(g.fin):''}</div>`:''}
+      <div><b>Vacaciones:</b> ${Rv.O4} días anuales · ${f2(num(g.vacPend),0)} pendientes del año anterior</div>
+      <div><b>Disfrutadas:</b> ${Rv.vac.reduce((a,x)=>a+x.M,0)} días · <b>por disfrutar:</b> ${f2(Rv.vacFaltan,0)} días</div>
+      ${num(g.horasPend)?`<div><b>Horas pendientes de ${S.year-1}:</b> ${f2(num(g.horasPend))} h</div>`:''}</div>
       <div class="scroll"><table class="t"><tr><th class="l"></th>${MESES.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Total</th></tr>
       ${row('Realizadas',(x,i)=>f2(Rv.mes[i].AJ),f2(sum((x,i)=>Rv.mes[i].AJ)))}
       <tr><td class="l">Otros servicios</td>${c.map((x,i)=>`<td>${inp(`vigs.${k}.otros.${i}`,{w:'4.8em'})}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(g.otros[i])))}</td></tr>
@@ -1144,15 +1149,17 @@ function vSDatos(){
     <label>Horas de cómputo anual${inp('horasConvenio')}<em>Horas anuales del convenio (jornada completa)</em></label>
     <label>Logo · dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(S.empresa.logoUrl||'')}" placeholder="https://…/logo.png"></label>`,['year','horasConvenio']);
   let cards='';
-  for(let k=0;k<S.nvig;k++){const g=S.vigs[k];
-    cards+=`<div class="vscard"><div class="vsh"><b>VS ${k+1}</b></div><div class="form">
+  for(let k=0;k<S.nvig;k++){const g=S.vigs[k],open=ui.vopen===k,nm=String(g.nombre||'').trim();
+    cards+=`<div class="vscard acc"><div class="accb ${open?'on':''}" role="button" tabindex="0" data-act="vacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> <b>VS ${k+1}</b> · ${nm?esc(nm):'<i class="muted">sin nombre</i>'}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}</div>`;
+    if(open)cards+=`<div class="form" style="padding:6px 16px 14px">
       <label>Nombre y apellidos${inp(`vigs.${k}.nombre`,{t:'text'})}</label>
       <label>TIP${inp(`vigs.${k}.tip`,{t:'text'})}</label>
       <label>% jornada<input type="number" step="any" data-p="vigs.${k}.pct" data-t="pct" value="${emptyV(g.pct)?'':g.pct*100}" placeholder="100"><em>Vacío = 100</em></label>
       <label class="dl" style="grid-column:1 / span 2">Inicio de contrato${dsel(`vigs.${k}.inicio`)}</label>
       <label class="dl" style="grid-column:3 / span 2">Fin de contrato${dsel(`vigs.${k}.fin`)}</label>
       <label>Vacaciones pendientes ${S.year-1}${inp(`vigs.${k}.vacPend`)}<em>Días</em></label>
-      <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label></div></div>`;
+      <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label></div>`;
+    cards+='</div>';
   }
   const last=S.nvig-1,canDel=S.nvig>1&&!String(S.vigs[last].nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[last].turnos).length);
   return nav+sec('Vigilantes',`Añade los vigilantes del servicio (hasta ${NVS}). El % de jornada vacío equivale a jornada completa.`,`<div style="grid-column:1/-1">${cards}</div>`,[])+
@@ -1255,7 +1262,7 @@ const CORNER='<div class="cdg"><span class="cdd">Días</span><span class="cdm">M
 function pHead(){
   const T=S.trabajador,E=S.empresa,lg=E.logoData||E.logoUrl;
   const nm=String(T.nombre||'').trim(),tp=String(T.tip||'').trim();
-  return `<div class="phead"><div class="phl"><div class="ptitle">Cuadrante anual (${S.year})</div>${(nm||tp)?`<div class="pwk">${nm?`<span>VS: <b>${esc(nm)}</b></span>`:''}${tp?`<span>TIP: <b>${esc(tp)}</b></span>`:''}</div>`:''}</div>${lg?`<img class="plogo" src="${esc(lg)}" alt="">`:''}</div>`;
+  return `<div class="phead"><div class="phl"><div class="ptitle">Cuadrante anual (${S.year})</div>${(nm||tp)?`<div class="pwk">${nm?`<span>VS: <b>${esc(nm)}</b></span>`:''}${tp?`<span>TIP: <b>${esc(tp)}</b></span>`:''}</div>`:''}${num(S.horasPrev)?`<div class="pwk"><span>Horas pendientes de ${S.year-1}: <b>${f2(num(S.horasPrev))} h</b></span></div>`:''}</div>${lg?`<img class="plogo" src="${esc(lg)}" alt="">`:''}</div>`;
 }
 function vCanual(){
   const sub=ui.csub||'cpm';
@@ -2057,8 +2064,9 @@ document.addEventListener('click',e=>{
     case 'vsaddm':{const M=S.meses[ui.mes];if(!Array.isArray(M.vs))M.vs=[];if(!M.vs.includes(+v))M.vs.push(+v);save();break;}
     case 'vscopy':{const M=S.meses[ui.mes];const cur=monthVS(ui.mes);M.vs=cur.concat(monthVS(ui.mes-1).filter(k=>!cur.includes(k)));save();break;}
     case 'vsrm':{const k=+v,M=S.meses[ui.mes],has=Object.keys(M.servicios[k].turnos).length;if(has&&!confirm('Se borrarán los turnos de «'+S.vigs[k].nombre+'» en '+MESES[ui.mes]+'. ¿Continuar?'))return;M.servicios[k].turnos={};M.vs=(Array.isArray(M.vs)?M.vs:[]).filter(x=>x!==k);save();break;}
-    case 'vsnew':if(S.nvig<NVS){S.nvig++;ui.cedit='d:Vigilantes';save();}break;
-    case 'vsdel':{const k=S.nvig-1,g=S.vigs[k];if(S.nvig>1&&!String(g.nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[k].turnos).length)){S.nvig--;save();}break;}
+    case 'vsnew':if(S.nvig<NVS){S.nvig++;ui.vopen=S.nvig-1;ui.cedit='d:Vigilantes';save();}break;
+    case 'vacc':ui.vopen=(ui.vopen===+v?null:+v);break;
+    case 'vsdel':{const k=S.nvig-1,g=S.vigs[k];if(S.nvig>1&&!String(g.nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[k].turnos).length)){S.nvig--;if(ui.vopen===k)ui.vopen=null;save();}break;}
     case 'dssub':ui.dssub=v;ui.cedit=null;break;
     case 'sacc':ui.sopen=(ui.sopen===+v?null:+v);break;
     case 'vsel':ui.vs=+v;break;case 'vsub':ui.vsub=v;break;
