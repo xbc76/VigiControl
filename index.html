@@ -245,6 +245,8 @@ table.big td.rf{color:#d00000!important}
 .pbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:36px}
 .pbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:28px;background:var(--card);border:2px solid color-mix(in srgb,var(--ac) 30%,var(--bd));border-radius:22px;color:var(--tx);cursor:pointer;transition:.15s}
 .pbig:hover,.pbig:focus{border-color:var(--ac);box-shadow:0 8px 26px rgba(0,0,0,.15);transform:translateY(-3px);outline:0}
+.eqrows td,.eqrows th{height:40px;padding-top:0!important;padding-bottom:0!important;white-space:nowrap;vertical-align:middle}.eqrows td.l small{font-weight:400}
+.pbtns.p3 .pbig,.pbtns.p3 .pbig b{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}.pbtns.p3 .pbig b{font-size:20px}
 .portada.pwide{max-width:1100px;width:100%}.pbtns.p3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:840px;margin:36px auto 0}.pbtns.p3 .pbig{min-height:400px;padding:22px 16px}.pbtns.p3 .pbig b{font-size:22px;text-align:center}.pbtns.p3 .pbig small{max-width:200px}@media(max-width:760px){.pbtns.p3{grid-template-columns:1fr}.pbtns.p3 .pbig{min-height:200px}}
 .pbig .pico{font-size:54px;line-height:1}.pbig b{font-size:26px}.pbig small{white-space:normal;text-align:center;line-height:1.35;font-size:14px;color:var(--mu);font-weight:400;max-width:260px}
 .hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
@@ -822,7 +824,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.01.0',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.01.1',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -970,7 +972,7 @@ function vsDocOf(s,k,noOtros){
 const vsDoc=k=>vsDocOf(S,k);
 function withDoc(vd,fn){const s0=S,r0=R;S=vd;try{R=compute(vd);return fn();}finally{S=s0;R=r0;}}
 const vsNamed=()=>S.vigs.map((g,k)=>k).filter(k=>String(S.vigs[k].nombre||'').trim());
-const vigMiss=()=>S.vigs.slice(0,S.nvig).some(g=>!vnamed(g)||!String(g.tip||'').trim());
+const vigMiss=()=>S.vigs.slice(0,S.nvig).some(g=>!vnamed(g)||!String(g.tip||'').trim()||emptyV(g.antig));
 const servMiss=()=>emptyV(S.horasConvenio)||!vsNamed().length||vigMiss();
 function loadLocal(){
   let t=null,o=null,had=false;try{t=localStorage.getItem(dkey())}catch(e){}
@@ -1227,14 +1229,14 @@ function vSAnual(){
       ${oa.some(v=>v)?`<div><b>Otros servicios:</b> se suman solas las horas que hace en los otros servicios de la empresa</div>`:''}
       <div><b>Disfrutadas:</b> ${Rv.vac.reduce((a,x)=>a+x.M,0)} días · <b>por disfrutar:</b> ${f2(Rv.vacFaltan,0)} días</div>
       ${num(g.horasPend)?`<div><b>Horas pendientes de ${S.year-1}:</b> ${f2(num(g.horasPend))} h</div>`:''}</div>
-      <div class="scroll"><table class="t"><tr><th class="l"></th>${MESES.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Total</th></tr>
+      <div class="scroll"><table class="t eqrows"><tr><th class="l"></th>${MESES.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Total</th></tr>
       ${row('Realizadas',(x,i)=>f2(Rv.mes[i].AJ),f2(sum((x,i)=>Rv.mes[i].AJ)))}
-      <tr><td class="l" title="Horas del mismo vigilante en otros servicios de la empresa (automático)">Otros servicios</td>${oa.map(v=>`<td>${v?f2(v):''}</td>`).join('')}<td class="tt">${f2(oa.reduce((a,v)=>a+v,0))}</td></tr>
+      <tr><td class="l" title="Horas del mismo vigilante en otros servicios de la empresa (automático)">Otros servicios</td>${oa.map(v=>`<td>${f2(v)}</td>`).join('')}<td class="tt">${f2(oa.reduce((a,v)=>a+v,0))}</td></tr>
       ${row('Total',x=>f2(x.AH),f2(sum(x=>x.AH)),'tot')}
       ${row('Cómputo',x=>f2(x.AI),'')}
       ${row('Horas extra',x=>`<span class="${dcls(x.AJ)}">${f2(x.AJ)}</span>`,'')}
-      <tr><td class="l">Pagadas<br><small class="muted">se rellenan en Cuadrante individual › Horas pagadas</small></td>${c.map((x,i)=>`<td>${num(hpv[i].extra)?f2(num(hpv[i].extra)):''}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(hpv[i].extra)))}</td></tr>
-      ${row('Horas extra acumuladas',x=>`<span class="${dcls(x.AL)}">${f2(x.AL)}</span>`,`<b>${f2((c.filter(x=>x.AH!==0).pop()||c[11]).AL)}</b>`)}
+      <tr><td class="l">Pagadas <small class="muted">(se rellenan en Cuadrante individual › Horas pagadas)</small></td>${c.map((x,i)=>`<td>${f2(num(hpv[i].extra))}</td>`).join('')}<td class="tt"></td></tr>
+      ${row('Horas extra acumuladas',x=>`<span class="${dcls(x.AL)}">${f2(x.AL)}</span>`,`<b>${f2((c.filter(x=>x.AH!==0).pop()||c[11]).AL)}</b>`,'tot')}
       </table></div>`;
     }
     h+='</section>';
@@ -1249,7 +1251,7 @@ function vSDatos(){
     <div class="stat ${emptyV(S.horasConvenio)?'hi':''}"><span>Horas de cómputo anual</span><b>${emptyV(S.horasConvenio)?'Falta rellenarlas':f2(num(S.horasConvenio))+' h'}</b><em>Se rellenan en Datos de la empresa</em></div>`);
   let cards='';
   for(let k=0;k<S.nvig;k++){const g=S.vigs[k],open=ui.vopen===k,ed=open&&ui.vedit===k,nm=String(g.nombre||'').trim();
-    cards+=`<div class="vscard acc ${open&&!ed?'lock':''}"><div class="vhead"><div class="accb ${open?'on':''}" role="button" tabindex="0" data-act="vacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> <b>VS ${k+1}</b> · ${nm?esc(nm):'<i class="muted">sin nombre</i>'}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}${(!nm||!tipOf(k))?DOT:''}</div>
+    cards+=`<div class="vscard acc ${open&&!ed?'lock':''}"><div class="vhead"><div class="accb ${open?'on':''}" role="button" tabindex="0" data-act="vacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> <b>VS ${k+1}</b> · ${nm?esc(nm):'<i class="muted">sin nombre</i>'}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}${(!nm||!tipOf(k)||emptyV(g.antig))?DOT:''}</div>
       <button class="ic" data-act="vedit" data-v="${k}" title="${ed?'Terminar edición':'Editar vigilante'}" aria-label="${ed?'Terminar edición':'Editar vigilante'}">${ed?'✔':'✎'}</button>
       <button class="ic" data-act="vdel" data-v="${k}" title="Eliminar vigilante" aria-label="Eliminar vigilante">🗑</button></div>`;
     if(open)cards+=`<fieldset class="fs" ${ed?'':'disabled'}><div class="form" style="padding:6px 16px 14px">
@@ -1258,7 +1260,7 @@ function vSDatos(){
       <label>% jornada<input type="number" step="any" data-p="vigs.${k}.pct" data-t="pct" value="${emptyV(g.pct)?'':g.pct*100}" placeholder="100"><em>Vacío = 100</em></label>
       <label class="dl" style="grid-column:1 / span 2">Inicio de contrato${dsel(`vigs.${k}.inicio`)}</label>
       <label class="dl" style="grid-column:3 / span 2">Fin de contrato${dsel(`vigs.${k}.fin`)}</label>
-      <label class="dl" style="grid-column:1 / span 2">Fecha de antigüedad${dsel(`vigs.${k}.antig`)}</label>
+      <label class="dl" style="grid-column:1 / span 2">Fecha de antigüedad${dsel(`vigs.${k}.antig`)}<em>Obligatorio</em></label>
       <label>Vacaciones pendientes ${S.year-1}${inp(`vigs.${k}.vacPend`)}<em>Días</em></label>
       <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label>
       <p class="muted" style="grid-column:1 / -1;margin:0">Jornada, fechas y pendientes se comparten con los otros servicios donde esté este vigilante (mismo nombre y TIP).</p></div></fieldset>`;
@@ -1315,7 +1317,7 @@ function fdate(dt){return dt?`${dt.getUTCDate()} ${MS3[dt.getUTCMonth()]} ${dt.g
 
 /* ---------- campos obligatorios, fechas y utilidades nuevas ---------- */
 const emptyV=v=>v===null||v===undefined||v===''||(typeof v==='number'&&isNaN(v));
-const REQRE=/^(year|trabajador\.nombre|pctContrato|horasConvenio|antiguedad|mei|salarial\.\d+\.v|nomina\.irpf|nomina\.tipos\.(cc|form|desempleo|he)|nomina\.empresa\.(cc|mei|at|des|fp|fogasa|he))$/;
+const REQRE=/^(year|vigs\.\d+\.antig|trabajador\.nombre|pctContrato|horasConvenio|antiguedad|mei|salarial\.\d+\.v|nomina\.irpf|nomina\.tipos\.(cc|form|desempleo|he)|nomina\.empresa\.(cc|mei|at|des|fp|fogasa|he))$/;
 function reqPaths(){
   if(S.tipo==='emp')return {contrato:['year','horasConvenio'],salario:S.salarial.map((x,i)=>`salarial.${i}.v`),nomina:['mei'].concat(['cc','form','desempleo','he'].map(k=>'nomina.tipos.'+k),['cc','mei','at','des','fp','fogasa','he'].map(k=>'nomina.empresa.'+k))};
   if(S.tipo==='ind')return {nomina:['nomina.irpf']};
