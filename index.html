@@ -235,6 +235,10 @@ table.big td.rf{color:#d00000!important}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:18px;margin-bottom:24px}
 .hcard{display:flex;min-height:162px;background:var(--card);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:18px;overflow:hidden;cursor:pointer;color:var(--tx);transition:transform .12s,box-shadow .12s,border-color .12s}
 .hcard:hover,.hcard:focus{border-color:var(--ac);box-shadow:0 6px 20px rgba(0,0,0,.12);transform:translateY(-2px);outline:0}.hcard.last{border-color:var(--ac);border-width:2px}
+.vscard{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--card)}.vsh{margin-bottom:6px}
+.vsx{float:right;border:0;background:none;color:var(--mu);cursor:pointer;padding:0 2px}.vsx:hover{color:#c0392b}
+.acc{padding:0}.accb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-size:16px;font-weight:700;padding:12px 16px;border:0;background:none;color:var(--tx);cursor:pointer;border-radius:12px}.accb.on{background:color-mix(in srgb,var(--ac) 12%,transparent)}.accb small{font-weight:400;color:var(--mu)}
+.acc .dh,.acc .scroll{margin:6px 16px 14px}
 .portada{max-width:900px;margin:48px auto 0;text-align:center}.ptit{margin:0 0 6px;font-size:54px;font-weight:800;letter-spacing:-1px}
 .pbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:36px}
 .pbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:28px;background:var(--card);border:2px solid color-mix(in srgb,var(--ac) 30%,var(--bd));border-radius:22px;color:var(--tx);cursor:pointer;transition:.15s}
@@ -589,14 +593,16 @@ function compute(S){
 
   /* ---- Cómputo por mes + horas pagadas ---- */
   const hp=S.horasPagadas;
-  R.cpm=[];let ALprev=0;
+  R.cpm=[];let ALprev=0;const hPrev=num(S.horasPrev);let carry=hPrev;
   for(let i=0;i<12;i++){
     const mm=R.mes[i];
     const AH=mm.tot.reduce((a,b)=>a+b,0)+num(S.otros&&S.otros[i]);
     const AI=datos[i].V;
     const AJ=AH===0?0:AH-AI;
     const AK=num(hp[i].extra);
-    const AL=(i===0?(AH===0?0:AJ):(AH===0?0:AJ+ALprev))-AK;
+    let AL;
+    if(AH===0)AL=(i===0?0:0)-AK;
+    else{AL=(i===0?AJ:AJ+ALprev)+carry-AK;carry=0;}
     ALprev=AL;
     const vacD=[],prD=[],bjD=[];
     for(let d=1;d<=mm.nd;d++){const t=mm.tot[d];
@@ -604,9 +610,9 @@ function compute(S){
     R.cpm.push({AH,AI,AJ,AK,AL,vacD,prD,bjD,
       vac:vacD.reduce((a,b)=>a+(b||0),0),pr:prD.reduce((a,b)=>a+(b||0),0),bj:bjD.reduce((a,b)=>a+(b||0),0)});
   }
-  R.horasExtraAnual=R.cpm.reduce((a,c)=>a+c.AJ,0)-R.cpm.reduce((a,c)=>a+c.AK,0);
+  R.horasExtraAnual=R.cpm.reduce((a,c)=>a+c.AJ,0)-R.cpm.reduce((a,c)=>a+c.AK,0)+hPrev;
 
-  R.hp=[];let G=0,K=0,O=0;
+  R.hp=[];let G=hPrev,K=0,O=0;
   for(let i=0;i<12;i++){
     const D=R.cpm[i].AJ,E=num(hp[i].extra);
     const prS=num(hp[i].precio)||num(S.precioSobre)||9;const T=hp[i].sobre?num(hp[i].sobre)/prS:0;
@@ -647,7 +653,7 @@ function compute(S){
     }
     const AI=R.cpm[i].AK;
     let AJv;
-    if(i===0)AJv=AH-AI-R.horasAnuales;   // lo máximo que puede salir en negativo son las horas a realizar en el año
+    if(i===0)AJv=AH-AI-R.horasAnuales-hPrev;   // lo máximo que puede salir en negativo son las horas a realizar en el año
     else AJv=AH===0?AJprev:(AJprev+AH-AI);
     AJprev=AJv;
     R.cpa.push({row,AH,AI,AJ:AJv,prev});
@@ -813,7 +819,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.01.0',updated:'2026-12-31'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'2.02.0',updated:'2026-12-31'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -857,11 +863,13 @@ function normalizeAll(){
 const indDocs=()=>LIB.docs.filter(d=>d.S.tipo!=='serv');
 const servDocs=()=>LIB.docs.filter(d=>d.S.tipo==='serv');
 const NVS=10;
-const newVig=()=>({nombre:'',pct:null,inicio:'',fin:null,vacPend:0,otros:Array(12).fill(null),vacPag:Array(12).fill(null),hp:Array.from({length:12},()=>({extra:null,noc:null,nocAnt:null,fes:null,fesAnt:null,sobre:null,sobreFecha:'',precio:null}))});
+const newVig=()=>({nombre:'',tip:'',horasPend:null,pct:null,inicio:'',fin:null,vacPend:0,otros:Array(12).fill(null),vacPag:Array(12).fill(null),hp:Array.from({length:12},()=>({extra:null,noc:null,nocAnt:null,fes:null,fesAnt:null,sobre:null,sobreFecha:'',precio:null}))});
 function ensureServ(s){
   s.tipo='serv';if(!Array.isArray(s.vigs))s.vigs=[];
   while(s.vigs.length<NVS)s.vigs.push(newVig());
   s.vigs.forEach(g=>{const n=newVig();for(const k in n)if(g[k]===undefined)g[k]=n[k];});
+  let last=0;s.vigs.forEach((g,k)=>{if(String(g.nombre||'').trim()||(s.meses||[]).some(m=>m.servicios[k]&&Object.keys(m.servicios[k].turnos||{}).length))last=k+1;});
+  if(!(s.nvig>=1))s.nvig=Math.max(1,last);s.nvig=Math.min(NVS,Math.max(s.nvig,last));
   (s.meses||[]).forEach(m=>{while(m.servicios.length<NVS)m.servicios.push({nombre:'',turnos:{}});});
 }
 function newServDoc(year,nombre){const s=clone(BLANK);s.year=year;s.empresa=s.empresa||{};s.empresa.nombre=nombre;delete s.__modified;ensureServ(s);return s;}
@@ -869,7 +877,7 @@ function vsDoc(k){
   const g=S.vigs[k];
   return Object.assign({},S,{tipo:'vs',pctContrato:emptyV(g.pct)?null:g.pct,inicioContrato:g.inicio||'',finContrato:g.fin||null,vacPendientesAnt:num(g.vacPend),
     horasPagadas:g.hp,vacPagadas:g.vacPag,otros:g.otros,meses:S.meses.map(m=>({servicios:[m.servicios[k]],obs:''})),
-    trabajador:Object.assign({},S.trabajador,{nombre:g.nombre,tip:''})});
+    horasPrev:num(g.horasPend),trabajador:Object.assign({},S.trabajador,{nombre:g.nombre,tip:g.tip||''})});
 }
 function withDoc(vd,fn){const s0=S,r0=R;S=vd;try{R=compute(vd);return fn();}finally{S=s0;R=r0;}}
 const vsNamed=()=>S.vigs.map((g,k)=>k).filter(k=>String(S.vigs[k].nombre||'').trim());
@@ -963,7 +971,7 @@ function vHome(){
   <div class="form"><label>Año<input type="number" min="2000" max="2100" data-ui="edoc.year" data-t="num" value="${esc(ed.year)}"></label>
   <label>Empresa<input type="text" data-ui="edoc.empresa" data-t="text" value="${esc(ed.empresa)}"></label></div>
   <div class="row"><button class="on" data-act="edsave">Guardar</button><button data-act="edcancel">Cancelar</button><button class="danger" data-act="edel">🗑 Eliminar</button></div></div></div>`:'';
-  return `<div class="row" style="margin-bottom:6px"><button data-act="portada">← Portada</button></div><div class="hhead"><div><h2 class="ajt">${docs.length?'Cuadrante individual':'Cuadrante individual'}</h2>
+  return `<div class="hhead"><div><h2 class="ajt">${docs.length?'Cuadrante individual':'Cuadrante individual'}</h2>
   ${docs.length?'':'<p class="hsub">Empieza creando tu primer año y empresa.</p>'}</div>
   ${docs.length?`<button class="hbtn" data-act="newtoggle">${ui.hnew?'Cerrar':'+ Crear año'}</button>`:''}</div>
   ${form}${docs.length?`<div class="hgrid">${cards}</div>`:''}${modal}`;
@@ -978,7 +986,7 @@ function vPortada(){
 const servLabel=v=>(v.nombre||'Sin nombre')+' · '+v.year;
 function vServ(){
   const L=servDocs().sort((a,b)=>(b.S.year-a.S.year)||empName(a.S).localeCompare(empName(b.S)));
-  const back=`<div class="row" style="margin-bottom:6px"><button data-act="portada">← Portada</button></div>`;
+  const back='';
   const cards=L.map(d=>`<div class="hcard ${d.id===LIB.last?'last':''}" role="button" tabindex="0" data-act="open" data-v="${d.id}" aria-label="Abrir ${esc(docLabel(d.S))}">
     <div class="hl1"><span class="hy">${esc(d.S.year)}</span><span class="hline"></span><span class="hy2">AÑO</span></div>
     <div class="hl2"><small>SERVICIO</small><b class="he">${esc(empName(d.S)||'Sin nombre')}</b>
@@ -1020,13 +1028,24 @@ function servSaveEdit(){
 function servDelete(id){return deleteDoc(id);}
 
 /* ---------- Cuadrante de servicio: vistas ---------- */
+function svMm(i,ks){
+  const base=R.mes[i],nd=base.nd,tot=Array(nd+1).fill(0),svc={};let AJ=0,AK=0,AL=0,IJ=0;
+  ks.forEach(k=>{const x=compute(vsDoc(k)).mes[i].svc[0];svc[k]=x;for(let d=1;d<=nd;d++)tot[d]+=x.tot[d];AJ+=x.AJ;AK+=x.AK;AL+=x.AL;IJ+=x.IJ;});
+  return Object.assign({},base,{tot,AJ,AK,AL,IJ,svc});
+}
+function monthVS(i){
+  const M=S.meses[i];const base=(Array.isArray(M.vs)?M.vs:[]).filter(k=>S.vigs[k]&&String(S.vigs[k].nombre||'').trim());
+  const extra=vsNamed().filter(k=>!base.includes(k)&&Object.keys(M.servicios[k].turnos).length);
+  return base.concat(extra).sort((a,b)=>a-b);
+}
+const tipOf=k=>String(S.vigs[k].tip||'').trim();
 function scuadTable(i,ks){
-  const mm=R.mes[i];
+  const mm=svMm(i,ks);
   const head=`<tr><th class="l sticky">Vigilante</th>${mm.dias.map(d=>`<th class="${d.fest?'fe':''}"><small>${DL[d.w-1]}</small><br>${d.d}</th>`).join('')}<th>Horas</th><th>Noct.</th><th>Fest.</th><th>Vac.</th></tr>`;
   let rows='';
   ks.forEach(k=>{
     const o=mm.svc[k];
-    rows+=`<tr><td class="l sticky svn"><b>${esc(S.vigs[k].nombre)}</b></td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${inp(`meses.${i}.servicios.${k}.turnos.${d.d}`,{t:'text',cls:'cell',list:'codes'})}</td>`).join('')}<td rowspan="4" class="tt">${f2(o.AJ)}</td><td rowspan="4" class="tt">${f2(o.AK,0)}</td><td rowspan="4" class="tt">${f2(o.AL,0)}</td><td rowspan="4" class="tt">${o.IJ||''}</td></tr>
+    rows+=`<tr><td class="l sticky svn"><b>${esc(S.vigs[k].nombre)}</b>${tipOf(k)?`<br><small>TIP: ${esc(tipOf(k))}</small>`:''}<button class="vsx noprint" data-act="vsrm" data-v="${k}" title="Quitar del mes" aria-label="Quitar del mes">✕</button></td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${inp(`meses.${i}.servicios.${k}.turnos.${d.d}`,{t:'text',cls:'cell',list:'codes'})}</td>`).join('')}<td rowspan="4" class="tt">${f2(o.AJ)}</td><td rowspan="4" class="tt">${f2(o.AK,0)}</td><td rowspan="4" class="tt">${f2(o.AL,0)}</td><td rowspan="4" class="tt">${o.IJ||''}</td></tr>
     <tr class="hr tmr"><td class="l sticky">inicio</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.ini[d.d])}</td>`).join('')}</tr>
     <tr class="hr tmr"><td class="l sticky">fin</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.fin[d.d])}</td>`).join('')}</tr>
     <tr class="hr"><td class="l sticky">horas</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${h1(o.tot[d.d])}</td>`).join('')}</tr>`;
@@ -1035,7 +1054,7 @@ function scuadTable(i,ks){
   return `<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
 }
 function scuadPrint(i,ks){
-  const mm=R.mes[i],M=S.meses[i];
+  const mm=svMm(i,ks),M=S.meses[i];
   const days=Array.from({length:31},(_,k)=>k+1);
   const dd=d=>d<=mm.nd?mm.dias[d-1]:null;
   const lg=S.empresa.logoData||S.empresa.logoUrl;
@@ -1046,7 +1065,7 @@ function scuadPrint(i,ks){
   ks.forEach(k=>{
     const sv=M.servicios[k],o=mm.svc[k];
     const cells=(fn)=>days.map(d=>{const x=dd(d);return x?`<td class="${x.fest?'fe':''}">${fn(d)}</td>`:'<td class="na"></td>'}).join('');
-    h+=`<tr class="g1"><td class="sv" rowspan="4">${esc(S.vigs[k].nombre)}</td>${cells(d=>esc(sv.turnos[d]||''))}<td class="tv" rowspan="4">${fh(o.AJ)}</td><td class="tv" rowspan="4">${fh(o.AK)}</td><td class="tv" rowspan="4">${fh(o.AL)}</td></tr>
+    h+=`<tr class="g1"><td class="sv" rowspan="4">${esc(S.vigs[k].nombre)}${tipOf(k)?`<br><small>TIP: ${esc(tipOf(k))}</small>`:''}</td>${cells(d=>esc(sv.turnos[d]||''))}<td class="tv" rowspan="4">${fh(o.AJ)}</td><td class="tv" rowspan="4">${fh(o.AK)}</td><td class="tv" rowspan="4">${fh(o.AL)}</td></tr>
     <tr class="g2">${cells(d=>tm(o.ini[d]).replace(/^0/,''))}</tr>
     <tr class="g3">${cells(d=>tm(o.fin[d]).replace(/^0/,''))}</tr>
     <tr class="g4">${cells(d=>o.tot[d]>0.005?fh(o.tot[d]):'')}</tr>`;
@@ -1056,10 +1075,14 @@ function scuadPrint(i,ks){
   return h;
 }
 function vSCuad(){
-  const i=ui.mes,M=S.meses[i],ks=vsNamed();
+  const i=ui.mes,M=S.meses[i],named=vsNamed(),ks=monthVS(i);
   const codes=S.turnos.filter(t=>t.code).map(t=>t.code).concat(S.especiales.filter(e=>e.code).map(e=>e.code));
   let h=`<div class="mtabs">${MESES.map((n,k)=>`<button class="${k===i?'on':''}" data-act="mes" data-v="${k}">${n.slice(0,3)}</button>`).join('')}<button class="pr" data-act="print">🖨 Imprimir mes</button></div>`;
-  if(!ks.length)return h+`<div class="panel"><b>Todavía no hay vigilantes.</b> Añádelos en <i>Datos › Vigilantes</i> para poder rellenar el cuadrante.</div>`;
+  if(!named.length)return h+`<div class="panel"><b>Todavía no hay vigilantes.</b> Añádelos en <i>Datos › Vigilantes</i> para poder rellenar el cuadrante.</div>`;
+  const avail=named.filter(k=>!ks.includes(k));
+  const prevVS=i>0?monthVS(i-1).filter(k=>!ks.includes(k)):[];
+  h+=`<div class="panel row noprint"><b>Vigilantes de ${MESES[i].toLowerCase()}:</b>${avail.map(k=>`<button data-act="vsaddm" data-v="${k}">+ ${esc(S.vigs[k].nombre)}</button>`).join('')}${prevVS.length?`<button data-act="vscopy">Copiar del mes anterior</button>`:''}${avail.length?'':'<span class="muted">Ya están todos los vigilantes.</span>'}</div>`;
+  if(!ks.length)return h+`<div class="panel muted">Añade los vigilantes que trabajan este mes con los botones de arriba.</div>`;
   h+=`<div class="brush noprint"><span class="chk">Turnos:&nbsp;${brushDD()}</span>${ui.brush!==null?`<span class="muted">Pulsa las casillas para poner ${ui.brush===''?'«borrar»':'«'+esc(ui.brush)+'»'}.</span><button data-act="brush" data-v="__off">✕ Quitar selección</button>`:''}</div>
   <datalist id="codes">${codes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <div class="noprint">${scuadTable(i,ks)}<div class="grid2"><div class="panel"><h3>Observaciones</h3><textarea data-p="meses.${i}.obs" data-t="text" rows="5">${esc(M.obs)}</textarea></div></div></div><div class="printonly pl-land">${scuadPrint(i,ks)}</div>`;
@@ -1075,9 +1098,10 @@ function vSVs(){
   const chips=vsChips(ks),k=ui.vs,sub=ui.vsub||'cpm';
   const subs=[['cpm','Cómputo mensual'],['cpa','Cómputo anual'],['vac','Vacaciones']];
   const nav=`<div class="subnav noprint">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="vsub" data-v="${x[0]}">${x[1]}</button>`).join('')}${sub==='vac'?'':'<button class="pr" data-act="print" style="margin-left:auto">🖨 Imprimir</button>'}</div>`;
+  const hpn=num(S.vigs[k].horasPend)?`<p class="muted noprint">Horas pendientes de ${S.year-1}: <b>${f2(num(S.vigs[k].horasPend))}</b> (incluidas en la diferencia acumulada).</p>`:'';
   if(sub==='vac')return chips+nav+vSVac(k);
   const body=withDoc(vsDoc(k),()=>sub==='cpm'?wrapLand('Cómputo mensual',vCpm()):wrapLand('Cómputo anual',vCpa()));
-  return chips+nav+body;
+  return chips+nav+hpn+body;
 }
 function vSVac(k){
   const Rv=compute(vsDoc(k)),g=S.vigs[k];
@@ -1090,34 +1114,49 @@ function vSVac(k){
 }
 function vSAnual(){
   const ks=vsNamed();if(!ks.length)return NOVS;
-  let h=`<h2>Cómputo anual ${S.year} · ${esc(S.empresa.nombre)}</h2>`;
+  let h=`<h2>Cómputo anual ${S.year} · ${esc(S.empresa.nombre)}</h2><p class="muted">Pulsa un vigilante para ver sus datos. Solo se despliega uno a la vez.</p>`;
   ks.forEach(k=>{
-    const g=S.vigs[k],Rv=compute(vsDoc(k)),c=Rv.cpm;
-    const sum=f=>c.reduce((a,x,i)=>a+f(x,i),0);
-    const row=(lab,cell,tot,cls)=>`<tr class="${cls||''}"><td class="l">${lab}</td>${c.map((x,i)=>`<td>${cell(x,i)}</td>`).join('')}<td class="tt">${tot}</td></tr>`;
-    h+=`<section class="dsec"><div class="dh"><h3>${esc(g.nombre)}</h3><p>${emptyV(g.pct)?'Jornada completa':'Jornada '+f2(g.pct*100,0)+'%'}${g.inicio?' · inicio '+fdateN(g.inicio):''}${g.fin?' · fin '+fdateN(g.fin):''} · Vacaciones: ${Rv.O4} días anuales, ${f2(num(g.vacPend),0)} pendientes del año anterior, ${Rv.vac.reduce((a,x)=>a+x.M,0)} disfrutadas, ${f2(Rv.vacFaltan,0)} por disfrutar</p></div>
-    <div class="scroll"><table class="t"><tr><th class="l"></th>${MESES.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Total</th></tr>
-    ${row('Realizadas',(x,i)=>f2(Rv.mes[i].AJ),f2(sum((x,i)=>Rv.mes[i].AJ)))}
-    <tr><td class="l">Otros servicios</td>${c.map((x,i)=>`<td>${inp(`vigs.${k}.otros.${i}`,{w:'4.8em'})}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(g.otros[i])))}</td></tr>
-    ${row('Total',x=>f2(x.AH),f2(sum(x=>x.AH)),'tot')}
-    ${row('Cómputo',x=>f2(x.AI),f2(sum(x=>x.AI)))}
-    ${row('Horas extra',x=>`<span class="${dcls(x.AJ)}">${f2(x.AJ)}</span>`,`<b>${f2(sum(x=>x.AJ))}</b>`)}
-    <tr><td class="l">Pagadas</td>${c.map((x,i)=>`<td>${inp(`vigs.${k}.hp.${i}.extra`,{w:'4.8em'})}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(g.hp[i].extra)))}</td></tr>
-    ${row('Horas extra acumuladas',x=>`<span class="${dcls(x.AL)}">${f2(x.AL)}</span>`,`<b>${f2((c.filter(x=>x.AH!==0).pop()||c[11]).AL)}</b>`)}
-    </table></div></section>`;
+    const g=S.vigs[k],open=ui.sopen===k;
+    h+=`<section class="dsec acc"><button class="accb ${open?'on':''}" data-act="sacc" data-v="${k}" aria-expanded="${open}"><span class="chev">${open?'▾':'▸'}</span> ${esc(g.nombre)}${tipOf(k)?` <small>TIP ${esc(tipOf(k))}</small>`:''}</button>`;
+    if(open){
+      const Rv=compute(vsDoc(k)),c=Rv.cpm;
+      const sum=f=>c.reduce((a,x,i)=>a+f(x,i),0);
+      const row=(lab,cell,tot,cls)=>`<tr class="${cls||''}"><td class="l">${lab}</td>${c.map((x,i)=>`<td>${cell(x,i)}</td>`).join('')}<td class="tt">${tot}</td></tr>`;
+      h+=`<div class="dh"><p>${emptyV(g.pct)?'Jornada completa':'Jornada '+f2(g.pct*100,0)+'%'}${g.inicio?' · inicio '+fdateN(g.inicio):''}${g.fin?' · fin '+fdateN(g.fin):''} · Vacaciones: ${Rv.O4} días anuales, ${f2(num(g.vacPend),0)} pendientes del año anterior, ${Rv.vac.reduce((a,x)=>a+x.M,0)} disfrutadas, ${f2(Rv.vacFaltan,0)} por disfrutar${num(g.horasPend)?' · Horas pendientes '+(S.year-1)+': '+f2(num(g.horasPend)):''}</p></div>
+      <div class="scroll"><table class="t"><tr><th class="l"></th>${MESES.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}<th>Total</th></tr>
+      ${row('Realizadas',(x,i)=>f2(Rv.mes[i].AJ),f2(sum((x,i)=>Rv.mes[i].AJ)))}
+      <tr><td class="l">Otros servicios</td>${c.map((x,i)=>`<td>${inp(`vigs.${k}.otros.${i}`,{w:'4.8em'})}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(g.otros[i])))}</td></tr>
+      ${row('Total',x=>f2(x.AH),f2(sum(x=>x.AH)),'tot')}
+      ${row('Cómputo',x=>f2(x.AI),'')}
+      ${row('Horas extra',x=>`<span class="${dcls(x.AJ)}">${f2(x.AJ)}</span>`,'')}
+      <tr><td class="l">Pagadas</td>${c.map((x,i)=>`<td>${inp(`vigs.${k}.hp.${i}.extra`,{w:'4.8em'})}</td>`).join('')}<td class="tt">${f2(sum((x,i)=>num(g.hp[i].extra)))}</td></tr>
+      ${row('Horas extra acumuladas',x=>`<span class="${dcls(x.AL)}">${f2(x.AL)}</span>`,`<b>${f2((c.filter(x=>x.AH!==0).pop()||c[11]).AL)}</b>`)}
+      </table></div>`;
+    }
+    h+='</section>';
   });
   return h;
 }
 function vSDatos(){
-  const sec=dsecE;
-  let h=sec('Datos del servicio','Datos base del ejercicio.',`<label>Año${inp('year')}</label><label>Servicio${inp('empresa.nombre',{t:'text'})}</label>
+  const sub=ui.dssub||'vigilantes',sec=dsecE;
+  const nav=`<div class="subnav noprint"><button class="${sub==='vigilantes'?'on':''}" data-act="dssub" data-v="vigilantes">Vigilantes${!vsNamed().length?DOT:''}</button><button class="${sub==='servicio'?'on':''}" data-act="dssub" data-v="servicio">Datos del servicio${(isMiss('year')||isMiss('horasConvenio'))?DOT:''}</button></div>`;
+  if(sub==='servicio')return nav+sec('Datos del servicio','Datos base del ejercicio.',`<label>Año${inp('year')}</label><label>Servicio${inp('empresa.nombre',{t:'text'})}</label>
     <label>Horas de cómputo anual${inp('horasConvenio')}<em>Horas anuales del convenio (jornada completa)</em></label>
     <label>Logo · dirección web (URL)<input type="text" data-p="empresa.logoUrl" data-t="text" value="${esc(S.empresa.logoUrl||'')}" placeholder="https://…/logo.png"></label>`,['year','horasConvenio']);
-  const rows=S.vigs.map((g,k)=>`<tr><td class="l">VS ${k+1}</td><td>${inp(`vigs.${k}.nombre`,{t:'text',ph:'Nombre y apellidos'})}</td>
-    <td><input type="number" step="any" style="width:5em" data-p="vigs.${k}.pct" data-t="pct" value="${emptyV(g.pct)?'':g.pct*100}" placeholder="100"></td>
-    <td>${dsel(`vigs.${k}.inicio`)}</td><td>${dsel(`vigs.${k}.fin`)}</td><td>${inp(`vigs.${k}.vacPend`,{w:'5em'})}</td></tr>`).join('');
-  h+=sec('Vigilantes',`Hasta ${NVS} vigilantes por servicio. El % de jornada vacío equivale a jornada completa.`,`<div class="scroll" style="grid-column:1/-1"><table class="t"><tr><th class="l">VS</th><th>Nombre y apellidos</th><th>% jornada</th><th>Inicio de contrato</th><th>Fin de contrato</th><th>Vacaciones pendientes ${S.year-1}</th></tr>${rows}</table></div>`,[]);
-  return h;
+  let cards='';
+  for(let k=0;k<S.nvig;k++){const g=S.vigs[k];
+    cards+=`<div class="vscard"><div class="vsh"><b>VS ${k+1}</b></div><div class="form">
+      <label>Nombre y apellidos${inp(`vigs.${k}.nombre`,{t:'text'})}</label>
+      <label>TIP${inp(`vigs.${k}.tip`,{t:'text'})}</label>
+      <label>% jornada<input type="number" step="any" data-p="vigs.${k}.pct" data-t="pct" value="${emptyV(g.pct)?'':g.pct*100}" placeholder="100"><em>Vacío = 100</em></label>
+      <label class="dl" style="grid-column:1 / span 2">Inicio de contrato${dsel(`vigs.${k}.inicio`)}</label>
+      <label class="dl" style="grid-column:3 / span 2">Fin de contrato${dsel(`vigs.${k}.fin`)}</label>
+      <label>Vacaciones pendientes ${S.year-1}${inp(`vigs.${k}.vacPend`)}<em>Días</em></label>
+      <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label></div></div>`;
+  }
+  const last=S.nvig-1,canDel=S.nvig>1&&!String(S.vigs[last].nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[last].turnos).length);
+  return nav+sec('Vigilantes',`Añade los vigilantes del servicio (hasta ${NVS}). El % de jornada vacío equivale a jornada completa.`,`<div style="grid-column:1/-1">${cards}</div>`,[])+
+   `<div class="row noprint" style="margin:8px 0">${S.nvig<NVS?'<button class="on" data-act="vsnew">+ Añadir vigilante</button>':''}${canDel?'<button data-act="vsdel">Quitar el último vacío</button>':''}</div>`;
 }
 const TABS_S=[['cuadrante','C. Mensual',vSCuad],['cvs','Cómputo vigilante',vSVs],['sanual','Cómputo anual',vSAnual],['datos','Datos',vSDatos],['turnos','Turnos y festivos',vTurnos],['ajustes','Ajustes',vAjustes]];
 function saveEditDoc(){
@@ -1137,8 +1176,9 @@ function renderHome(){
   document.body.classList.add('is-home');
   const nav=document.getElementById('nav');if(nav)nav.innerHTML='';
   const g=document.getElementById('gear');if(g){g.hidden=false;g.classList.toggle('on',!!ui.homeAj);}
-  const hb=document.getElementById('homebtn');if(hb)hb.hidden=true;
-  document.getElementById('main').innerHTML=ui.homeAj?`<div class="row"><button data-act="homeback">← Volver al inicio</button></div>`+vAjustes():(ui.mode==='ind'?vHome():ui.mode==='serv'?vServ():vPortada());
+  const hb=document.getElementById('homebtn');
+  if(hb){const atP=!ui.homeAj&&!ui.mode;hb.hidden=atP;hb.dataset.act=ui.homeAj?'homeback':'portada';hb.title=ui.homeAj?'Volver':'Volver a la portada';document.getElementById('ctx').textContent=ui.homeAj?'← Volver':'← Portada';}
+  document.getElementById('main').innerHTML=ui.homeAj?vAjustes():(ui.mode==='ind'?vHome():ui.mode==='serv'?vServ():vPortada());
   window.scrollTo(0,0);
   if(typeof updAcct==='function')updAcct();
 }
@@ -1925,7 +1965,7 @@ function spLegend(mode){
 }
 function migrateEsp(){if(S.especiales&&!S.especiales.some(e=>e.kind==='prev')){const bi=S.especiales.findIndex(e=>e.kind==='baja');S.especiales.splice(bi>=0?bi+1:S.especiales.length,0,{name:'Vacaciones sin disfrutar años anteriores',code:'',kind:'prev',color:'#8ee0d4'});}
   (S.especiales||[]).forEach(e=>{if(e.color===undefined)e.color=({vac:'#fff2a8',pr1:'#bfe3ff',baja:'#ffc9de'})[e.kind]||'';if(e.kind==='zero'){e.kind='custom';e.horas=0}else if(e.kind==='per'){e.kind='custom';e.horas=+(num(S.horasConvenio)/(365-31)*(S.pctContrato==null?1:S.pctContrato)-0.00001).toFixed(5)}});}
-function printLand(){if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','canual'].includes(ui.tab);}
+function printLand(){if(ui.tab==='hp'){const n=Object.values(ui.hpSel||{a:1,b:1,c:1,d:1}).filter(Boolean).length;return n>=3;}return ['cuadrante','canual'].includes(ui.tab)||(S&&S.tipo==='serv'&&(ui.tab==='cvs'&&ui.vsub!=='vac'));}
 function applyPageStyle(){let st=document.getElementById('pagestyle');if(!st){st=document.createElement('style');st.id='pagestyle';document.head.appendChild(st);}st.textContent=printLand()?'@page{size:297mm 210mm;margin:0}@media print{html{padding:8mm!important}}':'@page{size:210mm 297mm;margin:0}@media print{html{padding:10mm!important}}';fitPayslip();}
 function fitPayslip(){
   let st=document.getElementById('fitstyle');if(!st){st=document.createElement('style');st.id='fitstyle';document.head.appendChild(st);}
@@ -1949,7 +1989,7 @@ function render(){
   const TB=S.tipo==='serv'?TABS_S:TABS;
   $('#nav').innerHTML=TB.filter(t=>t[0]!=='ajustes').map(t=>`<button class="${ui.tab===t[0]?'on':''}${(t[0]==='datos'||t[0]==='turnos')?' alt':''}" data-act="tab" data-v="${t[0]}">${t[1]}${t[0]==='datos'&&(S.tipo==='serv'?servMiss():anyMiss())?DOT:''}</button>`).join('');
   const gear=document.getElementById('gear');if(gear){gear.hidden=false;gear.classList.toggle('on',ui.tab==='ajustes');}
-  const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;document.getElementById('ctx').textContent=S.year+' · '+(empName(S)||(S.tipo==='serv'?'Sin servicio':'Sin empresa'));}
+  const hb=document.getElementById('homebtn');if(hb){hb.hidden=false;hb.dataset.act='home';hb.title='Volver al inicio (años y empresas)';document.getElementById('ctx').textContent=S.year+' · '+(empName(S)||(S.tipo==='serv'?'Sin servicio':'Sin empresa'));}
   const tab=TB.find(t=>t[0]===ui.tab)||TB[0];
   $('#main').innerHTML=tab[2]();
   if(ui.dopen)document.querySelectorAll('#main details').forEach(d=>{const sm=d.querySelector('summary');const k=sm&&sm.textContent.trim().slice(0,40);if(k&&k in ui.dopen)d.open=ui.dopen[k];});
@@ -2014,6 +2054,13 @@ document.addEventListener('click',e=>{
     case 'syncicon':if(cloud.st==='auth'&&typeof reconnect==='function'){reconnect();break}if(ui.view==='home')ui.homeAj=true;else ui.tab='ajustes';ui.ajOpen='cuenta';break;
     case 'portada':ui.mode=null;ui.view='home';ui.homeAj=false;ui.docId=null;ui.hnew=false;ui.snew=false;ui.sid=null;S=null;window.scrollTo(0,0);break;
     case 'mode':ui.mode=v;ui.hnew=false;ui.snew=false;ui.sid=null;window.scrollTo(0,0);break;
+    case 'vsaddm':{const M=S.meses[ui.mes];if(!Array.isArray(M.vs))M.vs=[];if(!M.vs.includes(+v))M.vs.push(+v);save();break;}
+    case 'vscopy':{const M=S.meses[ui.mes];const cur=monthVS(ui.mes);M.vs=cur.concat(monthVS(ui.mes-1).filter(k=>!cur.includes(k)));save();break;}
+    case 'vsrm':{const k=+v,M=S.meses[ui.mes],has=Object.keys(M.servicios[k].turnos).length;if(has&&!confirm('Se borrarán los turnos de «'+S.vigs[k].nombre+'» en '+MESES[ui.mes]+'. ¿Continuar?'))return;M.servicios[k].turnos={};M.vs=(Array.isArray(M.vs)?M.vs:[]).filter(x=>x!==k);save();break;}
+    case 'vsnew':if(S.nvig<NVS){S.nvig++;ui.cedit='d:Vigilantes';save();}break;
+    case 'vsdel':{const k=S.nvig-1,g=S.vigs[k];if(S.nvig>1&&!String(g.nombre||'').trim()&&!S.meses.some(m=>Object.keys(m.servicios[k].turnos).length)){S.nvig--;save();}break;}
+    case 'dssub':ui.dssub=v;ui.cedit=null;break;
+    case 'sacc':ui.sopen=(ui.sopen===+v?null:+v);break;
     case 'vsel':ui.vs=+v;break;case 'vsub':ui.vsub=v;break;
     case 'snewtoggle':ui.snew=!ui.snew;if(ui.snew)ui.sn={year:new Date().getFullYear(),nombre:''};break;
     case 'screate':servCreate();return;
@@ -2272,7 +2319,6 @@ function adoptLegacy(){
 /* ---- arranque / salida ---- */
 async function startApp(){
   document.getElementById('auth').hidden=true;
-  adoptLegacy();
   const had=loadLocal();ui.view='home';ui.mode=null;ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
   startPoll();
   if(had){render();updAcct();cloudPull();return;}      // hay copia local: se muestra al instante y se sincroniza por detrás
