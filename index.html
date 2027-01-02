@@ -617,7 +617,7 @@ function compute(S){
   }
   R.horasExtraAnual=R.cpm.reduce((a,c)=>a+c.AJ,0)-R.cpm.reduce((a,c)=>a+c.AK,0)+hPrev;
 
-  R.hp=[];let G=hPrev,K=0,O=0;
+  R.hp=[];const nPrev=num(S.nocPrev),fPrev=num(S.fesPrev);R.hpPrev={G:hPrev,K:nPrev,O:fPrev};let G=hPrev,K=nPrev,O=fPrev;
   for(let i=0;i<12;i++){
     const D=R.cpm[i].AJ,E=num(hp[i].extra);
     const prS=num(hp[i].precio)||num(S.precioSobre)||9;const T=hp[i].sobre?num(hp[i].sobre)/prS:0;
@@ -824,7 +824,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.01.3',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.02.0',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -905,13 +905,13 @@ function refreshInd(s){
   syncFromEmp(s);
   const hits=[];servOfEmp(s.emp).forEach(d=>d.S.vigs.forEach((g,k)=>{if(vnamed(g)&&vkeyOf(g)===s.vkey)hits.push({sv:d.S,k,g});}));
   const b=hits[0]&&hits[0].g;
-  if(b){s.pctContrato=emptyV(b.pct)?null:b.pct;s.inicioContrato=b.inicio||'';s.finContrato=b.fin||null;s.antiguedad=b.antig||'';s.vacPendientesAnt=num(b.vacPend);s.horasPrev=num(b.horasPend);s.trabajador.nombre=String(b.nombre).trim();s.trabajador.tip=String(b.tip||'').trim();}
+  if(b){s.pctContrato=emptyV(b.pct)?null:b.pct;s.inicioContrato=b.inicio||'';s.finContrato=b.fin||null;s.antiguedad=b.antig||'';s.vacPendientesAnt=num(b.vacPend);s.horasPrev=num(b.horasPend);s.nocPrev=num(b.nocPend);s.fesPrev=num(b.fesPend);s.trabajador.nombre=String(b.nombre).trim();s.trabajador.tip=String(b.tip||'').trim();}
   s.otros=Array(12).fill(0);
   const rows=hits.slice(0,9);
   s.meses.forEach((m,i)=>{m.servicios=rows.map(h=>({nombre:h.sv.servicio||'Servicio',turnos:clone((h.sv.meses[i].servicios[h.k]||{}).turnos||{})}));while(m.servicios.length<9)m.servicios.push({nombre:'',turnos:{}});});
   s.nsv=rows.length;
 }
-const CONTRACT=['pct','inicio','fin','antig','vacPend','horasPend'];
+const CONTRACT=['pct','inicio','fin','antig','vacPend','horasPend','nocPend','fesPend'];
 const sibVigs=(s,g)=>{const key=vkeyOf(g),out=[];servOfEmp(s.emp).forEach(d=>{if(d.S===s)return;d.S.vigs.forEach((g2,k2)=>{if(vnamed(g2)&&vkeyOf(g2)===key)out.push({d,k:k2,g:g2});});});return out;};
 function renameInd(empId,oldK,newK){
   if(!oldK||oldK===newK)return;
@@ -949,7 +949,7 @@ function otrosAuto(s,k){
   return out;
 }
 const NVS=10;
-const newVig=()=>({nombre:'',tip:'',horasPend:null,pct:null,inicio:'',fin:null,antig:'',vacPend:0,otros:Array(12).fill(null),vacPag:Array(12).fill(null),hp:Array.from({length:12},()=>({extra:null,noc:null,nocAnt:null,fes:null,fesAnt:null,sobre:null,sobreFecha:'',precio:null}))});
+const newVig=()=>({nombre:'',tip:'',horasPend:null,nocPend:null,fesPend:null,pct:null,inicio:'',fin:null,antig:'',vacPend:0,otros:Array(12).fill(null),vacPag:Array(12).fill(null),hp:Array.from({length:12},()=>({extra:null,noc:null,nocAnt:null,fes:null,fesAnt:null,sobre:null,sobreFecha:'',precio:null}))});
 function ensureServ(s){
   s.tipo='serv';if(!Array.isArray(s.vigs))s.vigs=[];
   while(s.vigs.length<NVS)s.vigs.push(newVig());
@@ -1263,6 +1263,8 @@ function vSDatos(){
       <label class="dl" style="grid-column:1 / span 2">Fecha de antigüedad${dsel(`vigs.${k}.antig`)}<em>Obligatorio</em></label>
       <label>Vacaciones pendientes ${S.year-1}${inp(`vigs.${k}.vacPend`)}<em>Días</em></label>
       <label>Horas pendientes ${S.year-1}${inp(`vigs.${k}.horasPend`)}<em>Horas extra sin cobrar</em></label>
+      <label>Nocturnas pendientes ${S.year-1}${inp(`vigs.${k}.nocPend`)}<em>Horas nocturnas sin cobrar</em></label>
+      <label>Festivas pendientes ${S.year-1}${inp(`vigs.${k}.fesPend`)}<em>Horas festivas sin cobrar</em></label>
       <p class="muted" style="grid-column:1 / -1;margin:0">Jornada, fechas y pendientes se comparten con los otros servicios donde esté este vigilante (mismo nombre y TIP).</p></div></fieldset>`;
     cards+='</div>';
   }
@@ -1502,8 +1504,9 @@ function vHp(){
   let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="hsub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="panel row noprint"><b>Imprimir:</b>${subs.map(x=>`<label class="chk"><input type="checkbox" data-act="hpsel" data-v="${x[0]}" ${ui.hpSel[x[0]]?'checked':''}> ${x[1]}</label>`).join('')}<button class="pr" data-act="print">🖨 Imprimir selección</button></div>
   <div class="hpwrap ${nSel>=3?'pl-land':''} hpn${nSel}"><div class="ptitle">Horas pagadas ${S.year} — ${esc(S.trabajador.nombre)}</div><div class="hpgrid">`;
-  const tab=(k,title,desc,heads,rowf,totals)=>`<div class="hpsec ${sub===k?'act':''} ${ui.hpSel[k]?'psel':''}"><section class="dsec"><div class="dh"><h3>${title}</h3><p>${desc}</p></div><div class="scroll"><table class="t"><tr><th class="l">Mes</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>${R.hp.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${rowf(r,i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total / pendiente</td>${totals.map(c=>`<td>${c}</td>`).join('')}</tr></table></div></section></div>`;
+  const tab=(k,title,desc,heads,rowf,totals)=>`<div class="hpsec ${sub===k?'act':''} ${ui.hpSel[k]?'psel':''}"><section class="dsec"><div class="dh"><h3>${title}</h3><p>${desc}</p></div><div class="scroll"><table class="t"><tr><th class="l">Mes</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>${preRow(k,heads.length)}${R.hp.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${rowf(r,i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total / pendiente</td>${totals.map(c=>`<td>${c}</td>`).join('')}</tr></table></div></section></div>`;
   const sum=k=>R.hp.reduce((a,r)=>a+r[k],0);
+  const preRow=(k,n)=>{const v=({extra:R.hpPrev.G,noc:R.hpPrev.K,fes:R.hpPrev.O})[k];return Math.abs(v)<0.005?'':`<tr class="pre"><td class="l">Pendientes de ${S.year-1}</td>${'<td></td>'.repeat(n-1)}<td><b>${f2(v)}</b></td></tr>`;};
   h+=tab('extra','Horas extra '+S.year,'Realizadas según el cuadrante, pagadas en nómina o en sobre. La diferencia es lo que queda por pagar.',
     ['Realizadas','Pagadas en nómina','Pagadas en sobre','Diferencia acumulada'],
     (r,i)=>[f2(r.D),pin(`horasPagadas.${i}.extra`,w),f2(r.F),`<span class="${r.G<-0.005?'neg':''}">${f2(r.G)}</span>`],
@@ -1984,7 +1987,7 @@ function vDatos(){
   if(sub==='contrato'&&isI){
     h+=roSec('Año y jornada','Solo información. Se rellena en el cuadrante de servicio (Datos › Vigilantes) y en Datos de la empresa.',st('Año',esc(S.year))+st('% jornada del contrato',S.pctContrato==null?'100 %':f2(S.pctContrato*100,0)+' %')+st('Horas a realizar en '+S.year,f2(R.horasAnuales)+' h')+st('Precio de la hora extra',isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38)+' €/h':'—','Calculada con '+R.nomina[11].AJ17+' '+(R.nomina[11].AJ17===1?'quinquenio':'quinquenios')));
     h+=roSec('Fechas del contrato','',st('Inicio del contrato',S.inicioContrato?fdateN(S.inicioContrato):'—')+st('Fin del contrato',S.finContrato?fdateN(S.finContrato):'—')+st('Fecha de antigüedad',S.antiguedad?fdateN(S.antiguedad):'—')+st('Quinquenios',quinqN()));
-    h+=roSec('Vacaciones y horas pendientes','',st('Días pendientes del año anterior',f2(num(S.vacPendientesAnt),0))+st('Días que corresponden en '+S.year,R.O4)+`<div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div>`+st('Horas pendientes de '+(S.year-1),f2(num(S.horasPrev))+' h'));
+    h+=roSec('Vacaciones y horas pendientes','',st('Días pendientes del año anterior',f2(num(S.vacPendientesAnt),0))+st('Días que corresponden en '+S.year,R.O4)+`<div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div>`+st('Horas extra pendientes de '+(S.year-1),f2(num(S.horasPrev))+' h')+st('Nocturnas pendientes de '+(S.year-1),f2(num(S.nocPrev))+' h')+st('Festivas pendientes de '+(S.year-1),f2(num(S.fesPrev))+' h'));
   }
   if(sub==='salario'&&isE){
     const names={'Salario Base':'€ / mes','Plus peligrosidad':'€ / mes','Plus vestuario':'€ / mes','Plus Transporte':'€ / mes','Antigüedad':'€ por quinquenio','Horas Nocturnas':'€ / hora','Horas festivas':'€ / hora','Plus arma por hora':'€ / hora','Horas radioscopia Basica':'€ / hora','Horas radioscopia aeroportuaria':'€ / hora','Noche buena/Fin de año':'€ por día','Ayuda hijo/conyuje minusvalia':'€ / mes','Kilometraje':'€ / km'};
