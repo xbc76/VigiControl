@@ -66,6 +66,7 @@ button.tog{border-width:2px}button.tog.on{background:var(--ac);color:var(--acfg)
 .ptitle{display:none}.row.panel{align-items:center}
 
 @media print{
+#synclock{display:none!important}
 html[data-theme]{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--bd:#bbb;--ac:#2557d6;--acfg:#fff;--acbg:#e6edfc;--fe:#fbd5d1;--hv:#e7f3ea;--neg:#c0392b;--bad:#ffd9a8}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .noprint,.brush,.row,.subnav,.mtabs{display:none!important}
@@ -247,6 +248,7 @@ table.big td.rf{color:#d00000!important}
 .pbig:hover,.pbig:focus{border-color:var(--ac);box-shadow:0 8px 26px rgba(0,0,0,.15);transform:translateY(-3px);outline:0}
 .eqrows td,.eqrows th{height:40px;padding-top:0!important;padding-bottom:0!important;white-space:nowrap;vertical-align:middle}.eqrows td.l small{font-weight:400}
 .pbtns.p3 .pbig,.pbtns.p3 .pbig b{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}.pbtns.p3 .pbig b{font-size:20px}
+.solape{background:#ffb4b4!important;outline:2px solid #d33;outline-offset:-2px}.warnsol{margin:8px 0;padding:10px 12px;border:1px solid #d33;border-radius:10px;background:rgba(221,51,51,.12);line-height:1.5}
 .portada.pwide{max-width:1100px;width:100%}.pbtns.p3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:840px;margin:36px auto 0}.pbtns.p3 .pbig{min-height:400px;padding:22px 16px}.pbtns.p3 .pbig b{font-size:22px;text-align:center}.pbtns.p3 .pbig small{max-width:200px}@media(max-width:760px){.pbtns.p3{grid-template-columns:1fr}.pbtns.p3 .pbig{min-height:200px}}
 .pbig .pico{font-size:54px;line-height:1}.pbig b{font-size:26px}.pbig small{white-space:normal;text-align:center;line-height:1.35;font-size:14px;color:var(--mu);font-weight:400;max-width:260px}
 .hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
@@ -824,7 +826,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.02.0',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.04.0',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -918,6 +920,39 @@ function renameInd(empId,oldK,newK){
   if(servOfEmp(empId).some(d=>d.S.vigs.some(g=>vnamed(g)&&vkeyOf(g)===oldK)))return;
   const a=LIB.docs.find(d=>d.S.tipo==='ind'&&d.S.emp===empId&&d.S.vkey===oldK);
   if(a&&!LIB.docs.some(d=>d.S.tipo==='ind'&&d.S.emp===empId&&d.S.vkey===newK))a.S.vkey=newK;
+}
+/* ---- Solapes: el mismo vigilante con turnos a la vez en dos servicios ---- */
+const turMap=sv=>{const m=new Map();sv.turnos.filter(t=>t.code&&String(t.code).trim()).forEach(t=>{const k=key(t.code);if(!m.has(k))m.set(k,{s:frac(t.ini),e:frac(t.fin)});});return m;};
+const espSet=sv=>new Set(sv.especiales.filter(e=>e.code&&String(e.code).trim()).map(e=>key(e.code)));
+function dayIv(code,prev,tm,es){
+  const out=[];let sp=false;const k=key(code);
+  if(k){if(es.has(k)){out.push([0,1]);sp=true;}else{const a=tm.get(k);if(a&&a.s!=null&&a.e!=null)out.push(a.e>a.s?[a.s,a.e]:[a.s,1]);}}
+  const p=tm.get(key(prev));if(p&&p.s!=null&&p.e!=null&&p.e<=p.s&&p.e>0)out.push([0,p.e]);
+  return {out,sp};
+}
+const clash=(a,b)=>!(a.sp&&b.sp)&&a.out.some(x=>b.out.some(y=>x[0]<y[1]-1e-9&&y[0]<x[1]-1e-9));
+function solapesServ(i,k){
+  const g=S.vigs[k],res=new Map();if(!vnamed(g)||!S.emp)return res;
+  const tm=turMap(S),es=espSet(S),mine=S.meses[i].servicios[k].turnos,nd=dim(S.year,i+1);
+  sibVigs(S,g).forEach(x=>{const ot=((x.d.S.meses[i].servicios[x.k])||{}).turnos||{};
+    for(let d=1;d<=nd;d++){if(clash(dayIv(mine[d],mine[d-1],tm,es),dayIv(ot[d],ot[d-1],tm,es))){if(!res.has(d))res.set(d,[]);const n=x.d.S.servicio||'Servicio';if(!res.get(d).includes(n))res.get(d).push(n);}}});
+  return res;
+}
+function solapesInd(i){
+  const res=new Map(),n=S.nsv||0,tm=turMap(S),es=espSet(S),nd=dim(S.year,i+1),rows=S.meses[i].servicios;
+  for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let d=1;d<=nd;d++){
+    if(clash(dayIv(rows[a].turnos[d],rows[a].turnos[d-1],tm,es),dayIv(rows[b].turnos[d],rows[b].turnos[d-1],tm,es))){
+      if(!res.has(d))res.set(d,{rows:new Set(),names:new Set()});const r=res.get(d);r.rows.add(a);r.rows.add(b);r.names.add(rows[a].nombre);r.names.add(rows[b].nombre);}}
+  return res;
+}
+/* Si se cambia el nombre o el TIP de un vigilante que está en otros servicios, se ofrece cambiarlo en todos. */
+function vigRename(path,oldKey,sib){
+  const m=/^vigs\.(\d+)\.(nombre|tip)$/.exec(path);if(!m||!sib||!sib.length)return;
+  const g=S.vigs[+m[1]],nk=vkeyOf(g);if(nk===oldKey)return;
+  const f=m[2],names=[...new Set(sib.map(x=>x.d.S.servicio||'Servicio'))];
+  if(confirm('Este vigilante también está en '+names.length+' servicio(s) más: '+names.join(', ')+'.\n\n¿Cambiar también su '+(f==='tip'?'TIP':'nombre')+' en todos ellos?\n\nAceptar = cambiarlo en todos.\nCancelar = cambiarlo solo aquí (dejará de ser el mismo vigilante).')){
+    sib.forEach(x=>{x.g[f]=g[f];x.d.S.__modified=Date.now();});renameInd(S.emp,oldKey,nk);
+  }
 }
 /* Datos de contrato compartidos entre los servicios donde está el mismo vigilante (nombre + TIP). */
 function vigShared(path,oldKey){
@@ -1015,7 +1050,43 @@ function createDoc(){
   s.tipo='emp';s.year=year;s.empresa=s.empresa||{};s.empresa.nombre=emp;delete s.__modified;
   normalizeDoc(s);
   const id=newId();LIB.docs.push({id,S:s});ui.hnew=false;LIB.last=id;
+  let info='';
+  if(src&&nd.copyServ!==false&&empName(src.S).toLowerCase()===emp.toLowerCase()){try{info=copyServices(src,id,year);}catch(e){console.error(e);info='No se pudieron copiar los servicios.';}}
   save();ui.emp=id;ui.mode=null;render();
+  if(info)alert(info);
+}
+/* Año nuevo: copia servicios y vigilantes y calcula los pendientes con el cierre del año anterior. */
+function copyServices(src,newId_,year){
+  const srcId=src.id,carry=src.S.year===year-1,closing=new Map();
+  const L=vigList(srcId);
+  L.forEach(x=>{
+    const d=LIB.docs.find(q=>q.S.tipo==='ind'&&q.S.emp===srcId&&q.S.vkey===x.key);
+    const t=d?d.S:newIndDoc(srcId,x.key,x.nombre,x.tip);if(!d)refreshInd(t);
+    try{const r=compute(t);closing.set(x.key,{vac:Math.max(0,Math.round(r.vacFaltan||0)),he:r.hp[11].G,noc:r.hp[11].K,fes:r.hp[11].O});}catch(e){}
+  });
+  const start=year+'-01-01';let nServ=0,nVig=new Set();
+  servOfEmp(srcId).forEach(sv=>{
+    const n=newServDoc(year,sv.S.servicio);n.emp=newId_;
+    const kept=sv.S.vigs.slice(0,sv.S.nvig).filter(g=>vnamed(g)&&!(g.fin&&String(g.fin)<start));
+    kept.forEach((g,j)=>{
+      const v=n.vigs[j],c=carry?closing.get(vkeyOf(g)):null;
+      v.nombre=g.nombre;v.tip=g.tip;v.pct=g.pct;v.inicio=g.inicio||'';v.fin=g.fin||null;v.antig=g.antig||'';
+      v.vacPend=c?c.vac:0;v.horasPend=c&&Math.abs(c.he)>0.005?Math.round(c.he*100)/100:null;v.nocPend=c&&Math.abs(c.noc)>0.005?Math.round(c.noc*100)/100:null;v.fesPend=c&&Math.abs(c.fes)>0.005?Math.round(c.fes*100)/100:null;
+      nVig.add(vkeyOf(g));
+    });
+    n.nvig=Math.max(1,kept.length);n.meses[0].vs=kept.map((g,j)=>j);
+    syncFromEmp(n);normalizeDoc(n);LIB.docs.push({id:newId(),S:n});nServ++;
+  });
+  /* datos personales de cada vigilante (NIF, IRPF, formato de nómina…) */
+  L.forEach(x=>{
+    const d=LIB.docs.find(q=>q.S.tipo==='ind'&&q.S.emp===srcId&&q.S.vkey===x.key);if(!d||!nVig.has(x.key))return;
+    const t=newIndDoc(newId_,x.key,x.nombre,x.tip);
+    ['trabajador','pagas','nominaFormato','precioSobre','calc'].forEach(k=>{if(d.S[k]!==undefined)t[k]=clone(d.S[k]);});
+    ['irpf','ayuda','embargo','responsable'].forEach(k=>{if(d.S.nomina&&d.S.nomina[k]!==undefined)t.nomina[k]=clone(d.S.nomina[k]);});
+    t.trabajador.nombre=x.nombre;t.trabajador.tip=x.tip;
+    LIB.docs.push({id:newId(),S:t});
+  });
+  return 'Copiados '+nServ+' servicio(s) y '+nVig.size+' vigilante(s)'+(carry?' con los pendientes de '+src.S.year+' calculados.':'. Como el año anterior no es '+src.S.year+'+1, los pendientes quedan a 0.')+' Revisa las fechas de contrato y los pendientes en Datos › Vigilantes.';
 }
 function importData(o){
   if(o&&o.__v===2&&Array.isArray(o.docs)){
@@ -1053,7 +1124,8 @@ function vHome(){
   <div class="rads"><span class="muted">Datos de partida</span>
   <label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="" ${!nd.from?'checked':''}> Empezar en blanco</label>
   ${docs.map(d=>`<label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="${d.id}" ${nd.from===d.id?'checked':''}> Copiar la configuración de «${esc(docLabel(d.S))}»</label>`).join('')}
-  ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen salarios, turnos, cotizaciones y datos de la empresa. No se copian servicios, vigilantes ni festivos modificados.</p>':''}</div>
+  ${nd.from&&(()=>{const f=docs.find(d=>d.id===nd.from);return f&&empName(f.S).toLowerCase()===String(nd.empresa||'').trim().toLowerCase();})()?`<label class="chk" style="margin-top:8px"><input type="checkbox" data-act="ndcopy" ${nd.copyServ!==false?'checked':''}> Copiar también los servicios y vigilantes${(()=>{const f=docs.find(d=>d.id===nd.from);return f&&f.S.year===Math.round(+nd.year)-1?' y calcular sus pendientes de '+f.S.year:'';})()}</label>`:''}
+  ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen salarios, turnos, cotizaciones y datos de la empresa. Los festivos modificados no se copian.</p>':''}</div>
   <div class="row"><button class="on" data-act="create">Crear</button>${docs.length?'<button data-act="newtoggle">Cancelar</button>':''}</div></section>`:'';
   const ed=ui.edoc;
   const modal=ed?`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Editar año y empresa"><h3>Editar ficha</h3>
@@ -1141,18 +1213,20 @@ function monthVS(i){
 }
 const tipOf=k=>String(S.vigs[k].tip||'').trim();
 function scuadTable(i,ks){
-  const mm=svMm(i,ks);
+  const mm=svMm(i,ks);const solM=new Map();ks.forEach(k=>{solM.set(k,solapesServ(i,k));});
+  const warnL=ks.filter(k=>solM.get(k).size).map(k=>`<b>${esc(S.vigs[k].nombre)}</b>: ${[...solM.get(k).entries()].sort((a,b)=>a[0]-b[0]).map(([d,n])=>'día '+d+' ('+n.join(', ')+')').join(' · ')}`);
+  const warn=warnL.length?`<div class="warnsol noprint">⚠ Turnos que coinciden con otro servicio del mismo vigilante:<br>${warnL.join('<br>')}</div>`:'';
   const head=`<tr><th class="l sticky">Vigilante</th>${mm.dias.map(d=>`<th class="${d.fest?'fe':''}"><small>${DL[d.w-1]}</small><br>${d.d}</th>`).join('')}<th>Horas</th><th>Noct.</th><th>Fest.</th><th>Vac.</th></tr>`;
   let rows='';
   ks.forEach(k=>{
     const o=mm.svc[k];
-    rows+=`<tr><td class="l sticky svn"><b>${esc(S.vigs[k].nombre)}</b>${tipOf(k)?`<br><small>TIP: ${esc(tipOf(k))}</small>`:''}<button class="vsx noprint" data-act="vsrm" data-v="${k}" title="Quitar del mes" aria-label="Quitar del mes">✕</button></td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${inp(`meses.${i}.servicios.${k}.turnos.${d.d}`,{t:'text',cls:'cell',list:'codes'})}</td>`).join('')}<td rowspan="4" class="tt">${f2(o.AJ)}</td><td rowspan="4" class="tt">${f2(o.AK,0)}</td><td rowspan="4" class="tt">${f2(o.AL,0)}</td><td rowspan="4" class="tt">${o.IJ||''}</td></tr>
+    rows+=`<tr><td class="l sticky svn"><b>${esc(S.vigs[k].nombre)}</b>${tipOf(k)?`<br><small>TIP: ${esc(tipOf(k))}</small>`:''}<button class="vsx noprint" data-act="vsrm" data-v="${k}" title="Quitar del mes" aria-label="Quitar del mes">✕</button></td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''} ${solM.get(k).has(d.d)?'solape':''}" ${solM.get(k).has(d.d)?`title="Coincide con: ${esc(solM.get(k).get(d.d).join(', '))}"`:''}>${inp(`meses.${i}.servicios.${k}.turnos.${d.d}`,{t:'text',cls:'cell',list:'codes'})}</td>`).join('')}<td rowspan="4" class="tt">${f2(o.AJ)}</td><td rowspan="4" class="tt">${f2(o.AK,0)}</td><td rowspan="4" class="tt">${f2(o.AL,0)}</td><td rowspan="4" class="tt">${o.IJ||''}</td></tr>
     <tr class="hr tmr"><td class="l sticky">inicio</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.ini[d.d])}</td>`).join('')}</tr>
     <tr class="hr tmr"><td class="l sticky">fin</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.fin[d.d])}</td>`).join('')}</tr>
     <tr class="hr"><td class="l sticky">horas</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${h1(o.tot[d.d])}</td>`).join('')}</tr>`;
   });
   const tot=`<tr class="tot"><td class="l sticky">Total</td>${mm.dias.map(d=>`<td>${h1(mm.tot[d.d])}</td>`).join('')}<td>${f2(mm.AJ)}</td><td>${f2(mm.AK,0)}</td><td>${f2(mm.AL,0)}</td><td>${mm.IJ||''}</td></tr>`;
-  return `<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
+  return warn+`<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
 }
 function scuadPrint(i,ks){
   const mm=svMm(i,ks),M=S.meses[i];
@@ -1437,21 +1511,22 @@ function cuadPrint(i){
   return h;
 }
 function cuadTable(i,ro,n){
-  const mm=R.mes[i],M=S.meses[i];
+  const mm=R.mes[i],M=S.meses[i];const solI=S.tipo==='ind'?solapesInd(i):new Map();
   const head=`<tr><th class="l sticky">Servicio</th>${mm.dias.map(d=>`<th class="${d.fest?'fe':''}"><small>${DL[d.w-1]}</small><br>${d.d}</th>`).join('')}<th>Horas</th><th>Noct.</th><th>Fest.</th><th>Vac.</th></tr>`;
   let rows='';
   for(let k=0;k<n;k++){
     const sv=M.servicios[k],o=mm.svc[k],em=used(sv)?'':'emp';
     const rs=ui.showDet?5:4;
     const cell=d=>ro?esc(sv.turnos[d]||''):inp(`meses.${i}.servicios.${k}.turnos.${d}`,{t:'text',cls:'cell',list:'codes'});
-    rows+=`<tr class="${em}"><td class="l sticky svn">${ro?esc(sv.nombre):inp(`meses.${i}.servicios.${k}.nombre`,{t:'text',ph:'Servicio '+(k+1),cls:(!String(sv.nombre||'').trim()&&Object.keys(sv.turnos).length)?'miss':''})}</td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''}">${cell(d.d)}</td>`).join('')}<td rowspan="${rs}" class="tt">${f2(o.AJ)}</td><td rowspan="${rs}" class="tt">${f2(o.AK,0)}</td><td rowspan="${rs}" class="tt">${f2(o.AL,0)}</td><td rowspan="${rs}" class="tt">${o.IJ||''}</td></tr>
+    rows+=`<tr class="${em}"><td class="l sticky svn">${ro?esc(sv.nombre):inp(`meses.${i}.servicios.${k}.nombre`,{t:'text',ph:'Servicio '+(k+1),cls:(!String(sv.nombre||'').trim()&&Object.keys(sv.turnos).length)?'miss':''})}</td>${mm.dias.map(d=>`<td class="c ${d.fest?'fe':''} ${o.bad[d.d]?'bad':''} ${(solI.get(d.d)&&solI.get(d.d).rows.has(k))?'solape':''}">${cell(d.d)}</td>`).join('')}<td rowspan="${rs}" class="tt">${f2(o.AJ)}</td><td rowspan="${rs}" class="tt">${f2(o.AK,0)}</td><td rowspan="${rs}" class="tt">${f2(o.AL,0)}</td><td rowspan="${rs}" class="tt">${o.IJ||''}</td></tr>
     <tr class="hr tmr ${em}"><td class="l sticky">inicio</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.ini[d.d])}</td>`).join('')}</tr>
     <tr class="hr tmr ${em}"><td class="l sticky">fin</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${tm(o.fin[d.d])}</td>`).join('')}</tr>
     <tr class="hr ${em}"><td class="l sticky">horas</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${h1(o.tot[d.d])}</td>`).join('')}</tr>`;
     if(ui.showDet)rows+=`<tr class="hr sm ${em}"><td class="l sticky">noct / fest</td>${mm.dias.map(d=>`<td class="${d.fest?'fe':''}">${o.noc[d.d]>0.005||o.fes[d.d]>0.005?f2(o.noc[d.d],0)+'/'+f2(o.fes[d.d],0):''}</td>`).join('')}</tr>`;
   }
   const tot=`<tr class="tot"><td class="l sticky">Total</td>${mm.dias.map(d=>`<td>${h1(mm.tot[d.d])}</td>`).join('')}<td>${f2(mm.AJ)}</td><td>${f2(mm.AK,0)}</td><td>${f2(mm.AL,0)}</td><td>${mm.IJ||''}</td></tr>`;
-  return `<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
+  const warn=solI.size?`<div class="warnsol noprint">⚠ Turnos que coinciden en dos servicios: ${[...solI.entries()].sort((a,b)=>a[0]-b[0]).map(([d,r])=>'día '+d+' ('+[...r.names].join(' y ')+')').join(' · ')}</div>`:'';
+  return warn+`<div class="scroll"><table class="t grid">${head}${rows}${tot}</table></div>`;
 }
 const brushLabel=()=>{if(ui.brush===null)return '— elegir turno —';if(ui.brush==='')return '⌫ Borrar turno';const t=S.turnos.find(x=>x.code===ui.brush);if(t)return `${t.code} · ${t.ini}–${t.fin}`;const e=S.especiales.find(x=>x.code===ui.brush);return e?`${e.code} · ${e.name}`:ui.brush;};
 function brushDD(){
@@ -2063,6 +2138,9 @@ function vAjustes(){
   const resp=`<p class="muted" style="margin:0 0 10px">${cloudOn?'Con una cuenta, tus datos se guardan en la nube. Aun así puedes hacer una copia de todos tus años y empresas en un archivo y restaurarla cuando quieras.':'Tus datos se guardan solo en este navegador. Haz copias de todos tus años y empresas para no perderlos o para pasarlos a otro dispositivo.'}</p>
   <div class="row"><button data-act="export">⬇ Exportar copia</button><button data-act="import">⬆ Importar copia</button></div>
   <p class="muted" style="margin:6px 0 0">${last?'Última copia exportada: '+last:'Todavía no has exportado ninguna copia.'}</p>
+  ${(cloudOn&&session)?`<p class="muted" style="margin:14px 0 8px">Copias automáticas en Google Drive: una por día, se guardan las últimas 10.</p>
+  <div class="row"><button data-act="bklist">${ui.bk&&ui.bk.loading?'Cargando…':'Ver copias'}</button></div>
+  ${ui.bk&&ui.bk.err?`<p class="muted">${esc(ui.bk.err)}</p>`:''}${ui.bk&&ui.bk.items?(ui.bk.items.length?ui.bk.items.map(f=>`<div class="row" style="justify-content:space-between;align-items:center;margin-top:6px"><span>${esc(bkLabel(f.name))} <small class="muted">${esc(new Date(f.modifiedTime).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}))}</small></span><button data-act="bkrestore" data-v="${esc(f.id)}">Restaurar</button></div>`).join(''):'<p class="muted">Todavía no hay copias.</p>'):''}`:''}
   ${S&&S.tipo==='ind'?`<p class="muted" style="margin:14px 0 8px">Acciones sobre «${esc(docLabel(S))}» (piden confirmación):</p>
   <div class="row"><button data-act="clear">Vaciar cuadrantes y horas</button><button data-act="reset">Restaurar valores iniciales</button></div>`:''}`;
   return `<h2 class="ajt">Ajustes de la aplicación</h2>`+acc('temas','Temas',temas)+(cloudOn?acc('cuenta','Cuenta y sincronización',cuentaBody()):'')+acc('respaldo','Respaldo',resp)
@@ -2150,8 +2228,9 @@ document.addEventListener('change',e=>{
   const empty=((v===''||v===null)&&/turnos\.\d+$/.test(el.dataset.p)&&/^meses/.test(el.dataset.p))||(v===''&&/^festivosOv\./.test(el.dataset.p));
   if(/^(festivosOv|festivosLocales\.\d+\.date)/.test(el.dataset.p))ui.fedit=null;
   const p0=el.dataset.p,ok0=(S.tipo==='serv'&&/^vigs\.\d+\.(nombre|tip)$/.test(p0))?vkeyOf(S.vigs[+p0.split('.')[1]]):null;
+  const sb0=(ok0&&vnamed(S.vigs[+p0.split('.')[1]]))?sibVigs(S,S.vigs[+p0.split('.')[1]]):[];
   setP(S,el.dataset.p,v,empty);
-  if(S.tipo==='serv'&&/^vigs\.\d+\./.test(p0))vigShared(p0,ok0);
+  if(S.tipo==='serv'&&/^vigs\.\d+\./.test(p0)){vigRename(p0,ok0,sb0);vigShared(p0,ok0);}
   if(el.dataset.p==='year'&&!v)return;
   save();if(ptrDown)pendRender=true;else setTimeout(render,0);
 });
@@ -2219,6 +2298,7 @@ document.addEventListener('click',e=>{
     case 'home':ui.view='home';ui.mode=(S&&S.tipo==='serv')?'serv':(S&&S.tipo==='ind')?'ind':null;ui.homeAj=false;ui.docId=null;ui.hnew=false;S=null;window.scrollTo(0,0);break;
     case 'homeback':ui.homeAj=false;break;
     case 'open':openDoc(v);break;
+    case 'ndcopy':ui.nd.copyServ=!(ui.nd.copyServ!==false);break;
     case 'newtoggle':ui.hnew=!ui.hnew;if(ui.hnew)ui.nd=ndDefaults();break;
     case 'create':createDoc();return;
     case 'editdoc':{const d=LIB.docs.find(x=>x.id===v);if(!d)return;ui.edoc={id:v,year:d.S.year,empresa:empName(d.S)};break;}
@@ -2339,6 +2419,42 @@ async function driveWrite(data){
   const j=await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});
   cloud.fileId=j.id;
 }
+/* ---- copias automáticas en Drive (una por día, las últimas 10) ---- */
+const BK_PRE='vigicontrol-copia-';
+async function bkList(){
+  const q=encodeURIComponent(`name contains '${BK_PRE}' and trashed=false`);
+  const j=await drive(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=${encodeURIComponent('files(id,name,modifiedTime)')}&pageSize=100`);
+  return (j.files||[]).sort((a,b)=>a.name<b.name?1:-1);
+}
+async function bkWrite(name,data){
+  const json=JSON.stringify(data);
+  const q=encodeURIComponent(`name='${name}' and trashed=false`);
+  const j=await drive(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=${encodeURIComponent('files(id)')}&pageSize=1`);
+  if(j.files&&j.files[0]){await drive(`https://www.googleapis.com/upload/drive/v3/files/${j.files[0].id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:json});return;}
+  const bd='vgb'+Date.now();
+  const body=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${bd}--`;
+  await drive('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body});
+}
+async function bkAuto(){
+  try{
+    await ensureToken();if(!LIB.docs.length)return;
+    await bkWrite(BK_PRE+new Date().toLocaleDateString('sv-SE')+'.json',LIB);
+    const dated=(await bkList()).filter(f=>/-\d{4}-\d\d-\d\d\.json$/.test(f.name));
+    for(const f of dated.slice(10))await drive(`https://www.googleapis.com/drive/v3/files/${f.id}`,{method:'DELETE'});
+  }catch(e){}
+}
+const bkLabel=n=>{const m=/(\d{4})-(\d\d)-(\d\d)\.json$/.exec(n);return m?m[3]+'/'+m[2]+'/'+m[1]:'Antes de la última restauración';};
+async function bkRestore(id){
+  const f=(ui.bk&&ui.bk.items||[]).find(x=>x.id===id);const lab=f?bkLabel(f.name):'';
+  if(!confirm('¿Restaurar la copia «'+lab+'»?\n\nSustituye TODOS los datos actuales. Antes se guarda una copia de lo que hay ahora.'))return;
+  try{
+    await ensureToken();
+    await bkWrite(BK_PRE+'antes-de-restaurar.json',LIB);
+    const r=await drive(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`,{raw:true});const data=await r.json();
+    if(!(data&&data.__v===2&&Array.isArray(data.docs)))throw new Error('La copia no es válida.');
+    LIB=data;LIB.__modified=Date.now();normalizeAll();S=null;ui.view='home';ui.homeAj=false;ui.docId=null;ui.emp=null;ui.mode=null;ui.bk=null;save();render();alert('Copia restaurada.');
+  }catch(e){if(e.status===401)await cloudErr(e);else alert(trErr(e));}
+}
 function trErr(e){
   if(e instanceof TypeError)return 'No hay conexión con Google. Comprueba tu internet.';
   const m=String(e.message||'');
@@ -2360,7 +2476,28 @@ const ICON={
   off:CLOUDP+'<path d="M4 4l16 16"/>',
   err:CLOUDP+'<path d="M12 10.5v3"/><circle cx="12" cy="15.9" r=".7" fill="currentColor"/>'
 };
+/* Sin sincronización con Drive (la sesión de Google caduca cada hora) la aplicación queda bloqueada hasta volver a sincronizar. */
+function lockUpd(){
+  let L=document.getElementById('synclock');
+  const need=!!session&&cloud.st==='auth';
+  if(!need){if(L)L.hidden=true;return;}
+  if(!L){L=document.createElement('div');L.id='synclock';
+    L.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.86);display:flex;align-items:center;justify-content:center;padding:16px';
+    L.innerHTML='<div style="background:var(--card,#fff);color:var(--tx,#111);max-width:440px;width:100%;border-radius:16px;padding:26px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)"><div style="font-size:38px">☁️</div><h2 style="margin:6px 0 8px">Sincronización interrumpida</h2><p style="margin:0 0 16px;line-height:1.45">La conexión con Google Drive ha caducado (ocurre cada hora). Para seguir usando la aplicación hay que volver a sincronizar.</p><button class="on" id="synclockbtn" style="padding:12px 22px;font-size:16px">⟳ Volver a sincronizar</button><p style="margin:14px 0 0"><a href="#" id="synclockout" class="muted">Cerrar sesión</a></p></div>';
+    document.body.appendChild(L);
+    L.querySelector('#synclockbtn').onclick=()=>{if(typeof reconnect==='function')reconnect();};
+    L.querySelector('#synclockout').onclick=e=>{e.preventDefault();const b=document.querySelector('[data-act=logout]');if(b)b.click();else if(typeof doLogout==='function')doLogout();};
+  }
+  L.hidden=false;
+}
+function tokenWatch(){
+  if(!session||cloud.st==='auth')return;
+  if(session.expires_at*1000-Date.now()<=60000){setSt('auth','la sesión ha caducado');}
+}
+setInterval(tokenWatch,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tokenWatch();});
 function updAcct(){
+  lockUpd();
   const el=document.getElementById('acct');if(!el)return;
   const hm=cloud.last?cloud.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'';
   if(!session){el.innerHTML='';}else{
@@ -2386,6 +2523,7 @@ async function cloudPush(){
     if(!LIB.__modified){LIB.__modified=Date.now();persist();}
     await driveWrite(LIB);
     cloud.synced=v;cloud.last=new Date();setSt(cloud.ver===v?'ok':'pend');
+    if(Date.now()-(cloud.bkT||0)>1800000){cloud.bkT=Date.now();bkAuto();}
   }catch(e){await cloudErr(e);}
   finally{cloud.busy=false;if(session&&cloud.ver!==cloud.synced&&cloud.st==='pend')schedulePush(800);}
 }
@@ -2511,6 +2649,8 @@ function cloudAction(a,v){
     case 'logout':doLogout();return true;
     case 'syncnow':(async()=>{if(!session)return;if(cloud.st==='auth'){await reconnect();return;}if(cloud.ver!==cloud.synced)await cloudPush();else await cloudPull();render();})();return true;
     case 'reconnect':reconnect();return true;
+    case 'bklist':(async()=>{ui.bk={loading:true};render();try{await ensureToken();ui.bk={items:await bkList()};}catch(e){ui.bk={err:trErr(e)};}render();})();return true;
+    case 'bkrestore':bkRestore(v);return true;
     case 'gconnect':doGoogle(true);return true;
     case 'cfgsave':{const id=($('#cfgId').value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(id)){alert('Revisa el ID de cliente: debe acabar en .apps.googleusercontent.com');return true}localStorage.setItem(CFGK,JSON.stringify({clientId:id}));location.reload();return true}
     case 'cfgclear':if(confirm('¿Quitar la conexión con Google?')){localStorage.removeItem(CFGK);saveSession(null);location.reload();}return true;
