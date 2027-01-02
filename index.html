@@ -824,7 +824,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.01.2',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.01.3',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1908,7 +1908,7 @@ function helpOf(k,lab){
    inicioContrato:'Fecha de inicio del contrato. Si empieza dentro del año, los meses anteriores no cuentan. Déjala vacía si empezó antes del año.',
    finContrato:'Fecha de fin del contrato. Déjala vacía si es indefinido o termina después de este año.',
    vacPendientesAnt:'Días de vacaciones del año anterior que quedaron sin disfrutar y se suman a los de este año.',
-   smi:'Salario Mínimo Interprofesional mensual con 12 pagas, es decir, sin pagas extras (el de 14 pagas × 14 ÷ 12). Se usa para calcular la parte inembargable en los embargos de salario; la aplicación ya suma la parte de las pagas extras prorrateadas.',
+   smi:'Salario Mínimo Interprofesional mensual. Pon el valor de 12 pagas.',
    'nomina.irpf':'Porcentaje de retención de IRPF que se aplica por defecto a todas las nóminas. Cada mes puede ajustarse en la pestaña Nómina.',
    'nomina.ayuda':'Número de hijos o cónyuges con discapacidad por los que se cobra la ayuda. Se multiplica por el importe de la ayuda del apartado Salario.',
    'nomina.km':'Kilómetros recorridos a pagar cada mes; se multiplican por el precio del kilometraje del apartado Salario.',
@@ -1982,7 +1982,7 @@ function vDatos(){
     h+=sec('Año y jornada','Datos base del ejercicio.',`<label>Año${inp('year')}</label><label>Horas de cómputo del convenio${inp('horasConvenio')}<em>Horas anuales (jornada completa)</em></label>`,['year','horasConvenio']);
   }
   if(sub==='contrato'&&isI){
-    h+=roSec('Año y jornada','Solo información. Se rellena en el cuadrante de servicio (Datos › Vigilantes) y en Datos de la empresa.',st('Año',esc(S.year))+st('% jornada del contrato',S.pctContrato==null?'100 %':f2(S.pctContrato*100,0)+' %')+st('Horas de cómputo del convenio',f2(num(S.horasConvenio))+' h')+st('Horas a realizar en '+S.year,f2(R.horasAnuales)+' h')+st('Precio de la hora extra',isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38)+' €/h':'—','Calculada con '+R.nomina[11].AJ17+' '+(R.nomina[11].AJ17===1?'quinquenio':'quinquenios')));
+    h+=roSec('Año y jornada','Solo información. Se rellena en el cuadrante de servicio (Datos › Vigilantes) y en Datos de la empresa.',st('Año',esc(S.year))+st('% jornada del contrato',S.pctContrato==null?'100 %':f2(S.pctContrato*100,0)+' %')+st('Horas a realizar en '+S.year,f2(R.horasAnuales)+' h')+st('Precio de la hora extra',isFinite(R.nomina[11].AJ38)?f2(R.nomina[11].AJ38)+' €/h':'—','Calculada con '+R.nomina[11].AJ17+' '+(R.nomina[11].AJ17===1?'quinquenio':'quinquenios')));
     h+=roSec('Fechas del contrato','',st('Inicio del contrato',S.inicioContrato?fdateN(S.inicioContrato):'—')+st('Fin del contrato',S.finContrato?fdateN(S.finContrato):'—')+st('Fecha de antigüedad',S.antiguedad?fdateN(S.antiguedad):'—')+st('Quinquenios',quinqN()));
     h+=roSec('Vacaciones y horas pendientes','',st('Días pendientes del año anterior',f2(num(S.vacPendientesAnt),0))+st('Días que corresponden en '+S.year,R.O4)+`<div class="stat hi"><span>Días de vacaciones a realizar</span><b>${f2(R.O4+num(S.vacPendientesAnt),0)}</b><em>los del año + los pendientes del año anterior</em></div>`+st('Horas pendientes de '+(S.year-1),f2(num(S.horasPrev))+' h'));
   }
@@ -2386,7 +2386,7 @@ async function cloudPush(){
   }catch(e){await cloudErr(e);}
   finally{cloud.busy=false;if(session&&cloud.ver!==cloud.synced&&cloud.st==='pend')schedulePush(800);}
 }
-async function cloudPull(){
+async function cloudPull(force){
   if(!session||cloud.busy||cloud.st==='auth')return;
   cloud.busy=true;setSt('sync');let doPush=false,reload=false;
   try{
@@ -2395,8 +2395,8 @@ async function cloudPull(){
     if(!data){doPush=true;}
     else{
       const rm=data.__modified||0,lm=LIB.__modified||0;
-      if(rm>lm){
-        if(editing()){setSt('pend','hay datos nuevos en la nube');}
+      if(force||rm>lm){
+        if(!force&&editing()){setSt('pend','hay datos nuevos en la nube');}
         else{const nl=libConvert(data);if(nl){LIB=nl;normalizeAll();persist();reselect();}cloud.synced=cloud.ver;cloud.last=new Date();reload=true;setSt('ok');}
       }else if(lm>rm){doPush=true;}
       else{cloud.synced=cloud.ver;cloud.last=new Date();setSt('ok');}
@@ -2466,10 +2466,9 @@ async function startApp(){
   document.getElementById('auth').hidden=true;
   const had=loadLocal();ui.view='home';ui.mode=null;ui.emp=null;ui.homeAj=false;cloud.ver=0;cloud.synced=0;cloud.last=null;
   startPoll();
-  if(had){render();updAcct();cloudPull();return;}      // hay copia local: se muestra al instante y se sincroniza por detrás
-  document.getElementById('main').innerHTML='<p class="muted">Cargando tus datos…</p>';
+  document.getElementById('main').innerHTML='<p class="muted">Cargando tus datos…</p>';   // al entrar siempre se descargan los datos de la nube
   setSt('sync');
-  await cloudPull();
+  await cloudPull(true);
   render();updAcct();
 }
 async function doLogout(force,msg){
