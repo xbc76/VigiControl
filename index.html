@@ -249,6 +249,7 @@ table.big td.rf{color:#d00000!important}
 .eqrows td,.eqrows th{height:40px;padding-top:0!important;padding-bottom:0!important;white-space:nowrap;vertical-align:middle}.eqrows td.l small{font-weight:400}
 .pbtns.p3 .pbig,.pbtns.p3 .pbig b{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}.pbtns.p3 .pbig b{font-size:20px}
 .solape{background:#ffb4b4!important;outline:2px solid #d33;outline-offset:-2px}.warnsol{margin:8px 0;padding:10px 12px;border:1px solid #d33;border-radius:10px;background:rgba(221,51,51,.12);line-height:1.5}
+.hcnt{display:block;margin-top:6px;line-height:1.5;opacity:.85}
 .portada.pwide{max-width:1100px;width:100%}.pbtns.p3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:840px;margin:36px auto 0}.pbtns.p3 .pbig{min-height:400px;padding:22px 16px}.pbtns.p3 .pbig b{font-size:22px;text-align:center}.pbtns.p3 .pbig small{max-width:200px}@media(max-width:760px){.pbtns.p3{grid-template-columns:1fr}.pbtns.p3 .pbig{min-height:200px}}
 .pbig .pico{font-size:54px;line-height:1}.pbig b{font-size:26px}.pbig small{white-space:normal;text-align:center;line-height:1.35;font-size:14px;color:var(--mu);font-weight:400;max-width:260px}
 .hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
@@ -826,7 +827,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.04.0',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.04.1',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1046,6 +1047,7 @@ function createDoc(){
     s=clone(src.S);const same=empName(src.S).toLowerCase()===emp.toLowerCase();
     s.meses=clone(BLANK.meses);s.festivosOv={};s.festivosLocales=[];
     if(!same)s.empresa=clone(BLANK.empresa);
+    if(src.S.year!==year){s.salarial=clone(BLANK.salarial);s.smi=clone(BLANK.smi);}   // los salarios cambian cada año: solo se copian dentro del mismo año
   }else s=clone(BLANK);
   s.tipo='emp';s.year=year;s.empresa=s.empresa||{};s.empresa.nombre=emp;delete s.__modified;
   normalizeDoc(s);
@@ -1112,6 +1114,7 @@ function vHome(){
   const cards=docs.map(d=>`<div class="hcard ${d.id===LIB.last?'last':''}" role="button" tabindex="0" data-act="pickemp" data-v="${d.id}" aria-label="Abrir ${esc(docLabel(d.S))}">
     <div class="hl1"><span class="hy">${esc(d.S.year)}</span><span class="hline"></span><span class="hy2">AÑO</span></div>
     <div class="hl2"><small>EMPRESA</small><b class="he">${esc(empName(d.S)||'Sin empresa')}</b>
+    <small class="hcnt">${(()=>{const a=servOfEmp(d.id).length,b=vigList(d.id).length;return (a?a+' servicio'+(a>1?'s':''):'Sin servicios')+'<br>'+(b?b+' vigilante'+(b>1?'s':''):'Sin vigilantes');})()}</small>
     <button class="pen" data-act="editdoc" data-v="${d.id}" title="Editar o eliminar" aria-label="Editar o eliminar">${PENCIL}</button></div></div>`).join('');
   const showForm=ui.hnew||!docs.length;
   if(showForm&&!ui.nd)ui.nd=ndDefaults();
@@ -1125,7 +1128,7 @@ function vHome(){
   <label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="" ${!nd.from?'checked':''}> Empezar en blanco</label>
   ${docs.map(d=>`<label class="rad"><input type="radio" name="nd_from" data-ui="nd.from" value="${d.id}" ${nd.from===d.id?'checked':''}> Copiar la configuración de «${esc(docLabel(d.S))}»</label>`).join('')}
   ${nd.from&&(()=>{const f=docs.find(d=>d.id===nd.from);return f&&empName(f.S).toLowerCase()===String(nd.empresa||'').trim().toLowerCase();})()?`<label class="chk" style="margin-top:8px"><input type="checkbox" data-act="ndcopy" ${nd.copyServ!==false?'checked':''}> Copiar también los servicios y vigilantes${(()=>{const f=docs.find(d=>d.id===nd.from);return f&&f.S.year===Math.round(+nd.year)-1?' y calcular sus pendientes de '+f.S.year:'';})()}</label>`:''}
-  ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen salarios, turnos, cotizaciones y datos de la empresa. Los festivos modificados no se copian.</p>':''}</div>
+  ${docs.length?'<p class="muted" style="margin:4px 0 0">Al copiar se mantienen turnos, cotizaciones, horas del convenio y datos de la empresa. Los salarios y el SMI solo se copian si el año es el mismo. Los festivos modificados no se copian.</p>':''}</div>
   <div class="row"><button class="on" data-act="create">Crear</button>${docs.length?'<button data-act="newtoggle">Cancelar</button>':''}</div></section>`:'';
   const ed=ui.edoc;
   const modal=ed?`<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Editar año y empresa"><h3>Editar ficha</h3>
