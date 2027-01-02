@@ -250,6 +250,8 @@ table.big td.rf{color:#d00000!important}
 .pbtns.p3 .pbig,.pbtns.p3 .pbig b{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}.pbtns.p3 .pbig b{font-size:20px}
 .solape{background:#ffb4b4!important;outline:2px solid #d33;outline-offset:-2px}.warnsol{margin:8px 0;padding:10px 12px;border:1px solid #d33;border-radius:10px;background:rgba(221,51,51,.12);line-height:1.5}
 .hcnt{display:block;margin-top:6px;line-height:1.5;opacity:.85}
+.hpcombo{display:none}
+@media print{.hpcombo{display:block!important}.hpcombo table{width:100%;border-collapse:collapse;font-size:13px}.hpcombo th,.hpcombo td{border:1px solid #777;padding:5px 9px;text-align:right}.hpcombo th.l,.hpcombo td.l{text-align:left}.hpcombo th.grp{text-align:center;font-size:14px}.hpcombo tr.tot td{font-weight:700}.hpwrap .hpsec.hpm{display:none!important}}
 .portada.pwide{max-width:1100px;width:100%}.pbtns.p3{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:840px;margin:36px auto 0}.pbtns.p3 .pbig{min-height:400px;padding:22px 16px}.pbtns.p3 .pbig b{font-size:22px;text-align:center}.pbtns.p3 .pbig small{max-width:200px}@media(max-width:760px){.pbtns.p3{grid-template-columns:1fr}.pbtns.p3 .pbig{min-height:200px}}
 .pbig .pico{font-size:54px;line-height:1}.pbig b{font-size:26px}.pbig small{white-space:normal;text-align:center;line-height:1.35;font-size:14px;color:var(--mu);font-weight:400;max-width:260px}
 .hl1{flex:0 0 126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--ac) 16%,var(--card));padding:12px}
@@ -827,7 +829,7 @@ const SEED=false;
 /* ===== INTERFAZ ===== */
 const KEY='kosmos_cuadrante_v1';
 /* Cada vez que se haga un cambio en la aplicación: subir 'version' y poner la fecha de hoy en 'updated'. */
-const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.04.1',updated:'2027-01-01'};
+const APP_INFO={app:'VigiControl',dev:'Xavibc',version:'3.05.0',updated:'2027-01-01'};
 const BRAND='<span class="brand"><span class="b1">Vigi</span><span class="b2">Control</span></span>';
 let S,R,ui={view:'home',tab:'cuadrante',mes:new Date().getFullYear()===2026?new Date().getMonth():5,brush:null,nmes:5,showDet:false,svc:{}};
 const $=s=>document.querySelector(s);
@@ -1573,16 +1575,35 @@ function pin(p,o){
   if(v!==null&&v!==undefined&&v!==''){txt=(o&&o.t==='date')?fdateN(v):String(v).replace('.',',');}
   return `<span class="sc">${inp(p,o)}</span><span class="pv">${esc(txt)}</span>`;
 }
+/* Impresión: horas extra, nocturnas y festivas en una sola tabla (meses a la izquierda); se omiten las columnas que son todo 0. */
+function hpCombo(groups){
+  if(!groups.length)return '';
+  const H=R.hp,y=S.year;
+  const defs={
+    extra:['Horas extra '+y,[['Realizadas','D',2],['Pagadas en nómina','E',2],['Pagadas en sobre','F',2],['Diferencia acumulada','G',2,1]]],
+    noc:['Horas nocturnas '+y,[['Realizadas','H',0],['Pagadas','I',0],['Diferencia acumulada','K',2,1]]],
+    fes:['Horas festivas '+y,[['Realizadas','L',0],['Pagadas','M',0],['Diferencia acumulada','O',2,1]]]};
+  const pv={extra:R.hpPrev.G,noc:R.hpPrev.K,fes:R.hpPrev.O};
+  const gs=groups.map(g=>{const cols=defs[g][1].filter(c=>H.some(r=>Math.abs(num(r[c[1]]))>=0.005)||(c[3]&&Math.abs(pv[g])>=0.005));return {g,t:defs[g][0],cols};}).filter(x=>x.cols.length);
+  if(!gs.length)return '';
+  const anyPv=gs.some(x=>Math.abs(pv[x.g])>=0.005);
+  let t=`<div class="hpcombo"><table><tr><th class="l" rowspan="2">Mes</th>${gs.map(x=>`<th class="grp" colspan="${x.cols.length}">${x.t}</th>`).join('')}</tr><tr>${gs.map(x=>x.cols.map(c=>`<th>${c[0]}</th>`).join('')).join('')}</tr>`;
+  if(anyPv)t+=`<tr><td class="l">Pendientes de ${y-1}</td>${gs.map(x=>x.cols.map(c=>`<td>${c[3]&&Math.abs(pv[x.g])>=0.005?'<b>'+f2(pv[x.g])+'</b>':''}</td>`).join('')).join('')}</tr>`;
+  t+=H.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${gs.map(x=>x.cols.map(c=>`<td>${f2(num(r[c[1]]),c[2])}</td>`).join('')).join('')}</tr>`).join('');
+  t+=`<tr class="tot"><td class="l">Total / pendiente</td>${gs.map(x=>x.cols.map(c=>`<td>${c[3]?f2(H[11][c[1]]):f2(H.reduce((a,r)=>a+num(r[c[1]]),0),c[2])}</td>`).join('')).join('')}</tr></table></div>`;
+  return t;
+}
 function vHp(){
   const sub=ui.hsub||'extra';
   ui.hpSel=ui.hpSel||{extra:true,noc:true,fes:true,sobres:true};
   const subs=[['extra','Horas extra'],['noc','Nocturnas'],['fes','Festivas'],['sobres','Sobres']];
   const nSel=subs.filter(x=>ui.hpSel[x[0]]).length;
+  const hpGroups=['extra','noc','fes'].filter(k=>ui.hpSel[k]),sobTot=S.horasPagadas.reduce((x,y)=>x+num(y.sobre),0),nBlocks=(hpGroups.length?1:0)+((ui.hpSel.sobres&&sobTot)?1:0);
   const w={w:'5.5em'};
   let h=`<div class="subnav">${subs.map(x=>`<button class="${sub===x[0]?'on':''}" data-act="hsub" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="panel row noprint"><b>Imprimir:</b>${subs.map(x=>`<label class="chk"><input type="checkbox" data-act="hpsel" data-v="${x[0]}" ${ui.hpSel[x[0]]?'checked':''}> ${x[1]}</label>`).join('')}<button class="pr" data-act="print">🖨 Imprimir selección</button></div>
-  <div class="hpwrap ${nSel>=3?'pl-land':''} hpn${nSel}"><div class="ptitle">Horas pagadas ${S.year} — ${esc(S.trabajador.nombre)}</div><div class="hpgrid">`;
-  const tab=(k,title,desc,heads,rowf,totals)=>`<div class="hpsec ${sub===k?'act':''} ${ui.hpSel[k]?'psel':''}"><section class="dsec"><div class="dh"><h3>${title}</h3><p>${desc}</p></div><div class="scroll"><table class="t"><tr><th class="l">Mes</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>${preRow(k,heads.length)}${R.hp.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${rowf(r,i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total / pendiente</td>${totals.map(c=>`<td>${c}</td>`).join('')}</tr></table></div></section></div>`;
+  <div class="hpwrap ${hpGroups.length>=2?'pl-land':''} hpn${Math.max(1,nBlocks)}"><div class="ptitle">Horas pagadas ${S.year} — ${esc(S.trabajador.nombre)}</div><div class="hpgrid">${hpCombo(hpGroups)}`;
+  const tab=(k,title,desc,heads,rowf,totals)=>`<div class="hpsec hpm ${sub===k?'act':''} ${ui.hpSel[k]?'psel':''}"><section class="dsec"><div class="dh"><h3>${title}</h3><p>${desc}</p></div><div class="scroll"><table class="t"><tr><th class="l">Mes</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>${preRow(k,heads.length)}${R.hp.map((r,i)=>`<tr><td class="l">${MESES[i]}</td>${rowf(r,i).map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot"><td class="l">Total / pendiente</td>${totals.map(c=>`<td>${c}</td>`).join('')}</tr></table></div></section></div>`;
   const sum=k=>R.hp.reduce((a,r)=>a+r[k],0);
   const preRow=(k,n)=>{const v=({extra:R.hpPrev.G,noc:R.hpPrev.K,fes:R.hpPrev.O})[k];return Math.abs(v)<0.005?'':`<tr class="pre"><td class="l">Pendientes de ${S.year-1}</td>${'<td></td>'.repeat(n-1)}<td><b>${f2(v)}</b></td></tr>`;};
   h+=tab('extra','Horas extra '+S.year,'Realizadas según el cuadrante, pagadas en nómina o en sobre. La diferencia es lo que queda por pagar.',
@@ -1598,7 +1619,7 @@ function vHp(){
     (r,i)=>[f2(r.L,0),pin(`horasPagadas.${i}.fes`,w),f2(r.O)],
     [f2(sum('L'),0),'',`<b>${f2(R.hp[11].O)}</b>`]);
   const sT=R.hp.reduce((x,r)=>x+r.F,0),eT=S.horasPagadas.reduce((x,y)=>x+num(y.sobre),0);
-  h+=`<div class="hpsec ${sub==='sobres'?'act':''} ${ui.hpSel.sobres?'psel':''}"><section class="dsec"><div class="dh"><h3>Sobres</h3><p>Importe pagado fuera de nómina; se convierte en horas extra dividiéndolo entre el precio de la hora.</p></div>
+  h+=`<div class="hpsec ${sobTot?'':'hpm'} ${sub==='sobres'?'act':''} ${ui.hpSel.sobres?'psel':''}"><section class="dsec"><div class="dh"><h3>Sobres</h3><p>Importe pagado fuera de nómina; se convierte en horas extra dividiéndolo entre el precio de la hora.</p></div>
   <div class="row noprint" style="margin:6px 0 10px"><label class="chk">Precio de la hora por defecto (€)&nbsp;${inp('precioSobre',{w:'6em',ph:'9'})}</label><span class="muted">Puedes poner otro precio en un sobre concreto (columna «€/hora»).</span></div>
   <div class="scroll fit"><table class="t auto"><tr><th class="l">Mes</th><th>Fecha</th><th>Cantidad (€)</th><th>€/hora</th><th>Horas</th></tr>
     ${S.horasPagadas.map((x,i)=>`<tr><td class="l">${MESES[i]}</td><td>${pin(`horasPagadas.${i}.sobreFecha`,{t:'date'})}</td><td>${pin(`horasPagadas.${i}.sobre`,w)}</td><td><span class="sc">${inp(`horasPagadas.${i}.precio`,{w:'5.5em',ph:f2(num(S.precioSobre)||9)})}</span><span class="pv">${x.sobre?f2(R.hp[i].pr):''}</span></td><td>${f2(R.hp[i].F)}</td></tr>`).join('')}
